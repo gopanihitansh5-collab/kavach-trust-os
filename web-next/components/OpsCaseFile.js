@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import Icon from './Icon';
 import { useNow } from './OpsBits';
 import {
@@ -196,6 +197,8 @@ function TrustPanel({ c }) {
   const paid = ben ? ben.paid_before : undefined;
   const bReasons = ben ? (Array.isArray(ben.reasons) ? ben.reasons : []).filter(Boolean).map(String) : [];
   const gs = graph ? (Array.isArray(graph.signals) ? graph.signals : []).filter(Boolean).map(String) : [];
+  const net = graph && graph.network && typeof graph.network === "object" ? graph.network : null;
+  const netEv = net && Array.isArray(net.evidence) ? net.evidence.filter(Boolean).slice(0, 3) : [];
   const ms = graph ? num(graph.mule_score, null) : null;
   const muleCls = ms == null ? "" : ms < 0.35 ? "is-low" : ms < 0.65 ? "is-mid" : "";
   return (
@@ -257,6 +260,30 @@ function TrustPanel({ c }) {
                     </div>
                   </div>
                 ) : null}
+                {net && (net.ring_name || netEv.length) ? (
+                  <div className="signal-block" style={{ marginTop: "11px" }}>
+                    <div className="trust-signals-label">Network evidence</div>
+                    {net.ring_name ? (
+                      <p className="trust-summary" style={{ marginBottom: "6px" }}>
+                        <strong>{net.ring_name}</strong>
+                        {net.ring_accounts ? " · " + net.ring_accounts + " accounts" : ""}
+                        {net.hops_to_reported ? " · " + net.hops_to_reported + " hop(s) to a reported account" : ""}
+                      </p>
+                    ) : null}
+                    {netEv.length ? (
+                      <ul style={{ margin: "0 0 9px", paddingLeft: "18px", fontSize: "12px", lineHeight: "1.55", color: "var(--muted)" }}>
+                        {netEv.map((e, i) => <li key={i}>{e}</li>)}
+                      </ul>
+                    ) : null}
+                    {c.case_id ? (
+                      <Link className="btn btn-outline" href={"/graph?case=" + encodeURIComponent(c.case_id)}>Open in Trust Graph →</Link>
+                    ) : null}
+                  </div>
+                ) : (c.case_id ? (
+                  <div style={{ marginTop: "10px" }}>
+                    <Link className="btn btn-outline" href={"/graph?case=" + encodeURIComponent(c.case_id)}>Open in Trust Graph →</Link>
+                  </div>
+                ) : null)}
               </>
             ) : null}
           </>

@@ -1,5 +1,6 @@
 import './globals.css';
 import './ops.css';
+import './stitch.css';
 import Sprite from '@/components/Sprite';
 import AppNav from '@/components/AppNav';
 

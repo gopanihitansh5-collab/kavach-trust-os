@@ -1,11 +1,11 @@
 /* Kavach Trust Graph — pure graph model, deterministic layout and geometry helpers. */
 
 export const RING_COLOR_BY_ID = {
-  'ring-1': '#ff6b4a',
-  'ring-2': '#f4c369',
-  'ring-3': '#b48cff',
+  'ring-1': '#dc525b',
+  'ring-2': '#e5a33b',
+  'ring-3': '#8b7cf6',
 };
-export const RING_FALLBACK_COLORS = ['#ff6b4a', '#f4c369', '#b48cff', '#7fb8ff', '#ff9d7a'];
+export const RING_FALLBACK_COLORS = ['#dc525b', '#e5a33b', '#8b7cf6', '#7fb8ff', '#e38a7e'];
 
 export function ringColor(ringId, index = 0) {
   return RING_COLOR_BY_ID[ringId] || RING_FALLBACK_COLORS[index % RING_FALLBACK_COLORS.length];

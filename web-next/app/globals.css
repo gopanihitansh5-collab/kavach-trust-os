@@ -2,13 +2,4 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; }
 a { color: inherit; }
-/* Next.js navigation chrome that sits above the ported ops styles. */
-.kv-appnav { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px clamp(16px, 2.3vw, 32px); background: rgba(10, 24, 48, .96); color: #f7f2e8; backdrop-filter: blur(10px); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; border-bottom: 1px solid rgba(232, 163, 61, .35); }
-.kv-appnav-brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .02em; text-decoration: none; color: #fffdf7; }
-.kv-appnav-brand svg { width: 18px; height: 18px; color: #f4c369; }
-.kv-appnav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.kv-appnav-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; text-decoration: none; color: #e9e0cd; border: 1px solid transparent; transition: all .16s ease; }
-.kv-appnav-links a:hover { background: rgba(255,255,255,.08); color: #fff; }
-.kv-appnav-links a.is-active { background: #e8a33d; color: #10203a; font-weight: 700; }
-.kv-appnav-links a.is-link { border-color: rgba(233,224,205,.25); }
-@media (max-width: 640px) { .kv-appnav { flex-direction: column; align-items: flex-start; gap: 6px; } }
+/* Navigation lives in app/stitch.css (.kv-rail, Stitch pack) and components/AppNav.js. */

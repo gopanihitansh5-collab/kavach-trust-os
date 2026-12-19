@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import Icon from '@/components/Icon';
 
 /**
@@ -82,6 +83,9 @@ export default function TrustGraph({ trust }) {
         <span className="cx-graph-meta">{b.paid_before ? 'paid before' : 'never paid before'}</span>
       </div>
       <p className="cx-graph-note">{b.summary}</p>
+      {b.vpa ? (
+        <Link className="cx-graph-link" href={'/graph?vpa=' + encodeURIComponent(b.vpa)}>Open the full network for this payee →</Link>
+      ) : null}
     </div>
   );
 }

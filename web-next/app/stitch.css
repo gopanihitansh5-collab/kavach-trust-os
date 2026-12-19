@@ -1,0 +1,169 @@
+/* =====================================================================
+   Kavach · Trust OS — Stitch design system layer
+   Palette / type / rail from the "Kavach Trust OS" Stitch pack:
+   Midnight Navy #101B2B · Electric Teal #18B6A4 · Amber #E5A33B
+   Muted Red #DC525B · Warm White #F7F8FA · Inter + Spline Sans Mono.
+   Imported LAST so its tokens win over ops.css.
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ---- Stitch pack tokens ---- */
+  --st-primary: #101b2b;
+  --st-primary-soft: #1e2d44;
+  --st-nav-hover: #1a293f;
+  --st-nav-active: #22344f;
+  --st-nav-border: #1e2e45;
+  --st-on-nav: #e8edf5;
+  --st-nav-muted: #94a3b8;
+  --st-bg: #f7f8fa;
+  --st-surface: #ffffff;
+  --st-low: #f4f5f8;
+  --st-container: #eceef2;
+  --st-high: #e1e2e9;
+  --st-outline: #8f9193;
+  --st-outline-variant: #d9dce3;
+  --st-muted: #545f72;
+  --st-teal: #18b6a4;
+  --st-teal-bright: #2dd4bf;
+  --st-teal-deep: #006b5f;
+  --st-teal-tint: #e6f7f5;
+  --st-amber: #e5a33b;
+  --st-amber-deep: #804c00;
+  --st-amber-tint: #fff4e0;
+  --st-red: #dc525b;
+  --st-red-deep: #b4232e;
+  --st-red-tint: #feecef;
+
+  /* ---- remap legacy Kavach tokens to the Stitch semantics ---- */
+  --ink: #101b2b;
+  --ink-2: #3d4759;
+  --muted: #545f72;
+  --muted-2: #6b7688;
+  --paper: #f7f8fa;
+  --paper-deep: #eceef2;
+  --surface: #ffffff;
+  --surface-2: #f4f5f8;
+  --surface-3: #eceef2;
+  --line: #d9dce3;
+  --line-soft: #e4e7ed;
+  --line-strong: #c3c9d4;
+
+  --indigo: #101b2b;
+  --indigo-strong: #0c1624;
+  --indigo-deep: #0a1220;
+  --indigo-soft: #1e2d44;
+  --indigo-100: #dfe7f1;
+
+  --gold: #18b6a4;
+  --gold-bright: #2dd4bf;
+  --gold-strong: #0e8c80;
+  --gold-ink: #004f47;
+  --gold-soft: #d9f5f0;
+  --gold-line: #a9e3db;
+
+  --ok: #006b5f;
+  --ok-strong: #18b6a4;
+  --ok-bg: #e6f7f5;
+  --ok-line: #b5e6df;
+  --warn: #804c00;
+  --warn-strong: #e5a33b;
+  --warn-bg: #fff4e0;
+  --warn-line: #f5d9a8;
+  --danger: #b4232e;
+  --danger-strong: #dc525b;
+  --danger-bg: #feecef;
+  --danger-line: #f6c9ce;
+  --conv: #5b4b9e;
+  --conv-bg: #eef0fb;
+  --conv-line: #d5d9f5;
+
+  --serif: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+  --mono: "Spline Sans Mono", ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --shadow-1: 0 1px 2px rgba(16, 27, 43, .05);
+  --shadow-2: 0 10px 30px -18px rgba(16, 27, 43, .28);
+  --page-max: 1480px;
+}
+
+html { background: var(--st-bg); }
+body {
+  background: var(--st-bg) !important;
+  color: var(--st-primary);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body h1, body h2, body h3, body .serif { font-family: var(--serif); letter-spacing: -0.02em; }
+body .eyebrow { letter-spacing: .1em; }
+
+/* =====================================================================
+   Navigation — Midnight Navy rail (Stitch pack), top bar on narrow screens
+   ===================================================================== */
+.kv-rail {
+  position: fixed; inset: 0 auto 0 0; z-index: 95;
+  width: 232px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  padding: 16px 12px 14px;
+  background: var(--st-primary); color: var(--st-on-nav);
+  border-right: 1px solid var(--st-nav-border);
+  font-family: var(--sans); font-size: 13px; line-height: 1.3;
+  overflow-y: auto;
+}
+.kv-rail-top { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.kv-rail-brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px 12px; border-bottom: 1px solid var(--st-nav-border); text-decoration: none; color: #fff; }
+.kv-rail-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--st-teal); color: var(--st-primary); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.kv-rail-mark svg { width: 18px; height: 18px; }
+.kv-rail-wordmark { display: flex; flex-direction: column; line-height: 1.05; }
+.kv-rail-wordmark strong { font-size: 14px; font-weight: 700; letter-spacing: .08em; }
+.kv-rail-wordmark span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--st-teal-bright); margin-top: 3px; }
+
+.kv-rail-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 8px; background: var(--st-primary-soft); border: 1px solid var(--st-nav-border); }
+.kv-rail-switch a { text-align: center; padding: 5px 4px; border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--st-nav-muted); text-decoration: none; transition: background .12s ease-out, color .12s ease-out; }
+.kv-rail-switch a:hover { color: #fff; background: var(--st-nav-hover); }
+.kv-rail-switch a.is-active { background: var(--st-nav-active); color: #fff; }
+
+.kv-rail-nav { display: flex; flex-direction: column; gap: 2px; }
+.kv-rail-label { padding: 6px 8px 4px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #64748b; }
+.kv-rail-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--st-nav-muted); font-weight: 500; font-size: 12.5px; border: 1px solid transparent; transition: background .12s ease-out, color .12s ease-out; }
+.kv-rail-item svg { width: 16px; height: 16px; flex: none; opacity: .85; }
+.kv-rail-item:hover { background: var(--st-nav-hover); color: var(--st-on-nav); }
+.kv-rail-item.is-active { background: var(--st-nav-active); color: #fff; font-weight: 600; border-color: var(--st-nav-border); }
+.kv-rail-item.is-active svg { color: var(--st-teal-bright); opacity: 1; }
+.kv-rail-item .kv-rail-tag { margin-left: auto; font-family: var(--mono); font-size: 9.5px; padding: 1px 6px; border-radius: 999px; background: var(--st-red-deep); color: #fff; }
+
+.kv-rail-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--st-nav-border); }
+.kv-rail-demo { padding: 10px; border-radius: 10px; background: var(--st-primary-soft); border: 1px solid var(--st-nav-border); display: flex; flex-direction: column; gap: 4px; }
+.kv-rail-demo strong { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--st-on-nav); }
+.kv-rail-demo strong::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st-teal); box-shadow: 0 0 0 3px rgba(24, 182, 164, .18); }
+.kv-rail-demo span { font-size: 11px; line-height: 1.45; color: var(--st-nav-muted); }
+.kv-rail-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 8px; font-family: var(--mono); font-size: 10px; color: var(--st-nav-muted); }
+.kv-rail-status b { font-weight: 500; color: var(--st-teal-bright); }
+.kv-rail-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--st-teal); display: inline-block; margin-right: 5px; }
+
+@media (min-width: 1100px) {
+  body { padding-left: 232px; }
+}
+
+/* narrow screens: rail collapses to a sticky top bar */
+@media (max-width: 1099px) {
+  .kv-rail { position: sticky; inset: auto; width: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; padding: 8px 14px; border-right: 0; border-bottom: 1px solid var(--st-nav-border); overflow-x: auto; overflow-y: hidden; }
+  .kv-rail-top { flex-direction: row; align-items: center; gap: 10px; }
+  .kv-rail-brand { border-bottom: 0; padding: 0 8px 0 0; flex: none; }
+  .kv-rail-wordmark span { display: none; }
+  .kv-rail-switch { flex: none; grid-template-columns: repeat(3, auto); }
+  .kv-rail-nav { flex-direction: row; gap: 4px; }
+  .kv-rail-label, .kv-rail-foot { display: none; }
+  .kv-rail-item { white-space: nowrap; padding: 6px 9px; }
+  .kv-rail-item svg { display: none; }
+}
+
+/* =====================================================================
+   Component polish — Stitch geometry (10–14px corners, 1px hairline)
+   ===================================================================== */
+.btn { border-radius: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 10.5px; }
+.kv-appnav { display: none !important; }

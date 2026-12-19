@@ -6,7 +6,8 @@
   "scripts": {
     "e2e": "node scripts/e2e_smoke.mjs",
     "e2e:next": "node scripts/e2e_next_smoke.mjs",
-    "e2e:check": "node --check scripts/e2e_smoke.mjs && node --check scripts/e2e_next_smoke.mjs"
+    "e2e:graph": "node scripts/e2e_graph_smoke.mjs",
+    "e2e:check": "node --check scripts/e2e_smoke.mjs && node --check scripts/e2e_next_smoke.mjs && node --check scripts/e2e_graph_smoke.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.66.1"

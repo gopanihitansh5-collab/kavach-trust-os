@@ -67,7 +67,7 @@ function drawGraphEdge(ctx, edge, curve, alpha, opts) {
 
   if (edge.type === 'shared_device') {
     ctx.lineWidth = 1.1;
-    ctx.strokeStyle = 'rgba(255,157,122,.6)';
+    ctx.strokeStyle = 'rgba(227,138,126,.6)';
     traceCurve(ctx, curve);
     ctx.stroke();
     ctx.restore();
@@ -79,23 +79,32 @@ function drawGraphEdge(ctx, edge, curve, alpha, opts) {
     const toneWarn = edge.tone === 'warn';
     ctx.setLineDash([1.5, 3.5]);
     ctx.lineWidth = 1.1;
-    ctx.strokeStyle = toneRisk ? 'rgba(255,107,74,.38)' : toneWarn ? 'rgba(244,195,105,.45)' : 'rgba(47,138,114,.35)';
+    ctx.strokeStyle = toneRisk ? 'rgba(220,82,91,.38)' : toneWarn ? 'rgba(229,163,59,.45)' : 'rgba(24,182,164,.35)';
     traceCurve(ctx, curve);
     ctx.stroke();
     ctx.setLineDash([]);
     const pt = quadPoint(curve, 0.55);
     const text = '×' + (Number(edge.count) || 0);
-    ctx.font = '600 10px "Cascadia Mono", Consolas, "SF Mono", monospace';
+    ctx.font = '600 10px "Spline Sans Mono", ui-monospace, monospace';
     const tw = ctx.measureText(text).width;
     const pw = tw + 10;
     const ph = 16;
+    const badgeRect = { x: pt.x - pw / 2, y: pt.y - ph / 2, w: pw, h: ph };
+    const placedBadges = opts.placed || [];
+    for (const pr of placedBadges) {
+      if (badgeRect.x < pr.x + pr.w && badgeRect.x + badgeRect.w > pr.x && badgeRect.y < pr.y + pr.h && badgeRect.y + badgeRect.h > pr.y) {
+        ctx.restore();
+        return;
+      }
+    }
+    placedBadges.push(badgeRect);
     roundRectPath(ctx, pt.x - pw / 2, pt.y - ph / 2, pw, ph, 8);
     ctx.fillStyle = 'rgba(10,24,48,.85)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.08)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = toneRisk ? 'rgba(255,146,122,.95)' : toneWarn ? '#f4c369' : 'rgba(127,200,180,.92)';
+    ctx.fillStyle = toneRisk ? 'rgba(244,120,127,.95)' : toneWarn ? '#e5a33b' : 'rgba(94,234,212,.85)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, pt.x, pt.y + 0.5);
@@ -104,17 +113,17 @@ function drawGraphEdge(ctx, edge, curve, alpha, opts) {
   }
 
   const isSubtype = edge.subtype === 'cashout' || edge.subtype === 'layering';
-  let stroke = 'rgba(244,195,105,.38)';
+  let stroke = 'rgba(45,212,191,.38)';
   let dash = null;
   let width = 1 + weight * 2.2;
   if (isSubtype) {
     dash = [5, 4];
-    stroke = '#ff7a59';
+    stroke = '#d9606a';
     width = 1.2 + weight * 2.4;
   } else if (edge.tone === 'warn') {
-    stroke = 'rgba(244,195,105,.68)';
+    stroke = 'rgba(229,163,59,.62)';
   } else if (edge.tone === 'risk' || edge.tone === 'mule') {
-    stroke = 'rgba(255,107,74,.55)';
+    stroke = 'rgba(220,82,91,.55)';
   }
   if (dash) ctx.setLineDash(dash);
   ctx.lineWidth = width;
@@ -123,7 +132,7 @@ function drawGraphEdge(ctx, edge, curve, alpha, opts) {
     ctx.save();
     ctx.globalAlpha = alpha * 0.24;
     ctx.lineWidth = width + 6;
-    ctx.strokeStyle = isSubtype ? 'rgba(255,122,89,.8)' : 'rgba(244,195,105,.85)';
+    ctx.strokeStyle = isSubtype ? 'rgba(217,96,106,.8)' : 'rgba(45,212,191,.85)';
     traceCurve(ctx, curve);
     ctx.stroke();
     ctx.restore();
@@ -132,25 +141,25 @@ function drawGraphEdge(ctx, edge, curve, alpha, opts) {
   ctx.stroke();
 
   const arrowColor = isSubtype
-    ? '#ff8a70'
+    ? '#e08a8f'
     : edge.tone === 'warn'
-      ? 'rgba(244,195,105,.85)'
+      ? 'rgba(229,163,59,.85)'
       : edge.tone === 'risk' || edge.tone === 'mule'
-        ? 'rgba(255,122,96,.85)'
-        : 'rgba(244,195,105,.62)';
+        ? 'rgba(230,110,116,.85)'
+        : 'rgba(45,212,191,.55)';
   drawArrow(ctx, curve, arrowColor, 6.2 + weight * 1.4);
 
   if (opts.isCasePath) {
     ctx.setLineDash([7, 5]);
     ctx.lineDashOffset = opts.reduced ? 0 : -((opts.time / 42) % 12);
     ctx.lineWidth = 2.2;
-    ctx.strokeStyle = '#f4c369';
+    ctx.strokeStyle = '#2dd4bf';
     traceCurve(ctx, curve);
     ctx.stroke();
     ctx.save();
     ctx.globalAlpha = alpha * 0.22;
     ctx.lineWidth = 7;
-    ctx.strokeStyle = '#f4c369';
+    ctx.strokeStyle = '#2dd4bf';
     traceCurve(ctx, curve);
     ctx.stroke();
     ctx.restore();
@@ -168,22 +177,22 @@ function drawGraphNode(ctx, n, alpha, opts) {
     const t = reduced ? 0.65 : 0.5 + 0.5 * Math.sin(time / 320);
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 6 + 2 * t, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(244,195,105,${0.4 + 0.42 * t})`;
+    ctx.strokeStyle = `rgba(45,212,191,${0.4 + 0.42 * t})`;
     ctx.lineWidth = 2;
     ctx.stroke();
   }
 
   if (flash > 0 && n.role === 'cashout') {
     const glow = ctx.createRadialGradient(n.x, n.y, n.r * 0.4, n.x, n.y, n.r + 24);
-    glow.addColorStop(0, `rgba(244,195,105,${0.36 * flash})`);
-    glow.addColorStop(1, 'rgba(244,195,105,0)');
+    glow.addColorStop(0, `rgba(45,212,191,${0.36 * flash})`);
+    glow.addColorStop(1, 'rgba(45,212,191,0)');
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 24, 0, Math.PI * 2);
     ctx.fillStyle = glow;
     ctx.fill();
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 6, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(244,195,105,${0.55 * flash})`;
+    ctx.strokeStyle = `rgba(45,212,191,${0.55 * flash})`;
     ctx.lineWidth = 1.6;
     ctx.stroke();
   }
@@ -199,7 +208,7 @@ function drawGraphNode(ctx, n, alpha, opts) {
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 6, 0, Math.PI * 2);
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = 'rgba(244,195,105,.85)';
+    ctx.strokeStyle = 'rgba(45,212,191,.85)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -207,12 +216,12 @@ function drawGraphNode(ctx, n, alpha, opts) {
   if (selected) {
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 7, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(244,195,105,.26)';
+    ctx.strokeStyle = 'rgba(45,212,191,.26)';
     ctx.lineWidth = 5;
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r + 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#f4c369';
+    ctx.strokeStyle = '#2dd4bf';
     ctx.lineWidth = 2;
     ctx.stroke();
   }
@@ -221,12 +230,12 @@ function drawGraphNode(ctx, n, alpha, opts) {
     const isRed = n.trust_level === 'high_risk' || n.role === 'mule_hub' || n.role === 'mule_shell' || n.role === 'cashout';
     const isNew = !isRed && (n.trust_level === 'new' || n.trust_level === 'unknown');
     const fill = isRed ? '#3a1620' : isNew ? '#2b2416' : '#10261f';
-    const stroke = isRed ? '#ff6b4a' : isNew ? '#f4c369' : '#2f8a72';
+    const stroke = isRed ? '#e0565f' : isNew ? '#e5a33b' : '#18b6a4';
     if (n.reported) {
       const glowR = n.r + 13;
       const glow = ctx.createRadialGradient(n.x, n.y, n.r * 0.55, n.x, n.y, glowR);
-      glow.addColorStop(0, isRed ? 'rgba(255,107,74,.34)' : 'rgba(255,107,74,.22)');
-      glow.addColorStop(1, 'rgba(255,107,74,0)');
+      glow.addColorStop(0, isRed ? 'rgba(220,82,91,.34)' : 'rgba(220,82,91,.22)');
+      glow.addColorStop(1, 'rgba(220,82,91,0)');
       ctx.beginPath();
       ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
       ctx.fillStyle = glow;
@@ -249,13 +258,13 @@ function drawGraphNode(ctx, n, alpha, opts) {
     if (n.verified_merchant) {
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r + 4.5, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(244,195,105,.62)';
+      ctx.strokeStyle = 'rgba(45,212,191,.62)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
     if (n.role === 'cashout') {
-      ctx.fillStyle = '#ffe6dc';
-      ctx.font = 'bold 10px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#fde8e8';
+      ctx.font = 'bold 10px Inter, system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('₹', n.x, n.y + 0.5);
@@ -273,7 +282,7 @@ function drawGraphNode(ctx, n, alpha, opts) {
       ctx.lineTo(bx - px, by - py);
       ctx.lineTo(tx, ty);
       ctx.closePath();
-      ctx.fillStyle = '#ff4d2e';
+      ctx.fillStyle = '#dc525b';
       ctx.fill();
       ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(30,8,6,.65)';
@@ -281,13 +290,13 @@ function drawGraphNode(ctx, n, alpha, opts) {
     }
   } else if (n.type === 'customer') {
     roundRectPath(ctx, n.x - 10, n.y - 10, 20, 20, 6);
-    ctx.fillStyle = '#122b52';
+    ctx.fillStyle = '#1e2d44';
     ctx.fill();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#f4c369';
+    ctx.strokeStyle = '#2dd4bf';
     ctx.stroke();
-    ctx.fillStyle = '#f4c369';
-    ctx.font = 'bold 9px "Segoe UI", system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#2dd4bf';
+    ctx.font = 'bold 9px Inter, system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('P', n.x, n.y + 0.5);
@@ -298,16 +307,16 @@ function drawGraphNode(ctx, n, alpha, opts) {
     ctx.lineTo(n.x, n.y + 8);
     ctx.lineTo(n.x - 8, n.y);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,157,122,.18)';
+    ctx.fillStyle = 'rgba(227,138,126,.18)';
     ctx.fill();
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = '#ff9d7a';
+    ctx.strokeStyle = '#e38a7e';
     ctx.stroke();
   } else if (n.type === 'cohort') {
     ctx.beginPath();
     ctx.arc(n.x, n.y, 14, 0, Math.PI * 2);
     ctx.setLineDash([2.5, 3.2]);
-    ctx.strokeStyle = 'rgba(244,195,105,.35)';
+    ctx.strokeStyle = 'rgba(45,212,191,.35)';
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -315,15 +324,15 @@ function drawGraphNode(ctx, n, alpha, opts) {
       const a = -Math.PI / 2 + (k * Math.PI * 2) / 3;
       ctx.beginPath();
       ctx.arc(n.x + Math.cos(a) * 7.5, n.y + Math.sin(a) * 7.5, 2.1, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(244,195,105,.68)';
+      ctx.fillStyle = 'rgba(45,212,191,.68)';
       ctx.fill();
     }
   } else {
     ctx.beginPath();
     ctx.arc(n.x, n.y, n.r || 10, 0, Math.PI * 2);
-    ctx.fillStyle = '#122b52';
+    ctx.fillStyle = '#1e2d44';
     ctx.fill();
-    ctx.strokeStyle = '#f4c369';
+    ctx.strokeStyle = '#2dd4bf';
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
@@ -514,6 +523,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
   function centerOnNode(node, k) {
     const eng = engineRef.current;
     if (!eng || !node || !eng.size.w || !eng.size.h) return;
+    if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) return;
     const kk = clamp(k || Math.max(eng.camera.k, 1.25), 0.4, 3.2);
     const target = { x: eng.size.w / 2 - node.x * kk, y: eng.size.h / 2 - node.y * kk, k: kk };
     startEase(target, 320);
@@ -845,6 +855,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
 
     /* ---- edges ---- */
     const edgeGeoms = new Map();
+    const frameBadges = [];
     for (const e of layout.edges) {
       const a = edgeAlphaFor(e);
       if (a <= 0) continue;
@@ -861,6 +872,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
         selectedEdge,
         isCasePath: pathEdgeIds.has(e.id),
         reduced,
+        placed: frameBadges,
       });
     }
 
@@ -874,11 +886,11 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
         const t = (p.phase + (time / 1000) * sp) % 1;
         const pt = quadPoint(g.curve, t);
         ctx.save();
-        ctx.fillStyle = 'rgba(255,226,166,.22)';
+        ctx.fillStyle = 'rgba(45,212,191,.22)';
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#ffe2a6';
+        ctx.fillStyle = '#ccfbf1';
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 1.6, 0, Math.PI * 2);
         ctx.fill();
@@ -923,6 +935,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
     ctx.textBaseline = 'middle';
 
     const placedRingLabels = [];
+    const placedLabels = [];
     for (const rl of ringLabels) {
       let cx = 0;
       let cy = 0;
@@ -938,9 +951,9 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
       const desiredY = cam.y + topY * cam.k - 16;
       const l1 = `RING ${rl.idx + 1} · ${riskLabelFor(rl.ring).toUpperCase()}`;
       const l2 = truncate(rl.ring.name || '', 36);
-      ctx.font = '700 9.5px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.font = '700 9.5px Inter, system-ui, -apple-system, sans-serif';
       const w1 = ctx.measureText(l1).width;
-      ctx.font = '700 11px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.font = '700 11px Inter, system-ui, -apple-system, sans-serif';
       const w2 = ctx.measureText(l2).width;
       const pw = Math.max(w1, w2) + 16;
       const ph = 36;
@@ -971,6 +984,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
         }
       }
       placedRingLabels.push({ x, y, w: pw, h: ph });
+      placedLabels.push({ x, y, w: pw, h: ph });
       ctx.save();
       ctx.globalAlpha = rl.dim ? 0.4 : 1;
       roundRectPath(ctx, x, y, pw, ph, 8);
@@ -981,17 +995,19 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
       ctx.stroke();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 9.5px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.font = '700 9.5px Inter, system-ui, -apple-system, sans-serif';
       ctx.fillStyle = hexToRgba(rl.color, 0.92);
       ctx.fillText(l1, x + 8, y + 11);
-      ctx.font = '700 11px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.font = '700 11px Inter, system-ui, -apple-system, sans-serif';
       ctx.fillStyle = rl.color;
       ctx.fillText(l2, x + 8, y + 25);
       ctx.restore();
     }
 
     ctx.textBaseline = 'top';
-    for (const n of orderedNodes) {
+    const labelPriority = (n) => n.id === selNodeId ? 0 : n.id === eng.hoverId ? 1 : searchIds.has(n.id) ? 2 : n.reported ? 3 : n.type === 'device' ? 4 : (n.role === 'mule_hub' || n.role === 'mule_shell' || n.role === 'cashout') ? 5 : n.type === 'payee' ? 6 : n.type === 'cohort' ? 7 : 8;
+    const labelNodes = [...orderedNodes].sort((a, b) => labelPriority(a) - labelPriority(b));
+    for (const n of labelNodes) {
       const a = nodeAlpha(n);
       if (a < 0.45) continue;
       const isSelected = n.id === selNodeId;
@@ -999,8 +1015,8 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
       const isMatch = searchIds.has(n.id);
       let show = false;
       let text = '';
-      let font = '500 10px "Segoe UI", system-ui, -apple-system, sans-serif';
-      let color = 'rgba(255,253,247,.86)';
+      let font = '500 10px Inter, system-ui, -apple-system, sans-serif';
+      let color = 'rgba(255,255,255,.86)';
       if (n.type === 'payee') {
         show = cam.k >= 0.8 || n.reported || n.role === 'mule_hub' || n.role === 'mule_shell' || n.role === 'cashout' || isSelected || isHover || isMatch;
         text = truncate(n.label || n.vpa || n.id, 18);
@@ -1010,19 +1026,41 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
       } else if (n.type === 'device') {
         show = true;
         text = n.label || '';
-        font = '500 9px "Cascadia Mono", Consolas, "SF Mono", monospace';
-        color = 'rgba(255,157,122,.84)';
+        font = '500 9px "Spline Sans Mono", ui-monospace, monospace';
+        color = 'rgba(227,138,126,.84)';
       } else if (n.type === 'cohort') {
         show = true;
         text = `×${n.cohortCount || 0} payers`;
-        font = '500 9px "Cascadia Mono", Consolas, "SF Mono", monospace';
-        color = 'rgba(255,253,247,.64)';
+        font = '500 9px "Spline Sans Mono", ui-monospace, monospace';
+        color = 'rgba(255,255,255,.64)';
       }
       if (!show || !text) continue;
       const sx = cam.x + n.x * cam.k;
       const sy = cam.y + n.y * cam.k;
       const half = n.type === 'customer' ? 10 : n.type === 'device' ? 8 : n.type === 'cohort' ? 14 : n.r || 10;
       const ly = sy + half * cam.k + (n.type === 'device' || n.type === 'cohort' ? 8 : 11);
+      // Collision avoidance: priority labels always draw; the rest only when there is room.
+      const force = isSelected || isHover || isMatch;
+      ctx.font = font;
+      const tw = ctx.measureText(text).width;
+      const rect = { x: sx - tw / 2 - 3, y: ly - 1, w: tw + 6, h: 14 };
+      let collide = false;
+      if (!force) {
+        for (const pr of placedLabels) {
+          if (rect.x < pr.x + pr.w && rect.x + rect.w > pr.x && rect.y < pr.y + pr.h && rect.y + rect.h > pr.y) { collide = true; break; }
+        }
+        if (!collide) {
+          for (const on of labelNodes) {
+            if (on === n) continue;
+            const ox = cam.x + on.x * cam.k;
+            const oy = cam.y + on.y * cam.k;
+            const rr = (on.r || 10) * cam.k + 5;
+            if (rect.x < ox + rr && rect.x + rect.w > ox - rr && rect.y < oy + rr && rect.y + rect.h > oy - rr) { collide = true; break; }
+          }
+        }
+      }
+      if (collide) continue;
+      placedLabels.push(rect);
       ctx.save();
       ctx.globalAlpha = a;
       ctx.textAlign = 'center';
@@ -1032,7 +1070,7 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(8,20,40,.78)';
       ctx.strokeText(text, sx, ly);
-      ctx.fillStyle = isSelected ? '#fffdf7' : color;
+      ctx.fillStyle = isSelected ? '#ffffff' : color;
       ctx.fillText(text, sx, ly);
       ctx.restore();
     }
@@ -1269,17 +1307,25 @@ export default function GraphCanvas({ data, view, onSelect, mode, caseData, focu
     focusTwoHop(hit.id);
   }
 
+  function layoutNodeFor(node) {
+    const eng = engineRef.current;
+    if (!node || !eng) return null;
+    return (eng.layout && eng.layout.nodeById && eng.layout.nodeById.get(node.id)) || null;
+  }
+
   function submitSearch() {
     if (!searchResults.length) return;
     const first = searchResults[0];
     onSelectRef.current({ type: 'node', id: first.id });
-    centerOnNode(first, Math.max(engineRef.current ? engineRef.current.camera.k : 1, 1.25));
+    const ln = layoutNodeFor(first);
+    if (ln) centerOnNode(ln, Math.max(engineRef.current ? engineRef.current.camera.k : 1, 1.25));
     setSearchOpen(false);
   }
 
   function pickSearchResult(node) {
     onSelectRef.current({ type: 'node', id: node.id });
-    centerOnNode(node, Math.max(engineRef.current ? engineRef.current.camera.k : 1, 1.25));
+    const ln = layoutNodeFor(node);
+    if (ln) centerOnNode(ln, Math.max(engineRef.current ? engineRef.current.camera.k : 1, 1.25));
     setSearchOpen(false);
     setQuery('');
   }
