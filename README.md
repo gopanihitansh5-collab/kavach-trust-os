@@ -56,7 +56,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 - **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
 - **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
 - **Stitch Trust OS design pack applied** — Midnight Navy rail navigation, warm-white workspace, Electric Teal / Amber / Muted Red semantics, Inter + Spline Sans Mono (`web-next/app/stitch.css`); the pack's *Beneficiary Intelligence Graph* screen is the live `/graph` page. See [docs/STITCH_TRUST_OS_PACK.md](docs/STITCH_TRUST_OS_PACK.md).
-- **Demo video** — `demo/kavach-trust-graph-demo.mp4` (Trust Graph cut, 1280×720, recorded through a real Chrome CDP screencast by `demo/record_trust_graph.mjs`; script in [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)).
+- **Demo video** — `demo/kavach-trust-graph-demo.mp4` (Trust Graph cut, 2:20, 1440×900, recorded through a real Chrome CDP screencast by `demo/record_trust_graph.mjs`; script in [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)).
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/HACKATHON_DAY_CHECKLIST.md](docs/HACKATHON_DAY_CHECKLIST.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
