@@ -11,7 +11,7 @@ Version 1.0 · 19 December 2026 · Status: **prototype, synthetic data only, loo
 ```powershell
 cd Kavach
 $env:KAVACH_OFFLINE = "1"
-.\.venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped on 19 Dec 2026
+.\.venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped on 19 Dec 2026
 python eval/run_eval.py --once                    # 300 synthetic scenarios, 50 red-team cases
 python app.py                                     # http://127.0.0.1:8000 and /ops
 ```

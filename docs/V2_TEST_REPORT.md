@@ -16,7 +16,7 @@ finished (see §8).**
 
 | Area | Command | Result |
 |---|---|---|
-| Pytest suite (offline, temp DBs) | `python -m pytest -q` | **173 passed, 1 skipped** (174 collected; 50.5 s) |
+| Pytest suite (offline, temp DBs) | `python -m pytest -q` | **189 passed, 1 skipped** (190 collected; 50.5 s) |
 | Existing v1 suite | same run | 94 passed + 1 opt-in live-LLM skip (unchanged) |
 | New V2 tests | `tests/test_planner.py`, `test_cases.py`, `test_ops_v2.py`, `test_v2_compat.py`, `test_v2_control.py` | **79 tests, all passed** |
 | Offline evaluation (300 scenarios + 50 red-team) | `python eval/run_eval.py --out .qa/eval-results.json` | detection 150/150, genuine release 150/150, red-team 50/50, determinism identical |
@@ -55,7 +55,7 @@ finished (see §8).**
 ```powershell
 $env:KAVACH_OFFLINE = "1"
 .\.venv\Scripts\python.exe -m pytest -q
-# 173 passed, 1 skipped, 1 warning in 50.54s
+# 189 passed, 1 skipped, 1 warning in 50.54s
 # 174 tests collected in 4.31s
 ```
 

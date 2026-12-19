@@ -173,7 +173,18 @@ Canvas 2D force-directed explorer (no graph library, no npm dependency).
 - `?case=<case_id>` dims everything outside the case neighbourhood, highlights
   the evidence path, and shows the case banner + "Open in Trust Operations →".
 - Deterministic layout (`layout_seed`) so screenshots and demos are repeatable;
-  honours `prefers-reduced-motion`.
+  honours `prefers-reduced-motion`; labels are collision-managed (priority order:
+  selected → hovered → search match → reported → handset → mule hub → payee → cohort).
+- Restyled to the **Stitch Trust OS design pack** (Midnight Navy rail, warm-white
+  workspace, teal/amber/red semantics, Inter + Spline Sans Mono): the pack's
+  "Beneficiary Intelligence Graph" screen is this page. See
+  [docs/STITCH_TRUST_OS_PACK.md](STITCH_TRUST_OS_PACK.md).
+- Browser E2E: `node scripts/e2e_graph_smoke.mjs` (6/6) — renders a painted
+  canvas, opens a ring file, searches a payee and checks the graph stays centred,
+  cycles the filters, opens case mode, asserts zero console errors and no overflow.
+  Screenshots: `docs/screenshots/v2-next-graph.png`, `v2-next-graph-case.png`.
+- Demo video: `demo/kavach-trust-graph-demo.mp4` (recorded by
+  `demo/record_trust_graph.mjs` through a real Chrome CDP screencast).
 
 Design contract: `docs/TRUST_GRAPH_UI_SPEC.md`. API samples:
 `docs/trust_graph_sample.json`, `docs/trust_graph_case_sample.json`.

@@ -28,7 +28,7 @@ In "digital arrest" and similar scams the **victim** approves the payment, so PI
 | Low friction | **150/150** synthetic genuine released; **0** false blocks | Biller rule tuned on same set; model alone decides 147/150 before any question |
 | Guardrail | **33/33** adversarial blocked; **17/17** benign passed; 0 substitutions in 759 turns; 12/12 templates pass | Hand-written suite; live sample review still needed |
 | Risk model / speed | AUC **0.923** on 6k synthetic holdout; **5.5%** routed to a check; ~**15 ms** full offline check; ~0.45 ms score | Synthetic only; timing offline, no LLM/ASR/TTS |
-| Audit / V2 tests | **1,059** events, `verify() == True`; **173 passed, 1 skipped** offline (19 Dec 2026) | Tamper-evident, not tamper-proof; tests ≠ field evidence |
+| Audit / V2 tests | **1,059** events, `verify() == True`; **189 passed, 1 skipped** offline (19 Dec 2026) | Tamper-evident, not tamper-proof; tests ≠ field evidence |
 | Fairness / speech | Hindi 88/88, English 62/62; WER 0.170 on 3 TTS clips | Ceiling run cannot show disparity; n=3 smoke test |
 | Field evidence | **None yet.** | The pilot is the first real test |
 
@@ -71,7 +71,7 @@ Pilot fails to show ≥40% reduction; false positives cause abandonment; scammer
 ```powershell
 cd Kavach
 $env:KAVACH_OFFLINE = "1"
-.\.venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped (19 Dec 2026)
+.\.venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped (19 Dec 2026)
 python eval/run_eval.py --once                    # 300 synthetic scenarios + 50 red-team cases
 python app.py                                     # then http://127.0.0.1:8000
 ```

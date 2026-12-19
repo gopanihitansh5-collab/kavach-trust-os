@@ -19,7 +19,7 @@ service) and the prepared — **not yet executed** — Vercel deployment. Compan
 | `scripts/run_all.ps1` | **TESTED (no-voice path)** | `-NoVoice` start/health/stop on 8012; full voice path not live-tested yet |
 | `.env` (NVIDIA + corrected TokenRouter fallback + HF_TOKEN + cases DB) | **READY** | Masked probe: NVIDIA 200, TokenRouter 1214-free 200, HF whoami 200; see CREDENTIALS_MAP |
 | `scripts/check_creds.py` | **TESTED** | Full masked probe, 11 verified / 13 not-needed, no secret printed |
-| `vercel.json` + `api/index.py` | **PREPARED, NOT DEPLOYED** | JSON valid; local import → `Kavach Trust OS API 2.0.0`, 25 routes |
+| `vercel.json` + `api/index.py` | **PREPARED, NOT DEPLOYED** | JSON valid; local import → `Kavach Trust OS API 2.0.0`, 28 routes |
 | Vercel auth | **VERIFIED (whoami only)** | `vercel whoami` → `terraecotech-alt`, CLI 65.16.0 |
 | Neon | **VERIFIED, NOT WIRED** | TCP 5432 reachable; `SELECT 1` OK; app still uses SQLite |
 | Voice service live run (Whisper/Piper warm-up) | **NOT YET TESTED** | Lead to verify Pipecat 1.19 integration next; imports are OK |
@@ -148,7 +148,7 @@ api/index.py        # exports the existing FastAPI app: from kavach.api import a
   Functions) **before** importing the app, and leaves an explicitly configured env var alone. Locally it changes
   nothing and is not the normal entrypoint (`app.py` / `uvicorn` remain so).
 - Local smoke test (passed): `.venv\Scripts\python.exe -c "import sys; sys.path.insert(0,'api'); import index; print(index.app.title, index.app.version)"`
-  → `Kavach Trust OS API 2.0.0`, 25 routes.
+  → `Kavach Trust OS API 2.0.0`, 28 routes.
 
 **Alternative (framework-preset mode):** if you prefer Vercel's FastAPI preset, add a root `index.py` containing
 `from kavach.api import app` (or a `pyproject.toml` with `[tool.vercel]\nentrypoint = "api.index:app"`), remove

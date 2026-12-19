@@ -173,7 +173,7 @@ A 4–6 page memo, plus appendix, written for Paytm leadership and the PSP bank:
 
 ```powershell
 $env:KAVACH_OFFLINE = "1"
-.\.venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped on 19 Dec 2026
+.\.venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped on 19 Dec 2026
 python eval/run_eval.py --once                    # synthetic V1 evaluation
 python app.py                                     # http://127.0.0.1:8000 and /ops
 ```

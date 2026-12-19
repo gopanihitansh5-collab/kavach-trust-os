@@ -23,6 +23,7 @@ Or open the already-running local stack:
 | Judge & proof | http://localhost:3000/judge | Click the five live verification buttons |
 | API health | http://127.0.0.1:8000/api/health | provider chain, model, version, case store |
 | Audit export | http://127.0.0.1:8000/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
+| Demo video | `demo/kavach-trust-graph-demo.mp4` | 2½-minute Trust Graph cut: title → problem → `/graph` (ring inspect, payee hub, replay money flow) → case focus mode → Trust Operations → `/judge` |
 
 **No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public GitHub repo ships the code; the **live app is currently local-only** (Next.js + FastAPI), not a public hosted URL.
 
@@ -55,7 +56,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **BUILT, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; local CPU models; optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | 189 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
+| Tests / CI | **MEASURED** | 189 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 6/6 Trust Graph + 12/12 static |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -72,11 +73,12 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 
 ```powershell
 # offline deterministic core
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped
+$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped
 .venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
 .venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
-node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000   # 7/7
-node scripts\e2e_smoke.mjs                                              # static fallback E2E
+node scripts/e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000   # 7/7
+node scripts/e2e_graph_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000  # 6/6 Trust Graph
+node scripts/e2e_smoke.mjs                                              # static fallback E2E
 ```
 
 Or click the five buttons on **/judge**; each executes against the live API and shows the raw result.
@@ -149,7 +151,7 @@ kavach/                  planner, trust, patterns, agents, cases, privacy + v1 c
 web-next/                Next.js app: /, /customer, /judge
 web/                     legacy static demo + static Ops fallback
 voice/                   Pipecat voice service
-tests/                   173 tests (v1 + v2)
+tests/                   189 tests (v1 + v2)
 eval/                    300 scenarios + 50 red-team
 scripts/                 setup, run, E2E, security, bench, credentials
 docs/                    V2 API, business, enterprise, pilot, credentials, test report

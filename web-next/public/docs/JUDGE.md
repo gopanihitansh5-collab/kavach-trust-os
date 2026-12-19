@@ -53,7 +53,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **BUILT, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; local CPU models; optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | 173 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
+| Tests / CI | **MEASURED** | 189 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 6/6 Trust Graph + 12/12 static |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -63,14 +63,14 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | One-command local stack, working Next.js UI, live LLM + offline fallback, persistent cases, 25 routes, 173 tests + E2E, CI, demo seed, evidence export. |
+| **Execution** | One-command local stack, working Next.js UI, live LLM + offline fallback, persistent cases, 28 routes, 189 tests + E2E, CI, demo seed, evidence export. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Verify it yourself
 
 ```powershell
 # offline deterministic core
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped
+$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped
 .venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
 .venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
 node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000   # 7/7
@@ -147,7 +147,7 @@ kavach/                  planner, trust, patterns, agents, cases, privacy + v1 c
 web-next/                Next.js app: /, /customer, /judge
 web/                     legacy static demo + static Ops fallback
 voice/                   Pipecat voice service
-tests/                   173 tests (v1 + v2)
+tests/                   189 tests (v1 + v2)
 eval/                    300 scenarios + 50 red-team
 scripts/                 setup, run, E2E, security, bench, credentials
 docs/                    V2 API, business, enterprise, pilot, credentials, test report

@@ -39,7 +39,7 @@ Event: **20 December 2026**. Two jobs: land the event cleanly, then convert the 
 ```powershell
 cd Kavach
 $env:KAVACH_OFFLINE = "1"
-.\.venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped (19 Dec 2026)
+.\.venv\Scripts\python.exe -m pytest -q          # 189 passed, 1 skipped (19 Dec 2026)
 python eval/run_eval.py --once                    # synthetic V1 evaluation
 python app.py                                     # http://127.0.0.1:8000 and /ops
 ```

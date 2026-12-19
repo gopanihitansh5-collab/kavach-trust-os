@@ -52,10 +52,12 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 - **Enterprise controls** — optional operator key, rate limiting, hash-chained audit, provider fallback/cooldown, no audio storage, English-first UI with optional Hindi.
 - **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
 - **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
+- **Stitch Trust OS design pack applied** — Midnight Navy rail navigation, warm-white workspace, Electric Teal / Amber / Muted Red semantics, Inter + Spline Sans Mono (`web-next/app/stitch.css`); the pack's *Beneficiary Intelligence Graph* screen is the live `/graph` page. See [docs/STITCH_TRUST_OS_PACK.md](docs/STITCH_TRUST_OS_PACK.md).
+- **Demo video** — `demo/kavach-trust-graph-demo.mp4` (Trust Graph cut, 1280×720, recorded through a real Chrome CDP screencast by `demo/record_trust_graph.mjs`; script in [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)).
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
-> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (25 routes, 173 tests + 1 skipped, plus browser E2E).
+> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (28 routes, 189 tests + 1 skipped, plus browser E2E).
 
 ---
 

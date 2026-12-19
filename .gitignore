@@ -22,3 +22,7 @@ web-next/.env*.local
 # local
 node_modules/
 .tmp-api.log
+
+# demo recording artefacts
+demo/frames/
+demo/record.log

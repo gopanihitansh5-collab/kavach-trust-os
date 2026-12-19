@@ -1,0 +1,59 @@
+{
+  "recorded_at": "2026-12-19T22:14:04.201Z",
+  "ui": "http://127.0.0.1:3000",
+  "api": "http://127.0.0.1:8000",
+  "case_id": "case_a3da9e1b3ea7",
+  "payee": "Safe Custody Account",
+  "size": [
+    1440,
+    900
+  ],
+  "fps": 30,
+  "frames": 422,
+  "duration_s": 134.9,
+  "file": "demo/kavach-trust-graph-demo.mp4",
+  "bytes": 5502290,
+  "scenes": [
+    {
+      "name": "Title card",
+      "seconds": 6.2
+    },
+    {
+      "name": "Problem card",
+      "seconds": 8.5
+    },
+    {
+      "name": "Trust Graph · network view",
+      "seconds": 37.8
+    },
+    {
+      "name": "Trust Graph · select a payee hub",
+      "seconds": 10.6
+    },
+    {
+      "name": "Trust Graph · replay money flow",
+      "seconds": 12.7
+    },
+    {
+      "name": "Trust Graph · case focus mode",
+      "seconds": 31.7
+    },
+    {
+      "name": "Trust Operations · open the case",
+      "seconds": 10.8
+    },
+    {
+      "name": "Trust Operations · network evidence",
+      "seconds": 8.3
+    },
+    {
+      "name": "Judge & proof",
+      "seconds": 7.6
+    },
+    {
+      "name": "Closing card",
+      "seconds": 6.8
+    }
+  ],
+  "errors": []
+}
