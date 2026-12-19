@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, patterns, planner, privacy, trust
+from . import agents, graph, patterns, planner, privacy, trust
 from .agent import CheckAgent, agent
 from .audit import audit
 from .cases import case_store
@@ -421,6 +421,7 @@ async def health() -> dict[str, Any]:
             "ai_brief": True,
             "copilot": True,
             "playbooks": True,
+            "trust_graph": True,
             "operator_key": bool(settings.operator_key),
             "rate_limit_per_min": settings.rate_limit_per_min,
             "redaction_export": True,
@@ -707,6 +708,33 @@ async def ops_summary() -> dict[str, Any]:
 @app.get("/api/playbooks")
 async def playbooks() -> dict[str, Any]:
     return {"playbooks": patterns.public_playbooks(), "version": "1.0"}
+
+
+# --------------------------------------------------------------------------- Trust Graph
+@app.get("/api/graph")
+async def trust_graph() -> dict[str, Any]:
+    """The full synthetic UPI trust network: payers, payees, handsets, rings.
+
+    Deterministic and offline.  Every node, edge and ring metric is computed from
+    kavach/graph.py; see docs/TRUST_GRAPH.md for the contract.
+    """
+    return graph.full_graph()
+
+
+@app.get("/api/graph/neighbourhood")
+async def trust_graph_neighbourhood(vpa: str = Query(min_length=3, max_length=120)) -> dict[str, Any]:
+    data = graph.neighbourhood(vpa)
+    if not data:
+        raise HTTPException(status_code=404, detail="payee not in the demo trust graph")
+    return data
+
+
+@app.get("/api/graph/case/{case_id}")
+async def trust_graph_case(case_id: str) -> dict[str, Any]:
+    case = case_store.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    return graph.case_neighbourhood(case)
 
 
 @app.get("/api/cases")

@@ -116,9 +116,17 @@ def graph_intel(vpa: str, name: str = "", user_id: str = "u_kamla") -> dict[str,
         signals.append("verified_merchant")
     if b.paid_before:
         signals.append("repeat_beneficiary")
-    return {"mule_score": mule_score, "signals": signals, "beneficiary": b.to_dict()}
+    network: dict[str, Any] = {}
+    try:  # Trust Graph is additive: a payee outside the demo network must never break trust
+        from .graph import network_summary
+
+        network = network_summary(vpa)
+    except Exception:  # pragma: no cover - defensive, graph module is deterministic
+        network = {}
+    return {"mule_score": mule_score, "signals": signals, "beneficiary": b.to_dict(), "network": network}
 
 
 def build_trust(vpa: str, name: str = "", user_id: str = "u_kamla") -> dict[str, Any]:
     g = graph_intel(vpa, name, user_id)
-    return {"beneficiary": g["beneficiary"], "graph": {"mule_score": g["mule_score"], "signals": g["signals"]}}
+    return {"beneficiary": g["beneficiary"], "graph": {"mule_score": g["mule_score"], "signals": g["signals"],
+                                                        "network": g.get("network") or {}}}

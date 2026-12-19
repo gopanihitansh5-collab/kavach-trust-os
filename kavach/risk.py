@@ -131,6 +131,18 @@ PAYEES: dict[str, PayeeProfile] = {
         PayeeProfile("task.rewards77@ibl", "Daily Task Rewards", 9, 140, 4, False, False),
         PayeeProfile("olx.buyer.army@paytm", "Army Officer Buyer", 14, 12, 1, False, False),
         PayeeProfile("anita.tuition@okicici", "Anita Tuition Classes", 700, 6, 0, False, False),
+        # Accounts surfaced by the Trust Graph (kavach/graph.py): shells, cash-out points
+        # and a second verified merchant, so every node in the demo network can be scored
+        # through the same customer-check pipeline.
+        PayeeProfile("safe.custody.collect@okhdfc", "Custody Collection A/C", 1, 22, 2, False, False),
+        PayeeProfile("verify.refund.desk@ybl", "Verification Refund Desk", 3, 19, 2, False, False),
+        PayeeProfile("cashout.kiranashop@okaxis", "Kiran Merchants (cash-out)", 18, 210, 1, False, False),
+        PayeeProfile("lucky.task.payout@okaxis", "Task Payout Wallet", 6, 48, 2, False, False),
+        PayeeProfile("reward.claim.hub@paytm", "Reward Claim Hub", 7, 61, 1, False, False),
+        PayeeProfile("quick.cash.point@ybl", "Quick Cash Point", 120, 180, 1, False, False),
+        PayeeProfile("army.buyer.id@okhdfc", "Army Buyer ID Verify", 11, 9, 0, False, False),
+        PayeeProfile("mahila.bachat@okicici", "Mahila Bachat Group", 300, 12, 0, False, True),
+        PayeeProfile("city.cab.payments@paytm", "City Cab Payments", 500, 90, 0, True, True),
     ]
 }
 

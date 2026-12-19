@@ -1,0 +1,738 @@
+{
+ "focus_id": "payee:rbi.safe.acct9@okaxis",
+ "focus_vpa": "rbi.safe.acct9@okaxis",
+ "focus": {
+  "id": "payee:rbi.safe.acct9@okaxis",
+  "type": "payee",
+  "label": "Safe Custody Account",
+  "sublabel": "rbi.safe.acct9@okaxis",
+  "vpa": "rbi.safe.acct9@okaxis",
+  "role": "mule_hub",
+  "role_note": "Hub \u00b7 'Safe Custody Account' \u00b7 3 reports",
+  "trust_level": "high_risk",
+  "trust_score": 11,
+  "mule_score": 0.53,
+  "age_days": 2,
+  "payers_24h": 31,
+  "fraud_reports": 3,
+  "verified_merchant": false,
+  "paid_before": false,
+  "reported": true,
+  "ring_id": "ring-1",
+  "ring_ids": [
+   "ring-1"
+  ],
+  "amount_in_24h": 269000.0,
+  "amount_out_24h": 145000.0,
+  "degree": 6
+ },
+ "ring": {
+  "id": "ring-1",
+  "name": "Digital-arrest & KYC cash-out ring",
+  "typology": "digital_arrest",
+  "typology_label": "Digital arrest / authority impersonation",
+  "risk": 0.92,
+  "risk_label": "Critical",
+  "member_ids": [
+   "payee:rbi.safe.acct9@okaxis",
+   "payee:kyc.update.help@ybl",
+   "payee:safe.custody.collect@okhdfc",
+   "payee:verify.refund.desk@ybl",
+   "payee:cashout.kiranashop@okaxis"
+  ],
+  "member_vpas": [
+   "rbi.safe.acct9@okaxis",
+   "kyc.update.help@ybl",
+   "safe.custody.collect@okhdfc",
+   "verify.refund.desk@ybl",
+   "cashout.kiranashop@okaxis"
+  ],
+  "anchor_id": "payee:rbi.safe.acct9@okaxis",
+  "anchor_label": "Safe Custody Account",
+  "accounts": 5,
+  "reported_accounts": 5,
+  "payers_24h": 129,
+  "fraud_reports": 14,
+  "value_at_risk": 839999.0,
+  "anchor_inflow_24h": 269000.0,
+  "summary": "Two 'officer' hubs share handsets with three collection accounts and a cash-out point.",
+  "evidence": [
+   "Handset D-8841 is used by Safe Custody Account and Custody Collection A/C.",
+   "Handset D-9177 is used by three accounts: Custody Collection, Verification Refund Desk and the cash-out point.",
+   "8 fraud reports across the five accounts; 129 unrelated payers in 24 hours."
+  ]
+ },
+ "rings": [
+  {
+   "id": "ring-1",
+   "name": "Digital-arrest & KYC cash-out ring",
+   "typology": "digital_arrest",
+   "typology_label": "Digital arrest / authority impersonation",
+   "risk": 0.92,
+   "risk_label": "Critical",
+   "member_ids": [
+    "payee:rbi.safe.acct9@okaxis",
+    "payee:kyc.update.help@ybl",
+    "payee:safe.custody.collect@okhdfc",
+    "payee:verify.refund.desk@ybl",
+    "payee:cashout.kiranashop@okaxis"
+   ],
+   "member_vpas": [
+    "rbi.safe.acct9@okaxis",
+    "kyc.update.help@ybl",
+    "safe.custody.collect@okhdfc",
+    "verify.refund.desk@ybl",
+    "cashout.kiranashop@okaxis"
+   ],
+   "anchor_id": "payee:rbi.safe.acct9@okaxis",
+   "anchor_label": "Safe Custody Account",
+   "accounts": 5,
+   "reported_accounts": 5,
+   "payers_24h": 129,
+   "fraud_reports": 14,
+   "value_at_risk": 839999.0,
+   "anchor_inflow_24h": 269000.0,
+   "summary": "Two 'officer' hubs share handsets with three collection accounts and a cash-out point.",
+   "evidence": [
+    "Handset D-8841 is used by Safe Custody Account and Custody Collection A/C.",
+    "Handset D-9177 is used by three accounts: Custody Collection, Verification Refund Desk and the cash-out point.",
+    "8 fraud reports across the five accounts; 129 unrelated payers in 24 hours."
+   ]
+  },
+  {
+   "id": "ring-2",
+   "name": "Task-reward payout ring",
+   "typology": "task_reward",
+   "typology_label": "Task / reward scam",
+   "risk": 0.99,
+   "risk_label": "Critical",
+   "member_ids": [
+    "payee:task.rewards77@ibl",
+    "payee:lucky.task.payout@okaxis",
+    "payee:reward.claim.hub@paytm",
+    "payee:quick.cash.point@ybl"
+   ],
+   "member_vpas": [
+    "task.rewards77@ibl",
+    "lucky.task.payout@okaxis",
+    "reward.claim.hub@paytm",
+    "quick.cash.point@ybl"
+   ],
+   "anchor_id": "payee:task.rewards77@ibl",
+   "anchor_label": "Daily Task Rewards",
+   "accounts": 4,
+   "reported_accounts": 4,
+   "payers_24h": 249,
+   "fraud_reports": 8,
+   "value_at_risk": 526500.0,
+   "anchor_inflow_24h": 218000.0,
+   "summary": "A task-reward hub splits payouts across two wallets into one cash-out point.",
+   "evidence": [
+    "Handset D-7760 is used by Daily Task Rewards and Task Payout Wallet.",
+    "Handset D-7761 is used by Payout Wallet, Reward Claim Hub and Quick Cash Point.",
+    "249 unrelated payers in 24 hours; 4 fraud reports."
+   ]
+  },
+  {
+   "id": "ring-3",
+   "name": "Marketplace 'Army buyer' ring",
+   "typology": "impersonation",
+   "typology_label": "Marketplace / impersonation",
+   "risk": 0.56,
+   "risk_label": "High",
+   "member_ids": [
+    "payee:olx.buyer.army@paytm",
+    "payee:army.buyer.id@okhdfc"
+   ],
+   "member_vpas": [
+    "olx.buyer.army@paytm",
+    "army.buyer.id@okhdfc"
+   ],
+   "anchor_id": "payee:olx.buyer.army@paytm",
+   "anchor_label": "Army Officer Buyer",
+   "accounts": 2,
+   "reported_accounts": 1,
+   "payers_24h": 21,
+   "fraud_reports": 1,
+   "value_at_risk": 107500.0,
+   "anchor_inflow_24h": 69500.0,
+   "summary": "A fake 'Army officer buyer' hub and an unreported shell share a handset \u2014 the shell shows up only in the graph.",
+   "evidence": [
+    "Handset D-6630 is used by Army Officer Buyer and Army Buyer ID Verify.",
+    "Army Buyer ID Verify has zero reports \u2014 it is surfaced only by the shared-device link.",
+    "It forwards to Quick Cash Point, which also serves ring 2."
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "customer:u_kamla",
+   "type": "customer",
+   "label": "Kamla Devi",
+   "sublabel": "67 \u00b7 Nashik \u00b7 demo user",
+   "role": "payer",
+   "reported": false,
+   "ring_id": null,
+   "ring_ids": [],
+   "amount_out_24h": 84720.0,
+   "degree": 5
+  },
+  {
+   "id": "customer:u_ramesh",
+   "type": "customer",
+   "label": "Ramesh Iyer",
+   "sublabel": "41 \u00b7 Pune",
+   "role": "payer",
+   "reported": false,
+   "ring_id": null,
+   "ring_ids": [],
+   "amount_out_24h": 34000.0,
+   "degree": 2
+  },
+  {
+   "id": "customer:u_sunita",
+   "type": "customer",
+   "label": "Sunita Patil",
+   "sublabel": "35 \u00b7 Thane",
+   "role": "payer",
+   "reported": false,
+   "ring_id": null,
+   "ring_ids": [],
+   "amount_out_24h": 22500.0,
+   "degree": 3
+  },
+  {
+   "id": "customer:u_farida",
+   "type": "customer",
+   "label": "Farida Shaikh",
+   "sublabel": "52 \u00b7 Aurangabad",
+   "role": "payer",
+   "reported": false,
+   "ring_id": null,
+   "ring_ids": [],
+   "amount_out_24h": 11999.0,
+   "degree": 2
+  },
+  {
+   "id": "payee:rbi.safe.acct9@okaxis",
+   "type": "payee",
+   "label": "Safe Custody Account",
+   "sublabel": "rbi.safe.acct9@okaxis",
+   "vpa": "rbi.safe.acct9@okaxis",
+   "role": "mule_hub",
+   "role_note": "Hub \u00b7 'Safe Custody Account' \u00b7 3 reports",
+   "trust_level": "high_risk",
+   "trust_score": 11,
+   "mule_score": 0.53,
+   "age_days": 2,
+   "payers_24h": 31,
+   "fraud_reports": 3,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_in_24h": 269000.0,
+   "amount_out_24h": 145000.0,
+   "degree": 6
+  },
+  {
+   "id": "payee:kyc.update.help@ybl",
+   "type": "payee",
+   "label": "KYC Update Desk",
+   "sublabel": "kyc.update.help@ybl",
+   "vpa": "kyc.update.help@ybl",
+   "role": "mule_hub",
+   "role_note": "Hub \u00b7 'KYC Update Desk' \u00b7 6 reports",
+   "trust_level": "high_risk",
+   "trust_score": 5,
+   "mule_score": 0.72,
+   "age_days": 5,
+   "payers_24h": 57,
+   "fraud_reports": 6,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_in_24h": 400999.0,
+   "amount_out_24h": 120000.0,
+   "degree": 4
+  },
+  {
+   "id": "payee:safe.custody.collect@okhdfc",
+   "type": "payee",
+   "label": "Custody Collection A/C",
+   "sublabel": "safe.custody.collect@okhdfc",
+   "vpa": "safe.custody.collect@okhdfc",
+   "role": "mule_shell",
+   "role_note": "Collection account \u00b7 shares a handset with the hub",
+   "trust_level": "high_risk",
+   "trust_score": 14,
+   "mule_score": 0.44,
+   "age_days": 1,
+   "payers_24h": 22,
+   "fraud_reports": 2,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_in_24h": 96000.0,
+   "amount_out_24h": 130000.0,
+   "degree": 5
+  },
+  {
+   "id": "payee:verify.refund.desk@ybl",
+   "type": "payee",
+   "label": "Verification Refund Desk",
+   "sublabel": "verify.refund.desk@ybl",
+   "vpa": "verify.refund.desk@ybl",
+   "role": "mule_shell",
+   "role_note": "Layer-2 account \u00b7 receives from two hubs",
+   "trust_level": "high_risk",
+   "trust_score": 14,
+   "mule_score": 0.42,
+   "age_days": 3,
+   "payers_24h": 19,
+   "fraud_reports": 2,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_in_24h": 236000.0,
+   "amount_out_24h": 61000.0,
+   "degree": 6
+  },
+  {
+   "id": "payee:cashout.kiranashop@okaxis",
+   "type": "payee",
+   "label": "Kiran Merchants (cash-out)",
+   "sublabel": "cashout.kiranashop@okaxis",
+   "vpa": "cashout.kiranashop@okaxis",
+   "role": "cashout",
+   "role_note": "Cash-out point \u00b7 receives from collection accounts",
+   "trust_level": "high_risk",
+   "trust_score": 17,
+   "mule_score": 0.61,
+   "age_days": 18,
+   "payers_24h": 210,
+   "fraud_reports": 1,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_in_24h": 233000.0,
+   "amount_out_24h": 0,
+   "degree": 3
+  },
+  {
+   "id": "payee:quick.cash.point@ybl",
+   "type": "payee",
+   "label": "Quick Cash Point",
+   "sublabel": "quick.cash.point@ybl",
+   "vpa": "quick.cash.point@ybl",
+   "role": "cashout",
+   "role_note": "Cash-out point \u00b7 serves ring 2 and ring 3",
+   "trust_level": "high_risk",
+   "trust_score": 17,
+   "mule_score": 0.51,
+   "age_days": 120,
+   "payers_24h": 180,
+   "fraud_reports": 1,
+   "verified_merchant": false,
+   "paid_before": false,
+   "reported": true,
+   "ring_id": "ring-2",
+   "ring_ids": [
+    "ring-2"
+   ],
+   "amount_in_24h": 134000.0,
+   "amount_out_24h": 0,
+   "degree": 4
+  },
+  {
+   "id": "device:dev-d8841",
+   "type": "device",
+   "label": "D-8841",
+   "sublabel": "Redmi 12 \u00b7 Nashik",
+   "role": "device",
+   "reported": false,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "owners": [
+    "rbi.safe.acct9@okaxis",
+    "safe.custody.collect@okhdfc"
+   ],
+   "degree": 2
+  },
+  {
+   "id": "device:dev-d9177",
+   "type": "device",
+   "label": "D-9177",
+   "sublabel": "Realme C55 \u00b7 Nashik",
+   "role": "device",
+   "reported": false,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "owners": [
+    "safe.custody.collect@okhdfc",
+    "verify.refund.desk@ybl",
+    "cashout.kiranashop@okaxis"
+   ],
+   "degree": 3
+  },
+  {
+   "id": "device:dev-d9021",
+   "type": "device",
+   "label": "D-9021",
+   "sublabel": "Vivo Y27 \u00b7 Pune",
+   "role": "device",
+   "reported": false,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "owners": [
+    "kyc.update.help@ybl",
+    "verify.refund.desk@ybl"
+   ],
+   "degree": 2
+  },
+  {
+   "id": "cohort:cohort-ring-1",
+   "type": "cohort",
+   "label": "Unrelated payers",
+   "sublabel": "ring 1 \u00b7 last 24h",
+   "role": "cohort",
+   "reported": false,
+   "ring_id": "ring-1",
+   "ring_ids": [
+    "ring-1"
+   ],
+   "amount_out_24h": 745000.0,
+   "degree": 4
+  }
+ ],
+ "edges": [
+  {
+   "id": "e004",
+   "source": "customer:u_kamla",
+   "target": "payee:rbi.safe.acct9@okaxis",
+   "type": "payment",
+   "subtype": null,
+   "label": "\u20b948,000 \u00b7 'CBI officer' verification",
+   "amount": 48000.0,
+   "count": 1,
+   "weight": 0.566,
+   "tone": "risk",
+   "note": "'CBI officer' verification"
+  },
+  {
+   "id": "e006",
+   "source": "customer:u_ramesh",
+   "target": "payee:rbi.safe.acct9@okaxis",
+   "type": "payment",
+   "subtype": null,
+   "label": "\u20b922,000 \u00b7 'courier' clearance",
+   "amount": 22000.0,
+   "count": 1,
+   "weight": 0.383,
+   "tone": "risk",
+   "note": "'courier' clearance"
+  },
+  {
+   "id": "e008",
+   "source": "customer:u_sunita",
+   "target": "payee:rbi.safe.acct9@okaxis",
+   "type": "payment",
+   "subtype": null,
+   "label": "\u20b915,000 \u00b7 police verification",
+   "amount": 15000.0,
+   "count": 1,
+   "weight": 0.316,
+   "tone": "risk",
+   "note": "police verification"
+  },
+  {
+   "id": "e013",
+   "source": "customer:u_farida",
+   "target": "payee:kyc.update.help@ybl",
+   "type": "payment",
+   "subtype": null,
+   "label": "\u20b99,999 \u00b7 KYC refund",
+   "amount": 9999.0,
+   "count": 1,
+   "weight": 0.258,
+   "tone": "risk",
+   "note": "KYC refund"
+  },
+  {
+   "id": "e016",
+   "source": "payee:rbi.safe.acct9@okaxis",
+   "target": "device:dev-d8841",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e017",
+   "source": "payee:rbi.safe.acct9@okaxis",
+   "target": "payee:cashout.kiranashop@okaxis",
+   "type": "payment",
+   "subtype": "cashout",
+   "label": "\u20b9145,000 \u00b7 cash-out",
+   "amount": 145000.0,
+   "count": 6,
+   "weight": 0.983,
+   "tone": "mule",
+   "note": "cash-out"
+  },
+  {
+   "id": "e018",
+   "source": "payee:kyc.update.help@ybl",
+   "target": "device:dev-d9021",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e019",
+   "source": "payee:kyc.update.help@ybl",
+   "target": "payee:verify.refund.desk@ybl",
+   "type": "payment",
+   "subtype": "layering",
+   "label": "\u20b9120,000 \u00b7 layering",
+   "amount": 120000.0,
+   "count": 5,
+   "weight": 0.894,
+   "tone": "mule",
+   "note": "layering"
+  },
+  {
+   "id": "e024",
+   "source": "payee:safe.custody.collect@okhdfc",
+   "target": "device:dev-d8841",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e025",
+   "source": "payee:safe.custody.collect@okhdfc",
+   "target": "device:dev-d9177",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e026",
+   "source": "payee:safe.custody.collect@okhdfc",
+   "target": "payee:cashout.kiranashop@okaxis",
+   "type": "payment",
+   "subtype": "cashout",
+   "label": "\u20b988,000 \u00b7 cash-out",
+   "amount": 88000.0,
+   "count": 4,
+   "weight": 0.766,
+   "tone": "mule",
+   "note": "cash-out"
+  },
+  {
+   "id": "e027",
+   "source": "payee:safe.custody.collect@okhdfc",
+   "target": "payee:verify.refund.desk@ybl",
+   "type": "payment",
+   "subtype": "layering",
+   "label": "\u20b942,000 \u00b7 layering",
+   "amount": 42000.0,
+   "count": 2,
+   "weight": 0.529,
+   "tone": "mule",
+   "note": "layering"
+  },
+  {
+   "id": "e028",
+   "source": "payee:verify.refund.desk@ybl",
+   "target": "device:dev-d9177",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e029",
+   "source": "payee:verify.refund.desk@ybl",
+   "target": "device:dev-d9021",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e030",
+   "source": "payee:verify.refund.desk@ybl",
+   "target": "payee:quick.cash.point@ybl",
+   "type": "payment",
+   "subtype": "cashout",
+   "label": "\u20b961,000 \u00b7 cash-out",
+   "amount": 61000.0,
+   "count": 3,
+   "weight": 0.638,
+   "tone": "mule",
+   "note": "cash-out"
+  },
+  {
+   "id": "e031",
+   "source": "payee:cashout.kiranashop@okaxis",
+   "target": "device:dev-d9177",
+   "type": "shared_device",
+   "subtype": null,
+   "label": "shared handset",
+   "amount": null,
+   "count": 1,
+   "weight": 0.25,
+   "tone": "mule",
+   "note": ""
+  },
+  {
+   "id": "e039",
+   "source": "cohort:cohort-ring-1",
+   "target": "payee:rbi.safe.acct9@okaxis",
+   "type": "payment",
+   "subtype": null,
+   "label": "31 payers \u00b7 \u20b9184,000",
+   "amount": 184000.0,
+   "count": 31,
+   "weight": 1.0,
+   "tone": "risk",
+   "note": "aggregated payers"
+  },
+  {
+   "id": "e040",
+   "source": "cohort:cohort-ring-1",
+   "target": "payee:kyc.update.help@ybl",
+   "type": "payment",
+   "subtype": null,
+   "label": "57 payers \u00b7 \u20b9391,000",
+   "amount": 391000.0,
+   "count": 57,
+   "weight": 1.0,
+   "tone": "risk",
+   "note": "aggregated payers"
+  },
+  {
+   "id": "e041",
+   "source": "cohort:cohort-ring-1",
+   "target": "payee:safe.custody.collect@okhdfc",
+   "type": "payment",
+   "subtype": null,
+   "label": "22 payers \u00b7 \u20b996,000",
+   "amount": 96000.0,
+   "count": 22,
+   "weight": 0.8,
+   "tone": "risk",
+   "note": "aggregated payers"
+  },
+  {
+   "id": "e042",
+   "source": "cohort:cohort-ring-1",
+   "target": "payee:verify.refund.desk@ybl",
+   "type": "payment",
+   "subtype": null,
+   "label": "19 payers \u00b7 \u20b974,000",
+   "amount": 74000.0,
+   "count": 19,
+   "weight": 0.702,
+   "tone": "risk",
+   "note": "aggregated payers"
+  }
+ ],
+ "path_edge_ids": [],
+ "path_node_ids": [
+  "payee:rbi.safe.acct9@okaxis"
+ ],
+ "paths": [],
+ "evidence": [
+  "Account is only 2 day(s) old.",
+  "31 unrelated payers in the last 24 hours.",
+  "3 prior fraud report(s) on this account.",
+  "Handset D-8841 is used by Safe Custody Account and Custody Collection A/C.",
+  "Handset D-9177 is used by three accounts: Custody Collection, Verification Refund Desk and the cash-out point.",
+  "8 fraud reports across the five accounts; 129 unrelated payers in 24 hours."
+ ],
+ "narrative": "Safe Custody Account sits in the \u201cDigital-arrest & KYC cash-out ring\u201d: 5 accounts, 5 reported, \u20b9839,999 of incoming flow in 24h.",
+ "neighbours": 6,
+ "components": [
+  {
+   "members": [
+    "cashout.kiranashop@okaxis",
+    "kyc.update.help@ybl",
+    "rbi.safe.acct9@okaxis",
+    "safe.custody.collect@okhdfc",
+    "verify.refund.desk@ybl"
+   ],
+   "reported": [
+    "cashout.kiranashop@okaxis",
+    "kyc.update.help@ybl",
+    "rbi.safe.acct9@okaxis",
+    "safe.custody.collect@okhdfc",
+    "verify.refund.desk@ybl"
+   ],
+   "risk": 0.72
+  }
+ ],
+ "case_id": "case_demo_0001",
+ "case": {
+  "case_id": "case_demo_0001",
+  "status": "blocked",
+  "amount": 48000,
+  "payee_vpa": "rbi.safe.acct9@okaxis",
+  "payee_name": "Safe Custody Account",
+  "risk_score": 0.93
+ }
+}
