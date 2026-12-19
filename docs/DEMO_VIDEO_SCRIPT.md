@@ -1,7 +1,12 @@
 # Kavach Trust OS — 3-minute demo script (Trust Graph cut)
 
 _Hackathon: Paytm Build for India AI Hackathon, Mumbai, 20 December 2026._
-_Format: 1280×720 screen capture, synthetic data only, no keys on screen._
+_Format: screen capture, synthetic data only, no keys on screen._
+
+**Recorded version:** `demo/kavach-trust-graph-demo.mp4` — 2:20, 1440×900, 30 fps
+(scene list + seconds in `demo/recording.json`; recorder `demo/record_trust_graph.mjs`).
+It follows the beats below but folds the customer/ops walkthrough into a single
+case-file visit; use the table as the spoken-track / live-demo script.
 
 **The one-line pitch.** Kavach checks the *why* of a UPI payment before the money
 leaves — and the new **Trust Graph** shows the network a single transaction
