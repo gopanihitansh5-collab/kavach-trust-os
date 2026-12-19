@@ -18,3 +18,7 @@ web-next/node_modules/
 web-next/.next/
 docs/design/stitch-*-resp.json
 web-next/.env*.local
+
+# local
+node_modules/
+.tmp-api.log

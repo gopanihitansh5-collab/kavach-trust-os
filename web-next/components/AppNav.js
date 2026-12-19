@@ -6,6 +6,7 @@ import Icon from '@/components/Icon';
 const LINKS = [
   { href: '/', label: 'Trust Operations' },
   { href: '/customer', label: 'Customer check' },
+  { href: '/graph', label: 'Trust Graph' },
   { href: '/judge', label: 'Judge & proof' },
 ];
 

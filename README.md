@@ -25,6 +25,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 | **Trust Operations Center** | http://localhost:3000/ | React/Next.js fraud-ops cockpit: 6 KPI cards, persistent case pipeline, explainable risk, beneficiary graph, Trust Council trace, case actions, AI brief, copilot, playbook library, audit evidence |
 | **Customer check** | http://localhost:3000/customer | English-first phone flow (Hindi optional): grocery release, digital-arrest block, hold → cancel/release, KYC fraud, red-team guardrail |
 | **Judge & proof** | http://localhost:3000/judge | One-click live verification, proof table, rubric mapping, honest limits, Stitch design reference, evidence links |
+| **Trust Graph** | http://localhost:3000/graph | Interactive network explorer: 35 entities, 6 shared handsets, 3 fraud rings, mule hubs → shells → cash-out points, evidence paths, `?case=<case_id>` focus mode ([docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md)) |
 | **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
 
 **Start everything with one command (from the project root):**
@@ -45,13 +46,14 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 - **Adaptive planner (EVSI)** — chooses the next question by expected value of information instead of a fixed script; deterministic stop rules visible on every turn.
 - **Trust Council** — six specialist agents (Risk, Graph, Pattern, Conversation, Guardian, Case) write a traceable investigation file; the LLM never decides.
 - **Beneficiary graph + playbooks** — trust level, mule-likeness, prior payment history, 6 scam playbooks with red flags and advice.
+- **Trust Graph** — a synthetic UPI network (19 payees, 6 customers, 6 shared handsets, 4 payer cohorts) with 3 fraud rings derived from shared-handset links, evidence paths to reported accounts, and an interactive `/graph` explorer (`GET /api/graph`, `/api/graph/neighbourhood`, `/api/graph/case/{id}`). One unreported shell is surfaced purely by the graph; one cash-out point serves two rings. See [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md).
 - **Persistent cases** — SQLite lifecycle: `in_review → held / blocked / released → cancelled_hold / released_after_hold / reported`; 409 on invalid transitions.
 - **Trust Operations** — trusted-contact alert simulation, AI case brief, analyst copilot, portfolio analytics, evidence export with PII redaction.
 - **Enterprise controls** — optional operator key, rate limiting, hash-chained audit, provider fallback/cooldown, no audio storage, English-first UI with optional Hindi.
 - **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
 - **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
 
-**Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
+**Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
 > Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (25 routes, 173 tests + 1 skipped, plus browser E2E).
 

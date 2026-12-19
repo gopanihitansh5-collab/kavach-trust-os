@@ -209,6 +209,33 @@ Returns the scam playbook library (typology id, name, red flags, advice, typical
 Returns `{"exported_at": "…", "chain_valid": true, "event_count": 42, "events": [...]}` for evidence
 handling and offline verification.
 
+## Trust Graph routes (v2.1, additive)
+
+Full contract and worked examples: [docs/TRUST_GRAPH.md](TRUST_GRAPH.md).
+
+### GET /api/graph
+The full synthetic UPI network: `nodes[]` (customer, payee, device, cohort), `edges[]`
+(`payment` with `tone` legit/warn/risk/mule and optional `subtype` cashout/layering; `shared_device`),
+`rings[]` (name, typology, risk + risk_label, member ids, accounts, reported_accounts, payers_24h,
+value_at_risk, evidence), `stats` and `insights[]`. Deterministic; `layout_seed` drives the UI layout.
+
+### GET /api/graph/neighbourhood?vpa=<vpa>
+Focused subgraph around one payee: ring (or null), devices, victim customers, payer cohorts and the next
+payee money is forwarded to; `paths[]` (shortest shared-handset path to a reported account, expanded as
+`payee → handset → payee`), `path_node_ids` / `path_edge_ids` highlight sets, `evidence[]` bullets,
+`narrative`, `components`. **404** for a VPA outside the demo graph.
+
+### GET /api/graph/case/{case_id}
+Same payload for the case's payee plus `case_id` and a compact `case` object
+(`case_id`, `status`, `amount`, `payee_vpa`, `payee_name`, `risk_score`). **404** for unknown case_id;
+an unknown payee returns a safe empty view.
+
+### Trust payload addition
+`trust.graph.network` on assess / case detail:
+`{ring_id, ring_name, ring_risk, ring_accounts, shared_devices[], linked_accounts[], hops_to_reported, evidence_path, evidence[]}`.
+
+`GET /api/health` → `features.trust_graph: true`.
+
 ## Error conventions
 - 404 `{"detail": "unknown case_id"}` or `unknown payment_id` / `unknown check_id`.
 - 409 `{"detail": "…"}` for invalid lifecycle transitions / finished checks.

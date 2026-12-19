@@ -19,6 +19,7 @@ Or open the already-running local stack:
 |---|---|---|
 | Trust Operations | http://localhost:3000/ | Seed → select held case → AI brief → Cancel hold → Ask Kavach AI |
 | Customer check | http://localhost:3000/customer | Digital arrest → answer → block → red-team guardrail |
+| **Trust Graph** | http://localhost:3000/graph | Click a ring card → inspect → click the hub → read "why the network flags it" → Replay money flow |
 | Judge & proof | http://localhost:3000/judge | Click the five live verification buttons |
 | API health | http://127.0.0.1:8000/api/health | provider chain, model, version, case store |
 | Audit export | http://127.0.0.1:8000/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
@@ -40,6 +41,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; `decision.confidence`; thresholds from env; no LLM in action selection |
 | Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces “this payment is completely safe” → blocked by G1 and replaced; audit event `guardrail_blocked` |
 | Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case; deterministic |
+| Trust Graph (fraud network) | **REAL, SYNTHETIC NETWORK** | `kavach/graph.py`; `GET /api/graph`, `/api/graph/neighbourhood?vpa=`, `/api/graph/case/{id}`; 19 payees, 6 customers, 6 shared handsets, 3 rings derived from shared-handset links; one unreported shell surfaced only by the graph; interactive `/graph` explorer; 16 tests (`docs/TRUST_GRAPH.md`) |
 | Persistent case lifecycle | **REAL** | `kavach/cases.py` SQLite; held → cancelled_hold / released_after_hold / reported; blocked → reported; 409 on invalid transitions |
 | Trusted-contact alert simulation | **REAL, simulated delivery** | `POST /api/cases/{id}/alert`; auto-created on block; idempotent within 5 s; audit event; message explicitly says “simulated” |
 | AI case brief | **REAL + fallback** | `POST /api/cases/{id}/brief`; live NVIDIA NIM; guardrail substitutes the customer-facing line if G1 fires; deterministic template offline |
@@ -53,7 +55,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **BUILT, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; local CPU models; optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | 173 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
+| Tests / CI | **MEASURED** | 189 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -63,7 +65,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | One-command local stack, working Next.js UI, live LLM + offline fallback, persistent cases, 25 routes, 173 tests + E2E, CI, demo seed, evidence export. |
+| **Execution** | One-command local stack, working Next.js UI, live LLM + offline fallback, persistent cases, 28 routes, 189 tests + E2E, CI, demo seed, evidence export, interactive Trust Graph explorer. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Verify it yourself
