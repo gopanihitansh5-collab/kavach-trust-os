@@ -28,6 +28,9 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 | **Trust Graph** | http://localhost:3000/graph | Interactive network explorer: 35 entities, 6 shared handsets, 3 fraud rings, mule hubs → shells → cash-out points, evidence paths, `?case=<case_id>` focus mode ([docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md)) |
 | **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
 
+**Live deployment (Vercel):** UI **https://kavach-trust-os.vercel.app** · API **https://kavach-trust-api.vercel.app/api/health**
+(Vercel projects `kavach-trust-os` + `kavach-trust-api`, team `terraecotech-alt`; the Next app rewrites `/api/*` to the FastAPI project with `KAVACH_API_ORIGIN`). The deployment runs the same FastAPI app with the live provider chain (NVIDIA NIM → fallback); SQLite audit/case stores live in `/tmp` on Vercel, so case persistence there is per warm instance — the durable demo is local. The voice service (`:8010`) remains local-only.
+
 **Start everything with one command (from the project root):**
 
 ```powershell

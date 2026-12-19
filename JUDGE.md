@@ -25,7 +25,7 @@ Or open the already-running local stack:
 | Audit export | http://127.0.0.1:8000/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
 | Demo video | `demo/kavach-trust-graph-demo.mp4` | 2½-minute Trust Graph cut: title → problem → `/graph` (ring inspect, payee hub, replay money flow) → case focus mode → Trust Operations → `/judge` |
 
-**No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public GitHub repo ships the code; the **live app is currently local-only** (Next.js + FastAPI), not a public hosted URL.
+**No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public GitHub repo ships the code; **live URL: https://kavach-trust-os.vercel.app** (Vercel: Next.js UI → FastAPI API, same routes as local; SQLite case store is `/tmp`/ephemeral there, so the durable demo is the local stack).
 
 ## The problem, in one scene
 

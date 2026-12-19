@@ -26,3 +26,5 @@ node_modules/
 # demo recording artefacts
 demo/frames/
 demo/record.log
+.vercel
+.env*
