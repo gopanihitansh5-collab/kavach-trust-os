@@ -105,6 +105,14 @@ export const SURFACES = [
         match: (p) => p.startsWith('/risk'),
       },
       {
+        href: '/governance',
+        label: 'Governance',
+        shortLabel: 'Governance',
+        icon: 'lock',
+        subtitle: 'Who decides, the controls, and where we stand on each rule',
+        match: (p) => p.startsWith('/governance'),
+      },
+      {
         href: '/verify',
         label: 'Live checks',
         shortLabel: 'Verify',

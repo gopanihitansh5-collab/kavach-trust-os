@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const URL_ = arg('url', process.env.KAVACH_NEXT_URL || 'http://localhost:3000').replace(/\/$/, '');
 const SHOTS = arg('shots', '');
-const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health', '/risk'];
+const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health', '/risk', '/governance'];
 const launch = process.env.KAVACH_CHROME_PATH ? { executablePath: process.env.KAVACH_CHROME_PATH } : { channel: 'chrome' };
 
 const browser = await chromium.launch({ ...launch, headless: !process.argv.includes('--headed') });
