@@ -6,7 +6,7 @@
 - **Live API health:** https://kavach-trust-api.vercel.app/api/health (live NVIDIA NIM → fallback chain)
 - **Private working repo:** https://github.com/gopanihitansh5-collab/kavach-trust-os (this repo, `main`)
 - **Public repo (Hitansh's):** https://github.com/gopanihitansh5-collab/kavach
-- **Demo video:** `demo/kavach-trust-graph-demo.mp4` (2:20, 1440×900; poster `demo/poster.png`)
+- **Demo video:** `demo/kavach-demo.mp4` (7:30, 1440×810; poster `demo/kavach-demo-poster.jpg`)
 - **Local stack (fallback, no internet):** `./.venv/bin/python start.py` (API :8000 + Next :3000), or `KAVACH_OFFLINE=1 ./.venv/bin/python app.py` + static UI at :8000/?mock=1
 
 ## 3-minute live demo flow (fallback to the video if wifi is bad)
@@ -41,7 +41,7 @@
 ## Submission-day items (need a human)
 
 - [ ] Flip `kavach-trust-os` public **or** push `main` to the public `kavach` repo — whichever the form expects (repo is private now by request).
-- [ ] Upload `demo/kavach-trust-graph-demo.mp4` (or link the live URL) in the submission form.
+- [ ] Upload `demo/kavach-demo.mp4` (or link the live URL) in the submission form.
 - [ ] Confirm team/hackathon rules on using the Vercel deployment (public URL, live provider keys are server-side env vars, not in the repo).
 - [ ] If a public deployment URL is required, keep both Vercel projects (they are already live; re-deploy with `npx vercel deploy --prod` from repo root and from `web-next/`).
 - [ ] Optional: post on X/TG tagging @Paytm / event handles — needs Raj's go-ahead per message.

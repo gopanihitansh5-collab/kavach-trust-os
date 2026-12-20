@@ -2,7 +2,7 @@
 
 **Every UPI app checks who is paying. Kavach checks *why* — before the money leaves.**
 
-[**Open the live app**](https://kavach-trust-os.vercel.app) · [Judge's guide](https://kavach-trust-os.vercel.app/judge) · 
+[**Open the live app**](https://kavach-trust-os.vercel.app) · [Judge's guide](https://kavach-trust-os.vercel.app/judge) · [Demo video (7:30)](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU)
 · [API health](https://kavach-trust-api.vercel.app/api/health) · [JUDGE.md](JUDGE.md) · [llms.txt](https://kavach-trust-os.vercel.app/llms.txt)
 · [GitHub](https://github.com/gopanihitansh5-collab/kavach-trust-os)
 
@@ -21,7 +21,7 @@ Hackathon: **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 · T
 | **Tests** | **272 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026) + Playwright browser E2E · CI in `.github/workflows/ci.yml` |
 | **Live persistence** | Neon PostgreSQL (`KAVACH_DATABASE_URL`) for cases and the hash-chained audit log · 6-case demo seeded |
 | **Voice** | Browser speech; optional local Pipecat + Whisper + Piper service on `:8010` |
-| **Demo video** | `demo/kavach-trust-graph-demo.mp4` — 2:20, 1440×900, real CDP recording |
+| **Demo video** | [Watch the 7:30 walkthrough](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU) · 1440×810, full live-product walkthrough with presenter cam (local copy `demo/kavach-demo.mp4`, poster `demo/kavach-demo-poster.jpg`) |
 | **Author** | Hitansh Gopani · [LinkedIn](https://www.linkedin.com/in/hitanshgopani/) · [GitHub](https://github.com/gopanihitansh5-collab) |
 
 ## Try it now (live, no install)
@@ -145,7 +145,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 - **Grounded LLM extraction** — a live LLM can only add a signal when the answer supports it; neutral replies such as "Okay" no longer hallucinate "on call" or "new payee" (verified live: neutral run → hold, not block).
 - **Frontend** — real React/Next.js App Router UI (not an iframe or static HTML wrapper); the Stitch API generated the design direction; NVIDIA vision + local LLaVA were used for visual QA.
 - **Stitch Trust OS design pack applied** — Midnight Navy rail navigation, warm-white workspace, Electric Teal / Amber / Muted Red semantics, Inter + Spline Sans Mono (`web-next/app/stitch.css`); the pack's *Beneficiary Intelligence Graph* screen is the live `/graph` page. See [docs/STITCH_TRUST_OS_PACK.md](docs/STITCH_TRUST_OS_PACK.md).
-- **Demo video** — `demo/kavach-trust-graph-demo.mp4` (Trust Graph cut, 2:20, 1440×900, recorded through a real Chrome CDP screencast by `demo/record_trust_graph.mjs`; script in [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)).
+- **Demo video** — [Google Drive](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU) or [`demo/kavach-demo.mp4`](demo/kavach-demo.mp4) (7:30, 1440×810, 30 fps, H.264/AAC; poster `demo/kavach-demo-poster.jpg`): full walkthrough of the live deployment — landing, command centre, case desk, Trust Graph, playbooks, safety check, results, how risk is scored, live checks, governance, audit, health and copilot. The earlier 2:20 Trust Graph cut remains at `demo/kavach-trust-graph-demo.mp4` (recorded by `demo/record_trust_graph.mjs`; script in [docs/DEMO_VIDEO_SCRIPT.md](docs/DEMO_VIDEO_SCRIPT.md)).
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/HACKATHON_DAY_CHECKLIST.md](docs/HACKATHON_DAY_CHECKLIST.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
