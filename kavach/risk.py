@@ -18,6 +18,8 @@ import re
 from dataclasses import dataclass
 
 import numpy as np
+
+from .lang import norm
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
@@ -54,52 +56,64 @@ FEATURES = [
 
 LABELS = {
     "log_payee_age_days": {
+        "mr": ("हे खाते फक्त {payee_age_days} दिवस जुने आहे", "हे खाते जुने आणि स्थिर आहे"),
         "en": ("Payee account is only {payee_age_days} days old", "Payee account is well established"),
         "hi": ("पाने वाला खाता सिर्फ़ {payee_age_days} दिन पुराना है", "पाने वाला खाता पुराना और भरोसेमंद है"),
     },
     "first_time_payee": {
+        "mr": ("तुम्ही यांना आधी कधीही पैसे पाठवले नाहीत", "तुम्ही यांना आधी पैसे पाठवले आहेत"),
         "en": ("You have never paid this payee before", "You have paid this payee before"),
         "hi": ("आपने इस पाने वाले को पहले कभी भुगतान नहीं किया", "आपने पहले भी इसे भुगतान किया है"),
     },
     "payee_distinct_payers_24h": {
+        "mr": ("या खात्यात 24 तासांत {payee_distinct_payers_24h} अनोळखी लोकांकडून पैसे आले (म्यूल पॅटर्न)", "या खात्यात येणारे पैसे नेहमीसारखे आहेत"),
         "en": ("Payee received money from {payee_distinct_payers_24h} unrelated people in 24h (mule pattern)",
                "Normal incoming activity for payee"),
         "hi": ("पाने वाले को 24 घंटे में {payee_distinct_payers_24h} अनजान लोगों से पैसा मिला (म्यूल पैटर्न)",
                "पाने वाले की आमद सामान्य है"),
     },
     "payee_fraud_reports": {
+        "mr": ("या खात्याविरुद्ध {payee_fraud_reports} तक्रारी आहेत", "या खात्याविरुद्ध तक्रार नाही"),
         "en": ("Payee has {payee_fraud_reports} prior fraud reports", "No fraud reports on payee"),
         "hi": ("पाने वाले के खिलाफ़ {payee_fraud_reports} शिकायतें दर्ज हैं", "पाने वाले पर कोई शिकायत नहीं"),
     },
     "log_amount_ratio": {
+        "mr": ("रक्कम तुमच्या नेहमीच्या पेमेंटच्या {amount_ratio:.0f} पट आहे", "रक्कम तुमच्यासाठी नेहमीसारखी आहे"),
         "en": ("Amount is {amount_ratio:.0f}x your usual payment", "Amount is normal for you"),
         "hi": ("राशि आपके सामान्य भुगतान का {amount_ratio:.0f} गुना है", "राशि आपके लिए सामान्य है"),
     },
     "amount_over_10k": {
+        "mr": ("₹10,000 पेक्षा मोठे पेमेंट", "छोटी रक्कम"),
         "en": ("High-value transfer above ₹10,000", "Small amount"),
         "hi": ("₹10,000 से अधिक का भुगतान", "छोटी राशि"),
     },
     "live_call": {
+        "mr": ("तुम्ही {call_minutes:.0f} मिनिटांच्या फोन कॉलदरम्यान पैसे पाठवत आहात", "मोठ्या कॉलदरम्यान पेमेंट नाही"),
         "en": ("You are paying during a {call_minutes:.0f}-minute phone call", "Not paying during a long call"),
         "hi": ("आप {call_minutes:.0f} मिनट की फ़ोन कॉल के दौरान भुगतान कर रही हैं", "लंबी कॉल के दौरान भुगतान नहीं"),
     },
     "screen_share": {
+        "mr": ("स्क्रीन शेअरिंग अ‍ॅप चालू आहे", "स्क्रीन शेअरिंग चालू नाही"),
         "en": ("A screen-sharing app is active", "No screen sharing"),
         "hi": ("स्क्रीन शेयरिंग ऐप चालू है", "स्क्रीन शेयरिंग चालू नहीं है"),
     },
     "impersonation_text": {
+        "mr": ("नाव/नोंद एखाद्या अधिकाऱ्यासारखी आहे ('{impersonation_hit}')", "अधिकाऱ्यासारखे नाव नाही"),
         "en": ("Payee name/note imitates an authority ('{impersonation_hit}')", "No impersonation keywords"),
         "hi": ("पाने वाले का नाम/नोट किसी अधिकारी जैसा है ('{impersonation_hit}')", "कोई अधिकारी जैसा नाम नहीं"),
     },
     "known_biller": {
+        "mr": ("हे नेहमीचे बिल किंवा सेवा दिसते", "ओळखीचे बिल नाही"),
         "en": ("This looks like a regular biller or utility", "Not a recognised biller"),
         "hi": ("यह कोई नियमित बिलर या यूटिलिटी लगता है", "कोई पहचाना हुआ बिलर नहीं"),
     },
     "night_time": {
+        "mr": ("वेळ नेहमीपेक्षा वेगळी आहे", "वेळ नेहमीची आहे"),
         "en": ("Unusual time of day", "Normal time of day"),
         "hi": ("असामान्य समय", "सामान्य समय"),
     },
     "verified_merchant": {
+        "mr": ("पैसे घेणारा पडताळलेला व्यापारी नाही", "पैसे घेणारा पडताळलेला व्यापारी आहे"),
         "en": ("Unverified payee", "Payee is a verified merchant"),
         "hi": ("पाने वाला सत्यापित व्यापारी नहीं है", "पाने वाला सत्यापित व्यापारी है"),
     },
@@ -248,7 +262,7 @@ class RiskModel:
 
     def score(self, amount: float, payee: PayeeProfile, ctx: dict, *, usual_amount: float = 900.0,
               hour: int = 14, note: str = "", lang: str = "en") -> dict:
-        lang = "hi" if lang == "hi" else "en"
+        lang = norm(lang)
         x, raw = featurize(amount, payee, ctx, usual_amount, hour, note)
         z = self.scaler.transform(x.reshape(1, -1))[0]
         contrib = self.coef * (z - self.base_z)

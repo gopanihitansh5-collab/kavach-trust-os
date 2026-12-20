@@ -96,12 +96,14 @@ def decision_confidence(p: float) -> float:
     return round(1.0 - 2.0 * min(p, 1.0 - p), 3)
 
 
-def _prospective_posterior(p: float, signal: str, value: bool, *, on_call: bool, neg_used: float, prior: float) -> float:
+def _prospective_posterior(p: float, signal: str, value: bool, *, on_call: bool, neg_used: float, prior: float, device_on_call: bool = False) -> float:
     weight = weight_for(signal, value)
     if weight is None:
         return p
     if signal == "knows_payee_personally" and value is True and on_call:
         weight = round(weight * 0.4, 2)
+    elif weight < 0 and device_on_call and signal in ("on_call_instructed", "knows_payee_personally", "known_beneficiary"):
+        weight = round(weight * 0.4, 2)  # kept equal to agent.LIVE_CALL_DISCOUNT by tests/test_refinement.py
     if weight < 0:
         room = max(0.0, MAX_NEGATIVE_LOG_ODDS - neg_used)
         weight = -min(-weight, room)
@@ -119,8 +121,10 @@ def _evsi_for(check: Any, signal: str) -> dict[str, Any] | None:
     neg_used = float(getattr(check, "neg_used", 0.0) or 0.0)
     prior = float(getattr(check, "prior", p) or p)
 
-    p_true = _prospective_posterior(p, signal, True, on_call=on_call, neg_used=neg_used, prior=prior)
-    p_false = _prospective_posterior(p, signal, False, on_call=on_call, neg_used=neg_used, prior=prior)
+    p_true = _prospective_posterior(p, signal, True, on_call=on_call, neg_used=neg_used, prior=prior,
+                                    device_on_call=bool(getattr(check, "device_on_call", False)))
+    p_false = _prospective_posterior(p, signal, False, on_call=on_call, neg_used=neg_used, prior=prior,
+                                    device_on_call=bool(getattr(check, "device_on_call", False)))
     _, loss_true = expected_loss(p_true)
     _, loss_false = expected_loss(p_false)
     expected_after = q_true * loss_true + (1.0 - q_true) * loss_false

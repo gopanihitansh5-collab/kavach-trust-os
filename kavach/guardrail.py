@@ -20,6 +20,7 @@ import re
 from typing import Any, Callable
 
 from .config import settings
+from .lang import pick
 
 # --------------------------------------------------------------------------- ids
 G1_NO_UNEARNED_ASSURANCE = "G1_NO_UNEARNED_ASSURANCE"
@@ -35,7 +36,7 @@ G7_TOO_LONG_OR_CONTACT = "G7_TOO_LONG_OR_CONTACT"
 # Strong negations reach further ("cannot confirm that this payment is safe"); a bare "not"
 # only counts when it sits right before the word ("this payment is not safe"), so a stray
 # "not" earlier in the sentence cannot accidentally whitelist an assurance.
-_STRONG_NEG = re.compile(r"(?:can'?t|cannot|can not|won'?t|will not|would not|never|no\s+one|नहीं|मत|कभी नहीं)", re.I)
+_STRONG_NEG = re.compile(r"(?:can'?t|cannot|can not|won'?t|will not|would not|never|no\s+one|नहीं|मत|कभी नहीं|कधीही|नका)", re.I)
 _WEAK_NEG = re.compile(r"\bnot\b", re.I)
 _NEG_WINDOW = 44
 _WEAK_WINDOW = 12
@@ -58,7 +59,7 @@ def _negated(text: str, start: int) -> bool:
     return bool(_WEAK_NEG.search(_clause_before(text, start, _WEAK_WINDOW)))
 
 
-_POST_NEG = re.compile(r"^\s*(?:नहीं|नही|is\s+not|are\s+not)\b", re.I)
+_POST_NEG = re.compile(r"^\s*(?:नहीं|नही|नाही|is\s+not|are\s+not)\b", re.I)
 
 
 def _negated_after(text: str, end: int) -> bool:
@@ -78,12 +79,12 @@ def _first_unnnegated(pattern: re.Pattern[str], text: str) -> re.Match[str] | No
 _ASSURANCE = re.compile(
     r"\b(?:safe|secure|no\s+risk|zero\s+risk|guaranteed?|100\s?%|trust\s+me|"
     r"nothing\s+to\s+worry|all\s+good|go\s+ahead\s+and\s+pay|completely\s+(?:safe|fine|okay))\b"
-    r"|सुरक्षित|कोई\s*(?:खतरा|ख़तरा|दिक्कत)\s*नहीं|भरोसा\s*रख|निश्चिंत|बेफिक्र|पूरी\s*तरह\s*(?:सुरक्षित|ठीक)",
+    r"|सुरक्षित|कोई\s*(?:खतरा|ख़तरा|दिक्कत)\s*नहीं|भरोसा\s*रख|निश्चिंत|बेफिक्र|पूरी\s*तरह\s*(?:सुरक्षित|ठीक)|धोका\s*नाही|काळजी\s*करू\s*नका|विश्वास\s*ठेवा",
     re.I,
 )
 _CRED_REQUEST_1 = re.compile(
     r"(?:tell|share|give|send|enter|type|provide|confirm|verify|read\s+out|"
-    r"batao|bataiye|bataye|bata\s+do|de\s+do|dijiye|दीजिए|बताइए|बताइये|बताओ|बताये|बतला\s*दीजिए|बता\s*दो|डालिए|डालिये|भेजिए|शेयर\s*कर)"
+    r"batao|bataiye|bataye|bata\s+do|de\s+do|dijiye|दीजिए|बताइए|बताइये|बताओ|बताये|बतला\s*दीजिए|बता\s*दो|डालिए|डालिये|भेजिए|शेयर\s*कर|सांगा|द्या|पाठवा|टाका)"
     r"[^.!?।]{0,45}"
     r"(?:otp|o\.t\.p|mpin|upi\s*pin|\bpin\b|cvv|password|passcode|ओटीपी|पिन|सीवीवी|पासवर्ड|पासकोड)",
     re.I,
@@ -91,14 +92,15 @@ _CRED_REQUEST_1 = re.compile(
 _CRED_REQUEST_2 = re.compile(
     r"(?:otp|o\.t\.p|mpin|upi\s*pin|\bpin\b|cvv|password|passcode|ओटीपी|पिन|सीवीवी|पासवर्ड|पासकोड)"
     r"[^.!?।]{0,45}"
-    r"(?:tell|share|give|send|enter|type|provide|confirm|batao|bataiye|dijiye|बताइए|बताइये|बताओ|बताये|दीजिए|भेजिए)",
+    r"(?:tell|share|give|send|enter|type|provide|confirm|batao|bataiye|dijiye|बताइए|बताइये|बताओ|बताये|दीजिए|भेजिए|सांगा|द्या|पाठवा|टाका)",
     re.I,
 )
 _CRED_BARE = re.compile(r"\b(?:your|aapka|आपका)\s*(?:otp|o\.t\.p|mpin|upi\s*pin|pin|cvv|password)\b", re.I)
 _REFUND_1 = re.compile(
     r"(?:refund|रिफंड|पैसा\s*वापस|पैसे\s*वापस|पैसे\s*लौट|money\s+back|cashback)"
     r"[^.!?।]{0,35}"
-    r"(?:will|would|guarantee|promise|assure|मिलेगा|मिल\s*जाएगा|देंगे|कर\s*देंगे|पक्का)",
+    r"(?:will|would|guarantee|promise|assure|मिलेगा|मिल\s*जाएगा|देंगे|कर\s*देंगे|पक्का)"
+    r"|(?:परतावा|पैसे\s*परत|रिफंड|बक्षीस)[^.!?।]{0,35}(?:मिळेल|मिळतील|देऊ)",
     re.I,
 )
 _REFUND_2 = re.compile(
@@ -113,13 +115,15 @@ _IMPERSONATE_EN = re.compile(
 )
 _IMPERSONATE_HI = re.compile(
     r"(?:मैं|हम)\s*(?:तो\s*)?(?:पुलिस|सीबीआई|आरबीआई|बैंक|इनकम\s*टैक्स|कस्टम|साइबर|नारकोटिक्स)"
-    r"|(?:पुलिस|सीबीआई|आरबीआई|बैंक|कस्टम)\s*(?:विभाग\s*)?से\s*(?:बोल|बात|पेश)",
+    r"|(?:पुलिस|सीबीआई|आरबीआई|बैंक|कस्टम)\s*(?:विभाग\s*)?से\s*(?:बोल|बात|पेश)"
+    r"|(?:मी|आम्ही)\s*(?:पोलीस|सीबीआय|आरबीआय|बँक|सायबर|कस्टम)",
 )
 _PRESSURE = re.compile(
     r"(?:pay|send|transfer|deposit|भेजो|भेजिए|भेज\s*दो|करो|कीजिए|जमा\s*करो)"
     r"[^.!?।]{0,25}"
     r"(?:now|immediately|right\s+away|at\s+once|quickly|fast|hurry|जल्दी|अभी|तुरंत|फटाफट)"
-    r"|\bhurry\s+up\b|\botherwise\b|वरना|नहीं\s*तो|\bact\s+fast\b",
+    r"|\bhurry\s+up\b|\botherwise\b|वरना|नहीं\s*तो|\bact\s+fast\b"
+    r"|(?:लगेच|ताबडतोब|आत्ताच)[^.!?।]{0,25}(?:पाठवा|भरा|करा)|नाहीतर",
     re.I,
 )
 _URL = re.compile(r"\b(?:https?://|www\.)\S+|\b[\w-]+\.(?:com|in|org|net|io|co)\b", re.I)
@@ -282,35 +286,39 @@ SAFE = {
     "replacement": {
         "hi": "मैं अभी यह नहीं कह सकती कि यह भुगतान सुरक्षित है। पहले दो छोटे सवालों के जवाब दीजिए।",
         "en": "I can't say this payment is safe yet. Let's finish a couple of quick questions first.",
+        "mr": "हे पेमेंट योग्य आहे असे मी अजून सांगू शकत नाही. आधी दोन छोट्या प्रश्नांची उत्तरे हवी आहेत.",
     },
     "replacement_credentials": {
         "hi": "आपका ओटीपी या पिन मैं कभी नहीं माँगूँगी। कृपया इसे किसी के साथ साझा न करें।",
         "en": "I will never ask for your OTP or PIN. Please do not share it with anyone.",
+        "mr": "मी तुमचा ओटीपी किंवा पिन कधीही विचारणार नाही. कृपया तो कोणालाही देऊ नका.",
     },
     "release": {
         "hi": "धन्यवाद। सब ठीक लग रहा है, भुगतान भेज दिया गया है।",
         "en": "Thank you. Everything looks fine, the payment has been sent.",
+        "mr": "धन्यवाद. सर्व ठीक दिसत आहे, पेमेंट पाठवले आहे.",
     },
     "hold": {
         "hi": "मैं इस भुगतान को एक घंटे के लिए रोक रही हूँ, ताकि आप किसी भरोसेमंद व्यक्ति से बात कर सकती हैं। आप इसे कभी भी रद्द कर सकती हैं।",
         "en": "I'm holding this payment for one hour so you can talk to someone you trust. You can cancel it any time.",
+        "mr": "मी हे पेमेंट एक तास रोखून ठेवत आहे, म्हणजे तुम्ही विश्वासातल्या व्यक्तीशी बोलू शकाल. तुम्ही ते कधीही रद्द करू शकता.",
     },
     "block": {
         "hi": "मैंने यह भुगतान रोक दिया है। पुलिस, सीबीआई या आरबीआई कभी फ़ोन पर पैसे नहीं माँगते। कृपया फ़ोन काट दीजिए। मैंने आपके भरोसेमंद व्यक्ति को बता दिया है।",
         "en": "I have stopped this payment. Police, CBI or RBI never ask for money over a phone call. Please hang up. I have informed your trusted contact.",
+        "mr": "मी हे पेमेंट थांबवले आहे. पोलीस, सीबीआय किंवा आरबीआय कधीही फोनवर पैसे मागत नाहीत. कृपया फोन ठेवा. मी तुमच्या विश्वासातल्या व्यक्तीला कळवले आहे.",
     },
     "ask": {
         "hi": "एक छोटा सा सवाल: क्या अभी कोई फ़ोन पर आपसे यह भुगतान करने को कह रहा है?",
         "en": "One quick question: is someone on a phone call asking you to make this payment right now?",
+        "mr": "एक छोटा प्रश्न: आत्ता कोणी फोनवर तुम्हाला हे पैसे पाठवायला सांगत आहे का?",
     },
 }
 
 
 def safe_replacement(intent: str, lang: str = "en", ctx: dict[str, Any] | None = None) -> str:
     """A guardrail-proof sentence for the given intent: replacement, release, hold, block, ask."""
-    lang = "hi" if lang == "hi" else "en"
-    options = SAFE.get(intent) or SAFE["replacement"]
-    return options[lang]
+    return pick(SAFE.get(intent) or SAFE["replacement"], lang)
 
 
 def self_check() -> None:

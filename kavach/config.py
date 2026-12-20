@@ -62,7 +62,11 @@ class Settings:
     )
 
     # Enterprise controls (off / permissive by default for the local demo).
+    checks_enabled: bool = field(default_factory=lambda: os.getenv("KAVACH_CHECKS_ENABLED", "1").strip() != "0")
     operator_key: str = field(default_factory=lambda: os.getenv("KAVACH_OPERATOR_KEY", "").strip())
+    auth_required: bool = field(default_factory=lambda: os.getenv("KAVACH_AUTH_REQUIRED", "0").strip() == "1")
+    database_url: str = field(default_factory=lambda: os.getenv("KAVACH_DATABASE_URL", "").strip())
+    db_schema: str = field(default_factory=lambda: os.getenv("KAVACH_DB_SCHEMA", "kavach").strip() or "kavach")
     rate_limit_per_min: int = field(default_factory=lambda: int(os.getenv("KAVACH_RATE_LIMIT_PER_MIN", "240") or 0))
     app_version: str = "2.0.0"
 

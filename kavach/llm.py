@@ -15,6 +15,7 @@ import json
 import logging
 import re
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,10 +62,25 @@ class LLMStats:
         return round(self.total_latency_ms / self.calls, 1) if self.calls else 0.0
 
 
+@dataclass
+class _TargetStats:
+    ok: int = 0
+    failed: int = 0
+    last_error: str | None = None
+    latencies: deque = field(default_factory=lambda: deque(maxlen=200))
+
+
+def _quantile(values: Any, q: float) -> float | None:
+    ordered = sorted(values)
+    return round(ordered[min(len(ordered) - 1, int(q * len(ordered)))], 1) if ordered else None
+
+
 class LLMClient:
     def __init__(self) -> None:
         self.stats = LLMStats()
         self._cooldown: dict[str, float] = {}
+        self.by_target: dict[str, _TargetStats] = {}
+        self.by_surface: dict[str, dict[str, int]] = {}
         self._http: httpx.AsyncClient | None = None
         self._http_loop: Any = None
         self.targets: list[_Target] = []
@@ -116,6 +132,23 @@ class LLMClient:
             "avg_latency_ms": self.stats.avg_latency_ms,
         }
 
+    def note_surface(self, surface: str, outcome: str) -> None:
+        """Count how a feature was actually answered: llm, deterministic, guardrail_blocked, ungrounded."""
+        row = self.by_surface.setdefault(surface, {})
+        row[outcome] = row.get(outcome, 0) + 1
+
+    def telemetry(self) -> dict[str, Any]:
+        """Latency and fallback picture since this process started (no prompts, no keys)."""
+        targets = []
+        for name, s in self.by_target.items():
+            total = s.ok + s.failed
+            targets.append({"name": name, "attempts": total, "ok": s.ok, "failed": s.failed,
+                            "success_rate": round(s.ok / total, 3) if total else None,
+                            "p50_ms": _quantile(s.latencies, 0.5), "p95_ms": _quantile(s.latencies, 0.95),
+                            "last_error": s.last_error})
+        return {"mode": self.mode, "calls": self.stats.calls, "fallbacks": self.stats.fallbacks,
+                "exhausted": self.stats.failures, "targets": targets, "surfaces": self.by_surface}
+
     async def complete(self, system: str, user: str, *, max_tokens: int = 300, temperature: float = 0.2) -> LLMResult | None:
         if self.mode == "offline":
             return None
@@ -150,9 +183,16 @@ class LLMClient:
     def _fail(self, name: str, why: str) -> None:
         log.warning("llm target %s failed: %s", name, why[:200])
         self._cooldown[name] = time.monotonic() + settings.llm_cooldown_s
+        s = self.by_target.setdefault(name, _TargetStats())
+        s.failed += 1
+        # A category only: exception text can contain URLs.
+        s.last_error = why.split(" status=")[0] if why.startswith("HTTP") else why.split("(")[0][:40]
 
     def _record(self, res: LLMResult, *, fallback: bool) -> LLMResult:
         res.fallback = fallback
+        s = self.by_target.setdefault("agentic" if res.provider == "agentic" else res.model, _TargetStats())
+        s.ok += 1
+        s.latencies.append(res.latency_ms)
         self.stats.calls += 1
         self.stats.total_latency_ms += res.latency_ms
         self.stats.fallbacks += int(fallback)

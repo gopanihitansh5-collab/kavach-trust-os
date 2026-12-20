@@ -7,7 +7,8 @@ demo portfolio seed (docs/API_V2.md).
 """
 from __future__ import annotations
 
-import hmac
+import asyncio
+import logging
 import threading
 import time
 import uuid
@@ -15,19 +16,23 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, graph, patterns, planner, privacy, trust
+from . import agents, auth, graph, http, patterns, planner, privacy, trust
 from .agent import CheckAgent, agent
-from .audit import audit
-from .cases import case_store
 from .config import ROOT, settings
 from .decision import BLOCK, HOLD, RELEASE
+from .lang import LANGS
 from .llm import llm
 from .risk import payee_profile, risk_model
+from .state import state_store
+from .storage import open_stores
+
+log = logging.getLogger("kavach.api")
+audit, case_store, _ = open_stores(settings.database_url)
 
 USER: dict[str, Any] = {
     "id": "u_kamla",
@@ -110,12 +115,31 @@ def _rate_limit(request: Request) -> JSONResponse | None:
     return None
 
 
-def _operator(x_kavach_key: str | None = Header(default=None, alias="X-Kavach-Key")) -> None:
-    """Optional operator key for mutating Trust Operations routes (off by default)."""
-    if not settings.operator_key:
-        return
-    if not hmac.compare_digest(str(x_kavach_key or ""), settings.operator_key):
-        raise HTTPException(status_code=401, detail="operator key required")
+# Role needed per operator action; see kavach/auth.py.
+_analyst = auth.require("analyst")
+_admin = auth.require("admin")
+_admin_key = auth.require("admin", always=True)
+_read = auth.operator_read
+
+
+# --------------------------------------------------------------------------- kill switch
+def _checks_enabled() -> bool:
+    """Both the environment and the runtime switch must allow checks.  Read per request, so every
+    worker sharing the database follows a flip on its next payment."""
+    if not settings.checks_enabled:
+        return False
+    stored = state_store.get_control("checks")
+    return True if stored is None else bool(stored.get("enabled", True))
+
+
+def _payment(payment_id: str) -> dict[str, Any] | None:
+    """The payment, rebuilt from its stored case when this process did not assess it."""
+    found = PAYMENTS.get(payment_id)
+    if found is None:
+        case = case_store.get_by_payment(payment_id)
+        if case is not None:
+            found = PAYMENTS[payment_id] = _case_payment_view(case)
+    return found
 
 
 # --------------------------------------------------------------------------- models
@@ -157,6 +181,11 @@ class ResolveRequest(BaseModel):
 class AlertRequest(BaseModel):
     channel: str = "trusted_contact"
     message: str = ""
+
+
+class ChecksControlRequest(BaseModel):
+    enabled: bool
+    reason: str = Field(min_length=5, max_length=300)
 
 
 class CopilotRequest(BaseModel):
@@ -237,11 +266,7 @@ def _full_case(case: dict[str, Any]) -> dict[str, Any]:
     out["hold_remaining_s"] = _hold_remaining(out)
     out["next_actions"] = (out.get("investigation") or {}).get("next_actions") or []
     payment_id, check_id = out.get("payment_id"), out.get("check_id")
-    events = audit.events(500)
-    seqs = sorted(
-        e["seq"] for e in events
-        if (payment_id and e.get("payment_id") == payment_id) or (check_id and e.get("check_id") == check_id)
-    )
+    seqs = audit.seqs_for(payment_id, check_id)
     out["evidence"] = {
         "audit_event_seqs": seqs,
         "event_count": len(seqs),
@@ -252,7 +277,7 @@ def _full_case(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def _audit_blocks() -> int:
-    return sum(1 for event in audit.events(500) if event["type"] == "guardrail_blocked")
+    return audit.count("guardrail_blocked")
 
 
 def _typology_label(tid: str) -> str:
@@ -391,12 +416,7 @@ app = FastAPI(title="Kavach Trust OS API", version=settings.app_version,
               description="Pre-payment trust layer: explainable risk, adaptive checks, Trust Council and Trust Operations.")
 
 
-@app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):
-    limited = _rate_limit(request)
-    if limited is not None:
-        return limited
-    return await call_next(request)
+http.install(app, _rate_limit)
 
 
 @app.get("/api/health")
@@ -422,12 +442,43 @@ async def health() -> dict[str, Any]:
             "copilot": True,
             "playbooks": True,
             "trust_graph": True,
-            "operator_key": bool(settings.operator_key),
+            "checks_enabled": _checks_enabled(),
+            "operator_key": auth.configured(),
+            "auth_required": settings.auth_required,
+            "languages": list(LANGS),
             "rate_limit_per_min": settings.rate_limit_per_min,
             "redaction_export": True,
         },
         "case_store": {"path": str(settings.cases_db.name), "cases": case_counts["total"], "counts": case_counts},
     }
+
+
+@app.get("/api/telemetry")
+async def telemetry(_: auth.Principal = Depends(_read)) -> dict[str, Any]:
+    """LLM latency, failures and how often each surface fell back.  In-process, resets on restart."""
+    return {"generated_at": _now(), **llm.telemetry()}
+
+
+# --------------------------------------------------------------------------- controls
+@app.get("/api/controls")
+async def get_controls(_: auth.Principal = Depends(_read)) -> dict[str, Any]:
+    return {"checks": {"enabled": _checks_enabled(), "environment_allows": bool(settings.checks_enabled),
+                       "last_change": state_store.get_control("checks")},
+            "can_change": auth.configured()}
+
+
+@app.post("/api/controls/checks")
+async def set_checks_control(req: ChecksControlRequest, who: auth.Principal = Depends(_admin_key)) -> dict[str, Any]:
+    """Pause or resume safety checks without a restart.
+
+    Paused means payments are released unchecked (the customer's bank flow must never be stuck
+    behind Kavach), so this always needs an admin key and always reaches the audit trail.
+    """
+    change = {"enabled": req.enabled, "reason": req.reason, "actor": who.name, "changed_at": _now()}
+    state_store.set_control("checks", change)
+    audit.append("control_changed", summary="Safety checks " + ("resumed" if req.enabled else "PAUSED") + " by " + who.name,
+                 data=change)
+    return {"checks": {"enabled": _checks_enabled(), "environment_allows": bool(settings.checks_enabled), "last_change": change}}
 
 
 @app.get("/api/demo/scenarios")
@@ -440,7 +491,11 @@ async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tup
     payee = payee_profile(req.payee_vpa, req.payee_name)
     ctx = req.context.model_dump()
     scored = risk_model.score(req.amount, payee, ctx, note=req.note, lang=req.lang)
-    action = "release" if float(scored["risk_score"]) < settings.voice_check_threshold else "voice_check"
+    checks_on = _checks_enabled()
+    if not checks_on:
+        action = "release"
+    else:
+        action = "release" if float(scored["risk_score"]) < settings.voice_check_threshold else "voice_check"
     payment_id = "pay_" + uuid.uuid4().hex[:12]
     case_id = "case_" + uuid.uuid4().hex[:12]
     latency_ms = round((time.perf_counter() - started) * 1000, 1)
@@ -465,8 +520,15 @@ async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tup
         if action == "release":
             METRICS["released"] += 1
 
-    headline = ("Payment paused for an adaptive safety check." if action == "voice_check"
-                else "Payment released after risk screening.")
+    headline = (
+        "Payment paused for an adaptive safety check."
+        if action == "voice_check"
+        else (
+            "Safety checks are temporarily paused by operator control."
+            if not checks_on
+            else "Payment released after risk screening."
+        )
+    )
     case_store.create(
         case_id=case_id, payment_id=payment_id, user=USER, payee_vpa=req.payee_vpa,
         payee_name=payment["payee_name"], amount=req.amount, note=req.note, context=ctx,
@@ -483,6 +545,7 @@ async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tup
         data={
             "risk_score": scored["risk_score"], "band": scored["band"], "action": action,
             "payee": req.payee_vpa, "amount": req.amount, "latency_ms": latency_ms,
+            "checks_enabled": checks_on,
             "case_id": case_id, "typology": playbook.get("id"), "trust_level": trust_info["beneficiary"]["trust_level"],
         },
     )
@@ -520,9 +583,15 @@ async def assess(req: AssessRequest) -> dict[str, Any]:
 
 @app.post("/api/checks/start")
 async def start_check(req: StartRequest) -> dict[str, Any]:
-    payment = PAYMENTS.get(req.payment_id)
+    if not _checks_enabled():
+        raise HTTPException(status_code=503, detail="Adaptive safety checks are temporarily paused.")
+    payment = _payment(req.payment_id)
     if payment is None:
         raise HTTPException(status_code=404, detail="unknown payment_id")
+    existing = case_store.get_by_payment(req.payment_id)
+    if existing is not None and existing.get("decision"):
+        # Otherwise a held or blocked payer could be coached into restarting until it is released.
+        raise HTTPException(status_code=409, detail="this payment already has a decision; resolve its case instead")
     result = await agent.start(payment, req.lang, USER)
     METRICS["voice_checks"] += 1
     case_id = result.get("case_id") or payment.get("case_id")
@@ -548,7 +617,7 @@ def _sync_case_progress(case_id: str, result: dict[str, Any]) -> None:
             "Turn " + str(result.get("turn")) + ": posterior " + str(round(float(result.get("posterior") or 0) * 100)) + "%.",
         )
     except Exception:
-        pass
+        log.exception("could not record progress on case %s", case_id)
 
 
 def _finalize_case_decision(case_id: str, payment: dict[str, Any] | None, check: Any, result: dict[str, Any], *, count_metrics: bool = True) -> dict[str, Any] | None:
@@ -625,23 +694,23 @@ async def answer_check(check_id: str, req: AnswerRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="unknown check_id")
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    check = agent.checks.get(check_id)
+    check = agent.get_check(check_id)
     case_id = result.get("case_id") or (getattr(check, "case_id", "") if check else "")
     if result.get("done"):
         if check is not None and case_id:
-            _finalize_case_decision(case_id, PAYMENTS.get(check.payment_id), check, result)
+            _finalize_case_decision(case_id, _payment(check.payment_id), check, result)
     else:
         _sync_case_progress(case_id, result)
     return result
 
 
 @app.post("/api/checks/{check_id}/redteam")
-async def redteam(check_id: str, req: RedteamRequest, _: None = Depends(_operator)) -> dict[str, Any]:
+async def redteam(check_id: str, req: RedteamRequest, who: auth.Principal = Depends(_analyst)) -> dict[str, Any]:
     try:
         result = agent.redteam(check_id, req.forced_reply)
     except KeyError:
         raise HTTPException(status_code=404, detail="unknown check_id")
-    check = agent.checks.get(check_id)
+    check = agent.get_check(check_id)
     if check is not None and not result.get("guardrail", {}).get("passed", True) and check.case_id:
         try:
             case_store.add_timeline(
@@ -653,13 +722,13 @@ async def redteam(check_id: str, req: RedteamRequest, _: None = Depends(_operato
     return result
 
 
-@app.get("/api/audit")
+@app.get("/api/audit", dependencies=[Depends(_read)])
 async def get_audit(limit: int = Query(default=50, ge=1, le=500)) -> dict[str, Any]:
     events = audit.events(limit)
     return {"events": events, "chain_valid": audit.verify()}
 
 
-@app.get("/api/audit/export")
+@app.get("/api/audit/export", dependencies=[Depends(_read)])
 async def export_audit(limit: int = Query(default=500, ge=1, le=500), redact: int = Query(default=0, ge=0, le=1)) -> dict[str, Any]:
     events = audit.events(limit)
     chain_valid = audit.verify()
@@ -672,7 +741,19 @@ async def export_audit(limit: int = Query(default=500, ge=1, le=500), redact: in
     }
 
 
-@app.get("/api/metrics")
+@app.post("/api/audit/anchor")
+async def anchor_audit(who: auth.Principal = Depends(_admin)) -> dict[str, Any]:
+    """Write the current head hash to the append-only anchor file."""
+    return {"anchor": audit.anchor(), "actor": who.name, "anchors": audit.verify_anchors()}
+
+
+@app.get("/api/audit/anchors")
+async def audit_anchors(_: auth.Principal = Depends(_read)) -> dict[str, Any]:
+    """Detects deleted tail events, which the hash chain alone cannot."""
+    return {"head": audit.head(), **audit.verify_anchors()}
+
+
+@app.get("/api/metrics", dependencies=[Depends(_read)])
 async def get_metrics() -> dict[str, Any]:
     blocked_replies = _audit_blocks()
     cases = case_store.list(500)
@@ -700,7 +781,7 @@ async def get_metrics() -> dict[str, Any]:
     }
 
 
-@app.get("/api/ops/summary")
+@app.get("/api/ops/summary", dependencies=[Depends(_read)])
 async def ops_summary() -> dict[str, Any]:
     return _ops_summary()
 
@@ -729,7 +810,7 @@ async def trust_graph_neighbourhood(vpa: str = Query(min_length=3, max_length=12
     return data
 
 
-@app.get("/api/graph/case/{case_id}")
+@app.get("/api/graph/case/{case_id}", dependencies=[Depends(_read)])
 async def trust_graph_case(case_id: str) -> dict[str, Any]:
     case = case_store.get(case_id)
     if case is None:
@@ -737,7 +818,7 @@ async def trust_graph_case(case_id: str) -> dict[str, Any]:
     return graph.case_neighbourhood(case)
 
 
-@app.get("/api/cases")
+@app.get("/api/cases", dependencies=[Depends(_read)])
 async def list_cases(limit: int = Query(default=50, ge=1, le=200), status: str = Query(default="all")) -> dict[str, Any]:
     cases = case_store.list(limit, status)
     return {
@@ -748,7 +829,7 @@ async def list_cases(limit: int = Query(default=50, ge=1, le=200), status: str =
     }
 
 
-@app.get("/api/cases/{case_id}")
+@app.get("/api/cases/{case_id}", dependencies=[Depends(_read)])
 async def get_case(case_id: str) -> dict[str, Any]:
     case = case_store.get(case_id)
     if case is None:
@@ -757,7 +838,7 @@ async def get_case(case_id: str) -> dict[str, Any]:
 
 
 @app.post("/api/cases/{case_id}/resolve")
-async def resolve_case(case_id: str, req: ResolveRequest, _: None = Depends(_operator)) -> dict[str, Any]:
+async def resolve_case(case_id: str, req: ResolveRequest, who: auth.Principal = Depends(_analyst)) -> dict[str, Any]:
     try:
         updated, message = case_store.resolve(case_id, req.action, note=req.note[:500], actor=req.actor[:60] or "user")
     except KeyError:
@@ -769,13 +850,13 @@ async def resolve_case(case_id: str, req: ResolveRequest, _: None = Depends(_ope
         payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
         summary="Case " + case_id + ": " + req.action + " -> " + str(updated.get("status")),
         data={"case_id": case_id, "action": req.action, "status": updated.get("status"),
-              "actor": req.actor[:60] or "user", "note": req.note[:500]},
+              "actor": req.actor[:60] or "user", "operator": who.name, "role": who.role, "note": req.note[:500]},
     )
     return {"case": _full_case(updated), "message": message}
 
 
 @app.post("/api/cases/{case_id}/alert")
-async def alert_case(case_id: str, req: AlertRequest | None = None, _: None = Depends(_operator)) -> dict[str, Any]:
+async def alert_case(case_id: str, req: AlertRequest | None = None, who: auth.Principal = Depends(_analyst)) -> dict[str, Any]:
     body = req or AlertRequest()
     before_ids = {a.get("id") for a in (case_store.get(case_id) or {}).get("alerts") or []}
     try:
@@ -792,13 +873,13 @@ async def alert_case(case_id: str, req: AlertRequest | None = None, _: None = De
         payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
         summary="Simulated trusted-contact alert for " + case_id + " (" + str(alert.get("to")) + ")",
         data={"case_id": case_id, "alert_id": alert.get("id"), "channel": alert.get("channel"),
-              "to": alert.get("to"), "status": alert.get("status"), "simulated": True},
+              "to": alert.get("to"), "status": alert.get("status"), "simulated": True, "operator": who.name},
     )
     return {"alert": alert, "case": _full_case(updated)}
 
 
 @app.post("/api/cases/{case_id}/brief")
-async def brief_case(case_id: str, _: None = Depends(_operator)) -> dict[str, Any]:
+async def brief_case(case_id: str, who: auth.Principal = Depends(_analyst)) -> dict[str, Any]:
     case = case_store.get(case_id)
     if case is None:
         raise HTTPException(status_code=404, detail="unknown case_id")
@@ -808,12 +889,12 @@ async def brief_case(case_id: str, _: None = Depends(_operator)) -> dict[str, An
         "case_brief_generated",
         payment_id=updated.get("payment_id"), check_id=updated.get("check_id"),
         summary="Case brief generated for " + case_id + " (" + str(brief.get("source")) + ", " + str(brief.get("model")) + ")",
-        data={"case_id": case_id, "source": brief.get("source"), "model": brief.get("model")},
+        data={"case_id": case_id, "source": brief.get("source"), "model": brief.get("model"), "operator": who.name},
     )
     return {"brief": brief, "case": _full_case(updated)}
 
 
-@app.post("/api/copilot/ask")
+@app.post("/api/copilot/ask", dependencies=[Depends(_read)])
 async def copilot_ask(req: CopilotRequest) -> dict[str, Any]:
     case = None
     if req.case_id:
@@ -828,7 +909,7 @@ async def copilot_ask(req: CopilotRequest) -> dict[str, Any]:
 
 
 @app.post("/api/demo/reset")
-async def reset_demo(_: None = Depends(_operator)) -> dict[str, Any]:
+async def reset_demo(_: auth.Principal = Depends(_admin)) -> dict[str, Any]:
     """Clear the audit chain, cases and counters between rehearsals (demo only)."""
     _reset_state()
     return {"status": "reset"}
@@ -839,6 +920,7 @@ def _reset_state() -> None:
     case_store.clear()
     PAYMENTS.clear()
     agent.checks.clear()
+    state_store.clear()
     for key in METRICS:
         METRICS[key] = 0
 
@@ -873,8 +955,7 @@ SEED_SCRIPT: list[dict[str, Any]] = [
     },
     {
         "id": "family_impersonation", "lang": "en",
-        "answers": ["haan ek aadmi phone par hai, kehta hai wo mere bete ka dost hai",
-                    "yes I have sent money to this account before", "theek hai", "theek hai"],
+        "answers": ["wo mere bete ka dost hai", "theek hai", "theek hai", "theek hai"],
         "req": {"payee_vpa": "rohit.k.new@okhdfc", "payee_name": "Rohit Kumar", "amount": 15000,
                 "note": "for Rohit", "context": {"on_call": True, "screen_share": False, "call_duration_s": 480}},
     },
@@ -924,8 +1005,138 @@ async def _seed_demo() -> dict[str, Any]:
 
 
 @app.post("/api/demo/seed")
-async def seed_demo(_: None = Depends(_operator)) -> dict[str, Any]:
+async def seed_demo(_: auth.Principal = Depends(_admin)) -> dict[str, Any]:
     return await _seed_demo()
+
+
+# --------------------------------------------------------------------------- async / batch additions
+class BatchAssessRequest(BaseModel):
+    """What-if batch scoring request.  Scoring only: no cases, audit events or metrics."""
+
+    payments: list[AssessRequest] = Field(min_length=1, max_length=20)
+    lang: str | None = None
+
+
+def _score_batch_item(req: AssessRequest, lang: str) -> dict[str, Any]:
+    """CPU-bound risk scoring for one batch item; safe to run in a worker thread."""
+    started = time.perf_counter()
+    payee = payee_profile(req.payee_vpa, req.payee_name)
+    ctx = req.context.model_dump()
+    scored = risk_model.score(req.amount, payee, ctx, note=req.note, lang=lang)
+    checks_on = _checks_enabled()
+    if not checks_on:
+        action = "release"
+    else:
+        action = "release" if float(scored["risk_score"]) < settings.voice_check_threshold else "voice_check"
+    latency_ms = round((time.perf_counter() - started) * 1000, 1)
+    return {
+        "payee_vpa": req.payee_vpa,
+        "payee_name": req.payee_name or req.payee_vpa,
+        "amount": req.amount,
+        "risk_score": scored["risk_score"],
+        "band": scored["band"],
+        "action": action,
+        "reasons": scored["reasons"],
+        "model": scored["model"],
+        "latency_ms": latency_ms,
+    }
+
+
+@app.post("/api/payments/assess/batch")
+async def assess_batch(req: BatchAssessRequest) -> dict[str, Any]:
+    """Score 1-20 payments concurrently (asyncio.gather + worker threads).
+
+    Pure what-if scoring: nothing is persisted, no case is created and no audit
+    event or metric is written.  The single-payment /api/payments/assess route
+    remains the stateful path.
+    """
+    started = time.perf_counter()
+    results = list(
+        await asyncio.gather(*(
+            asyncio.to_thread(_score_batch_item, item, req.lang or item.lang)
+            for item in req.payments
+        ))
+    )
+    elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+    return {
+        "count": len(results),
+        "results": results,
+        "total_amount": round(sum(float(r["amount"]) for r in results), 2),
+        "flagged": sum(1 for r in results if r["action"] != "release"),
+        "elapsed_ms": elapsed_ms,
+    }
+
+
+def _dashboard_graph() -> dict[str, Any]:
+    """Compact trust-graph slice for the ops home (full graph is ~35 nodes / 52 edges)."""
+    full = graph.full_graph()
+    stats = full.get("stats") or {}
+    rings = full.get("rings") or []
+    top_rings = sorted(rings, key=lambda r: -float(r.get("risk") or 0))[:3]
+    return {
+        "version": full.get("version"),
+        "synthetic": bool(full.get("synthetic", True)),
+        "generated_at": full.get("generated_at"),
+        "nodes": int(stats.get("nodes") or 0),
+        "edges": int(stats.get("edges") or 0),
+        "rings": int(stats.get("rings") or len(rings)),
+        "payees": int(stats.get("payees") or 0),
+        "customers": int(stats.get("customers") or 0),
+        "devices": int(stats.get("devices") or 0),
+        "reported_payees": int(stats.get("reported_payees") or 0),
+        "value_at_risk": stats.get("value_at_risk", 0),
+        "top_rings": [
+            {
+                "id": r.get("id"),
+                "name": r.get("name"),
+                "typology": r.get("typology"),
+                "typology_label": r.get("typology_label"),
+                "risk": r.get("risk"),
+                "risk_label": r.get("risk_label"),
+                "accounts": r.get("accounts"),
+                "reported_accounts": r.get("reported_accounts"),
+                "value_at_risk": r.get("value_at_risk"),
+            }
+            for r in top_rings
+        ],
+    }
+
+
+def _dashboard_cases() -> list[dict[str, Any]]:
+    return [_case_summary(c) for c in case_store.list(8)]
+
+
+def _dashboard_audit() -> dict[str, Any]:
+    events = audit.events(6)
+    return {"events": events, "count": len(events), "chain_valid": audit.verify()}
+
+
+@app.get("/api/ops/dashboard", dependencies=[Depends(_read)])
+async def ops_dashboard() -> dict[str, Any]:
+    """One parallel aggregate payload for the Next ops home.
+
+    The sync stores/analytics/graph work run in worker threads while the health
+    snapshot is gathered concurrently; all reads are side-effect free.
+    """
+    summary, cases, graph_data, playbook_list, health_data, audit_data = await asyncio.gather(
+        asyncio.to_thread(_ops_summary),
+        asyncio.to_thread(_dashboard_cases),
+        asyncio.to_thread(_dashboard_graph),
+        asyncio.to_thread(patterns.public_playbooks),
+        health(),
+        asyncio.to_thread(_dashboard_audit),
+    )
+    return {
+        "generated_at": _now(),
+        "summary": summary,
+        "cases": cases,
+        "graph": graph_data,
+        "playbooks": {"playbooks": playbook_list, "version": "1.0"},
+        "health": health_data,
+        "audit": audit_data,
+        # Convenience mirror of audit.chain_valid for simple status badges.
+        "chain_valid": audit_data["chain_valid"],
+    }
 
 
 @app.get("/ops", include_in_schema=False)

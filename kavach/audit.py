@@ -11,13 +11,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from .config import settings
+from .db import connect, is_postgres
 
 GENESIS = "0" * 64
 
@@ -33,18 +33,17 @@ def _hash_payload(payload: dict[str, Any]) -> str:
 class AuditLog:
     def __init__(self, path: str | Path | None = None) -> None:
         self.path = Path(path or settings.audit_db)
+        self._db = None if path is None and is_postgres() else self.path  # None: PostgreSQL
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._init()
 
     # ------------------------------------------------------------------ setup
-    def _connect(self) -> sqlite3.Connection:
-        con = sqlite3.connect(str(self.path), timeout=10)
-        con.row_factory = sqlite3.Row
+    def _connect(self) -> Any:
         # Measured note: WAL + synchronous=NORMAL was benchmarked for this append workload and
         # came out slower (3.4 ms vs 2.6 ms per append, and slower reads) because every event
         # uses a short-lived connection. The rollback journal is the better default here.
-        return con
+        return connect(self._db)
 
     def _init(self) -> None:
         con = self._connect()
@@ -83,14 +82,15 @@ class AuditLog:
         with self._lock:
             con = self._connect()
             try:
+                con.execute("BEGIN IMMEDIATE")  # two processes must never chain onto the same head
                 row = con.execute("SELECT hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
                 prev = row["hash"] if row else GENESIS
                 cur = con.execute(
                     "INSERT INTO events (ts, type, payment_id, check_id, summary, data, prev_hash, hash)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, '')",
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, '') RETURNING seq",
                     (ts, type, payment_id, check_id, summary, data_json, prev),
                 )
-                seq = int(cur.lastrowid or 0)
+                seq = int(cur.fetchone()["seq"])
                 payload = {
                     "seq": seq,
                     "ts": ts,
@@ -132,6 +132,68 @@ class AuditLog:
             )
         return out
 
+    def seqs_for(self, payment_id: str | None, check_id: str | None) -> list[int]:
+        """Every event of one case, however far back it is."""
+        con = self._connect()
+        try:
+            rows = con.execute("SELECT seq FROM events WHERE (payment_id = ? AND ? != '') OR (check_id = ? AND ? != '') ORDER BY seq",
+                               (payment_id, payment_id or "", check_id, check_id or "")).fetchall()
+            return [int(r["seq"]) for r in rows]
+        finally:
+            con.close()
+
+    def count(self, type: str) -> int:
+        con = self._connect()
+        try:
+            return int(con.execute("SELECT COUNT(*) AS n FROM events WHERE type = ?", (type,)).fetchone()["n"])
+        finally:
+            con.close()
+
+    # ------------------------------------------------------------------ anchors
+    # A hash chain proves nothing in the middle changed, but cutting events off the end still leaves
+    # a valid shorter chain.  An anchor is the head hash written to a separate append-only file; ship
+    # that file (or just the hash) somewhere the database administrator cannot edit.
+    @property
+    def anchor_path(self) -> Path:
+        return self.path.with_name(self.path.stem + "_anchors.jsonl")
+
+    def head(self) -> dict[str, Any]:
+        con = self._connect()
+        try:
+            row = con.execute("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
+            return {"seq": int(row["seq"]), "hash": row["hash"]} if row else {"seq": 0, "hash": GENESIS}
+        finally:
+            con.close()
+
+    def _write_anchor(self, record: dict[str, Any]) -> dict[str, Any]:
+        record = {"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"), **record}
+        with open(self.anchor_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, sort_keys=True) + "\n")
+        return record
+
+    def anchor(self) -> dict[str, Any]:
+        with self._lock:
+            return self._write_anchor(self.head())
+
+    def verify_anchors(self) -> dict[str, Any]:
+        """Check every anchor written since the last (recorded) demo reset."""
+        anchors: list[dict[str, Any]] = []
+        if self.anchor_path.exists():
+            for line in self.anchor_path.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    rec = json.loads(line)
+                    anchors = [] if rec.get("reset") else anchors + [rec]
+        con = self._connect()
+        try:
+            missing = []
+            for a in anchors:
+                row = con.execute("SELECT hash FROM events WHERE seq = ?", (a["seq"],)).fetchone()
+                if a["seq"] and (row is None or row["hash"] != a["hash"]):
+                    missing.append(a["seq"])
+        finally:
+            con.close()
+        return {"count": len(anchors), "valid": not missing, "broken_seqs": missing, "latest": anchors[-1] if anchors else None}
+
     def verify(self) -> bool:
         """Recompute the whole chain. False if any row was edited, removed or re-ordered."""
         con = self._connect()
@@ -169,6 +231,8 @@ class AuditLog:
                 con.execute("DELETE FROM events")
                 con.execute("DELETE FROM sqlite_sequence WHERE name = 'events'")
                 con.commit()
+                if self.anchor_path.exists():
+                    self._write_anchor({"reset": True})
             finally:
                 con.close()
 

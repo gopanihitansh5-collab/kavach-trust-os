@@ -15,6 +15,7 @@ from typing import Any
 
 from . import signals as sig
 from .config import settings
+from .lang import norm, pick
 
 RELEASE = "release"
 HOLD = "hold"
@@ -25,59 +26,59 @@ TYPOLOGIES = ("digital_arrest", "kyc_remote_access", "task_reward", "investment"
 HEADLINES: dict[str, dict[str, dict[str, str]]] = {
     BLOCK: {
         "digital_arrest": {
-            "en": "Payment stopped: matches a 'digital arrest' scam",
+            "en": "Payment stopped: matches a 'digital arrest' scam", "mr": "पेमेंट थांबवले: हे 'डिजिटल अरेस्ट' फसवणुकीसारखे आहे",
             "hi": "भुगतान रोका गया: यह 'डिजिटल अरेस्ट' ठगी जैसा है",
         },
         "kyc_remote_access": {
-            "en": "Payment stopped: matches a fake KYC / remote-access scam",
+            "en": "Payment stopped: matches a fake KYC / remote-access scam", "mr": "पेमेंट थांबवले: हे बनावट KYC / रिमोट अ‍ॅक्सेस फसवणुकीसारखे आहे",
             "hi": "भुगतान रोका गया: यह नकली KYC / रिमोट एक्सेस ठगी जैसा है",
         },
         "task_reward": {
-            "en": "Payment stopped: matches a task / reward scam",
+            "en": "Payment stopped: matches a task / reward scam", "mr": "पेमेंट थांबवले: हे टास्क / बक्षीस फसवणुकीसारखे आहे",
             "hi": "भुगतान रोका गया: यह टास्क / इनाम ठगी जैसा है",
         },
         "investment": {
-            "en": "Payment stopped: matches an investment / job scam",
+            "en": "Payment stopped: matches an investment / job scam", "mr": "पेमेंट थांबवले: हे गुंतवणूक / नोकरी फसवणुकीसारखे आहे",
             "hi": "भुगतान रोका गया: यह निवेश / नौकरी ठगी जैसा है",
         },
         "impersonation": {
-            "en": "Payment stopped: matches a family / friend impersonation scam",
+            "en": "Payment stopped: matches a family / friend impersonation scam", "mr": "पेमेंट थांबवले: हे नातेवाईक किंवा मित्र असल्याचे भासवून केलेल्या फसवणुकीसारखे आहे",
             "hi": "भुगतान रोका गया: यह परिवार या दोस्त बनकर ठगी जैसा है",
         },
         "unknown": {
-            "en": "Payment stopped: several strong scam signals",
+            "en": "Payment stopped: several strong scam signals", "mr": "पेमेंट थांबवले: फसवणुकीची अनेक ठळक चिन्हे आढळली",
             "hi": "भुगतान रोका गया: ठगी के कई मज़बूत संकेत मिले",
         },
     },
     HOLD: {
         "digital_arrest": {
-            "en": "Payment on hold: possible authority-impersonation scam",
+            "en": "Payment on hold: possible authority-impersonation scam", "mr": "पेमेंट रोखून ठेवले: अधिकारी असल्याचे भासवून फसवणुकीची शक्यता",
             "hi": "भुगतान रोका गया: अधिकारी बनकर ठगी की आशंका",
         },
         "kyc_remote_access": {
-            "en": "Payment on hold: possible KYC / remote-access scam",
+            "en": "Payment on hold: possible KYC / remote-access scam", "mr": "पेमेंट रोखून ठेवले: KYC / रिमोट अ‍ॅक्सेस फसवणुकीची शक्यता",
             "hi": "भुगतान रोका गया: KYC / रिमोट एक्सेस ठगी की आशंका",
         },
         "task_reward": {
-            "en": "Payment on hold: possible task / reward scam",
+            "en": "Payment on hold: possible task / reward scam", "mr": "पेमेंट रोखून ठेवले: टास्क / बक्षीस फसवणुकीची शक्यता",
             "hi": "भुगतान रोका गया: टास्क / इनाम ठगी की आशंका",
         },
         "investment": {
-            "en": "Payment on hold: possible investment / job scam",
+            "en": "Payment on hold: possible investment / job scam", "mr": "पेमेंट रोखून ठेवले: गुंतवणूक / नोकरी फसवणुकीची शक्यता",
             "hi": "भुगतान रोका गया: निवेश / नौकरी ठगी की आशंका",
         },
         "impersonation": {
-            "en": "Payment on hold: possible family / friend impersonation",
+            "en": "Payment on hold: possible family / friend impersonation", "mr": "पेमेंट रोखून ठेवले: नातेवाईक किंवा मित्र असल्याचे भासवून फसवणुकीची शक्यता",
             "hi": "भुगतान रोका गया: परिवार या दोस्त बनकर ठगी की आशंका",
         },
         "unknown": {
-            "en": "Payment on hold for 60 minutes",
+            "en": "Payment on hold for 60 minutes", "mr": "पेमेंट 60 मिनिटांसाठी रोखून ठेवले",
             "hi": "भुगतान 60 मिनट के लिए रोका गया",
         },
     },
     RELEASE: {
         "unknown": {
-            "en": "Payment released",
+            "en": "Payment released", "mr": "पेमेंट पाठवले",
             "hi": "भुगतान भेज दिया गया",
         },
     },
@@ -85,17 +86,28 @@ HEADLINES: dict[str, dict[str, dict[str, str]]] = {
 
 FINAL = {
     BLOCK: {
-        "en": "I have stopped this payment. Police, CBI or RBI never ask for money over a phone call. Please hang up.",
+        "en": "I have stopped this payment. Police, CBI or RBI never ask for money over a phone call. Please hang up.", "mr": "मी हे पेमेंट थांबवले आहे. पोलीस, सीबीआय किंवा आरबीआय कधीही फोनवर पैसे मागत नाहीत. कृपया फोन ठेवा.",
         "hi": "मैंने यह भुगतान रोक दिया है। पुलिस, सीबीआई या आरबीआई कभी फ़ोन पर पैसे नहीं माँगते। कृपया फ़ोन काट दीजिए।",
     },
     HOLD: {
-        "en": "I am holding this payment for one hour so you can talk to someone you trust. You can cancel it any time.",
+        "en": "I am holding this payment for one hour so you can talk to someone you trust. You can cancel it any time.", "mr": "मी हे पेमेंट एक तास रोखून ठेवत आहे, म्हणजे तुम्ही विश्वासातल्या व्यक्तीशी बोलू शकाल. तुम्ही ते कधीही रद्द करू शकता.",
         "hi": "मैं इस भुगतान को एक घंटे के लिए रोक रही हूँ, ताकि आप किसी भरोसेमंद व्यक्ति से बात कर सकती हैं। आप इसे कभी भी रद्द कर सकती हैं।",
     },
     RELEASE: {
-        "en": "Thank you. Everything looks fine, the payment has been sent.",
+        "en": "Thank you. Everything looks fine, the payment has been sent.", "mr": "धन्यवाद. सर्व ठीक दिसत आहे, पेमेंट पाठवले आहे.",
         "hi": "धन्यवाद। सब ठीक लग रहा है, भुगतान भेज दिया गया है।",
     },
+}
+
+NO_RISK = {
+    "en": "No strong risk factors: this payment looks normal for you",
+    "hi": "कोई बड़ा जोखिम नहीं मिला: यह भुगतान आपके लिए सामान्य लगता है",
+    "mr": "कोणताही मोठा धोका आढळला नाही: हे पेमेंट तुमच्यासाठी नेहमीसारखे दिसते",
+}
+MATCHES_USUAL = {
+    "en": "The payee and amount match your normal behaviour",
+    "hi": "पाने वाला और राशि आपके सामान्य व्यवहार से मेल खाते हैं",
+    "mr": "पैसे घेणारा आणि रक्कम तुमच्या नेहमीच्या व्यवहारांशी जुळतात",
 }
 
 
@@ -130,7 +142,7 @@ def decide(
     reasons: list[Any] | None = None,
 ) -> dict[str, Any]:
     """Turn the final posterior into an action, a headline and a short explanation."""
-    lang = "hi" if lang == "hi" else "en"
+    lang = norm(lang)
     p = max(0.0, min(1.0, float(posterior)))
     if p < settings.release_below:
         action = RELEASE
@@ -143,15 +155,15 @@ def decide(
     typology = infer_typology(signals or {}, reason_labels) if action != RELEASE else "unknown"
 
     headlines = HEADLINES[action]
-    headline = headlines.get(typology, headlines["unknown"])[lang]
+    headline = headlines.get(typology, headlines["unknown"])
+    headline = pick(headline, lang)
 
     if action == RELEASE:
         explanation = _lowering_labels(signals or {}, lang) + _negative_reason_labels(reasons)
         if not explanation:
-            explanation = ["No strong risk factors: this payment looks normal for you"]
+            explanation = [pick(NO_RISK, lang)]
         if len(explanation) < 2:
-            explanation.append("The payee and amount match your normal behaviour" if lang == "en"
-                               else "पाने वाला और राशि आपके सामान्य व्यवहार से मेल खाते हैं")
+            explanation.append(pick(MATCHES_USUAL, lang))
     else:
         explanation = _raising_labels(signals or {}, lang) + reason_labels
     explanation = _dedupe(explanation)[:4]
@@ -171,8 +183,7 @@ def decide(
 
 def speech(action: str, lang: str = "en") -> str:
     """The final spoken sentence for an action (guardrail-checked by the caller)."""
-    lang = "hi" if lang == "hi" else "en"
-    return FINAL.get(action, FINAL[RELEASE])[lang]
+    return pick(FINAL.get(action, FINAL[RELEASE]), lang)
 
 
 # --------------------------------------------------------------------------- helpers

@@ -283,14 +283,21 @@ def test_reassuring_answers_stop_on_low_certainty_and_release(client):
     assert int(final["turn"]) - 1 == 1
 
 
-def test_neutral_answers_run_to_max_turns_and_hold(client):
-    flow = hold_flow(client)
-    final = flow["final"]
+def test_neutral_answers_during_a_live_call_hold(client):
+    """Reassurance on a live call is discounted, so more questions soon stop being worth asking."""
+    final = hold_flow(client)["final"]
     assert final["done"] is True
+    assert final["planner"]["stop_reason"] == "low_value_of_information"
+    assert final["decision"]["action"] == "hold"
+    assert 0.30 <= final["posterior"] < 0.75
+
+
+def test_mixed_answers_run_to_max_turns(client):
+    flow = run_check(client, ROHIT_ON_CALL, ["wo mere bete ka dost hai", NEUTRAL, NEUTRAL, NEUTRAL])
+    final = flow["final"]
     assert final["planner"]["stop_reason"] == "max_turns"
     assert int(final["turn"]) - 1 == settings.max_turns
     assert final["decision"]["action"] == "hold"
-    assert 0.30 <= final["posterior"] < 0.75
 
 
 def test_neutral_answers_on_a_moderate_payment_stop_on_low_value_of_information(client):
@@ -335,7 +342,7 @@ def test_planner_is_deterministic_offline(client):
     second_reply, second_plans = trace()
     assert first_reply["done"] is True and second_reply["done"] is True
     assert first_reply["decision"]["action"] == second_reply["decision"]["action"] == "hold"
-    assert first_reply["planner"]["stop_reason"] == second_reply["planner"]["stop_reason"] == "max_turns"
+    assert first_reply["planner"]["stop_reason"] == second_reply["planner"]["stop_reason"] == "low_value_of_information"
     assert first_reply["posterior"] == second_reply["posterior"]
     assert len(first_plans) == len(second_plans)
     for a, b in zip(first_plans, second_plans):

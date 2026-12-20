@@ -8,7 +8,6 @@ ledger and every transition here is also written to it by the API layer.
 from __future__ import annotations
 
 import json
-import sqlite3
 import threading
 import time
 import uuid
@@ -17,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import settings
+from .db import connect, is_postgres
 
 OPEN_STATUSES = ("in_review", "held", "blocked", "released")
 CLOSED_STATUSES = ("cancelled_hold", "released_after_hold", "reported")
@@ -47,14 +47,13 @@ def _dumps(value: Any) -> str:
 class CaseStore:
     def __init__(self, path: str | Path | None = None) -> None:
         self.path = Path(path or settings.cases_db)
+        self._db = None if path is None and is_postgres() else self.path  # None: PostgreSQL
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._init()
 
-    def _connect(self) -> sqlite3.Connection:
-        con = sqlite3.connect(str(self.path), timeout=10)
-        con.row_factory = sqlite3.Row
-        return con
+    def _connect(self) -> Any:
+        return connect(self._db)
 
     def _init(self) -> None:
         con = self._connect()
@@ -99,7 +98,7 @@ class CaseStore:
             con.close()
 
     # ------------------------------------------------------------------ helpers
-    def _row(self, row: sqlite3.Row) -> dict[str, Any]:
+    def _row(self, row: Any) -> dict[str, Any]:
         out: dict[str, Any] = {}
         json_fields = {
             "user_json": "user", "context_json": "context", "risk_json": "risk", "trust_json": "trust",
@@ -108,6 +107,8 @@ class CaseStore:
             "brief_json": "brief", "resolution_json": "resolution",
         }
         for key in row.keys():
+            if key == "rowid":
+                continue
             if key in json_fields:
                 try:
                     out[json_fields[key]] = json.loads(row[key] or "{}")
@@ -117,7 +118,7 @@ class CaseStore:
                 out[key] = row[key]
         return out
 
-    def _get_row(self, case_id: str, con: sqlite3.Connection | None = None) -> dict[str, Any] | None:
+    def _get_row(self, case_id: str, con: Any | None = None) -> dict[str, Any] | None:
         own = con is None
         con = con or self._connect()
         try:
@@ -127,14 +128,16 @@ class CaseStore:
             if own:
                 con.close()
 
-    def _update(self, case_id: str, fields: dict[str, Any], con: sqlite3.Connection | None = None) -> dict[str, Any]:
-        own = con is None
-        con = con or self._connect()
+    def _update(self, case_id: str, fields: dict[str, Any], expect: str | None = None) -> dict[str, Any]:
+        con = self._connect()
         try:
+            con.execute("BEGIN IMMEDIATE")  # read-modify-write must not interleave with another process
             row = con.execute("SELECT * FROM cases WHERE case_id = ?", (case_id,)).fetchone()
             if not row:
                 raise KeyError("unknown case_id")
             current = self._row(row)
+            if expect is not None and current["status"] != expect:
+                raise ValueError("this case was just changed by someone else; reload it")
             timeline = list(current.get("timeline") or [])
             updates: dict[str, Any] = {}
             json_cols = {
@@ -159,8 +162,7 @@ class CaseStore:
             con.commit()
             return self._row(con.execute("SELECT * FROM cases WHERE case_id = ?", (case_id,)).fetchone())
         finally:
-            if own:
-                con.close()
+            con.close()
 
     # ------------------------------------------------------------------ lifecycle
     def create(
@@ -270,7 +272,7 @@ class CaseStore:
                 "status": new_status, "resolution": resolution, "hold_expires_at": None,
                 "timeline_event": {"ts": ts, "event": "case_resolved", "detail": action + " by " + (actor or "user") + (": " + note if note else "") + " -> " + new_status},
             }
-            updated = self._update(case_id, update)
+            updated = self._update(case_id, update, expect=case["status"])
             return updated, MESSAGES.get(new_status, "Case updated.")
 
     def add_alert(self, case_id: str, *, channel: str = "trusted_contact", to: str = "", message: str = "") -> tuple[dict[str, Any], dict[str, Any]]:
@@ -337,6 +339,15 @@ class CaseStore:
     def get(self, case_id: str) -> dict[str, Any] | None:
         with self._lock:
             return self._get_row(case_id)
+
+    def get_by_payment(self, payment_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            con = self._connect()
+            try:
+                row = con.execute("SELECT * FROM cases WHERE payment_id = ? ORDER BY created_at DESC LIMIT 1", (payment_id,)).fetchone()
+                return self._row(row) if row else None
+            finally:
+                con.close()
 
     def list(self, limit: int = 50, status: str = "all") -> list[dict[str, Any]]:
         limit = max(1, min(int(limit or 50), 500))
