@@ -40,6 +40,10 @@ class Settings:
     agentic_url: str = field(default_factory=lambda: os.getenv("AGENTIC_URL", "").strip())
     agentic_api_key: str = field(default_factory=lambda: os.getenv("AGENTIC_API_KEY", "").strip())
 
+    # Live web intelligence (Exa) for the Trust Council graph stage.
+    exa_api_key: str = field(default_factory=lambda: os.getenv("EXA_API_KEY", "").strip())
+    exa_timeout_s: float = field(default_factory=lambda: float(os.getenv("KAVACH_EXA_TIMEOUT_S", "2.5")))
+
     llm_timeout_s: float = field(default_factory=lambda: float(os.getenv("KAVACH_LLM_TIMEOUT_S", "12")))
     llm_cooldown_s: float = field(default_factory=lambda: float(os.getenv("KAVACH_LLM_COOLDOWN_S", "60")))
     offline: bool = field(default_factory=lambda: os.getenv("KAVACH_OFFLINE", "0") == "1")

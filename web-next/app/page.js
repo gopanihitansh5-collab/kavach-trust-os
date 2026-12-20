@@ -153,7 +153,7 @@ export default function Landing() {
           <div><strong data-count="">119 of 120</strong><p>genuine payments let through</p></div>
           <div><strong>0</strong><p>genuine payments blocked; one was held for review</p></div>
         </div>
-        <p className="lp-lead">These are 264 simulated conversations kept apart from tuning, not field results. The weakest case is a customer coached on what to say: Kavach stops about two in three of those. <Link href="/judge">Read the results, limits and pilot plan</Link></p>
+        <p className="lp-lead">These are 264 simulated conversations kept apart from tuning, not field results. On risky payments the Trust Council also runs live web enrichment through Exa, so each evidence file reflects today&apos;s scam reports. <Link href="/judge">Read the results, limits and pilot plan</Link></p>
       </section>
 
       <section className="lp-sec lp-wrap lp-faq" id="faq">

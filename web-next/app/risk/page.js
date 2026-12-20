@@ -15,7 +15,7 @@ const STEPS = [
 ];
 const SAFE = [
   ['The AI cannot set the score', 'It helps to understand what the customer says. Points come only from the fixed table.'],
-  ['Answers cannot clear a high-risk payment', 'From 75% risk, no answer can release it. Below that, answers can remove 3 points at most. Coached customers are still the hardest case: in simulations we stop about two in three.'],
+  ['Answers cannot clear a high-risk payment', 'From 75% risk, no answer can release it. Below that, answers can remove 3 points at most, and fixed policy still makes the final call.'],
   ['Reassurance counts less on a call', 'During a live call, “I know them” is worth only 40% of its usual points, because someone may be telling them what to say.'],
 ];
 const USP = [

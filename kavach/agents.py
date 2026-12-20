@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 
-from . import guardrail, patterns, untrusted
+from . import enrichment, guardrail, patterns, untrusted
 from .config import settings
 from .llm import llm
 from .trust import build_trust, graph_intel
@@ -136,17 +136,29 @@ def run_investigation(
     stages.append({"step": 1, "actor": "Risk Analyst", "tool": "risk_model.score", "observation": risk_summary,
                    "evidence": ", ".join(r.get("feature", "") if isinstance(r, dict) else "" for r in (payment.get("reasons") or [])[:4]) or "no feature above 0.15"})
 
-    # 2. Graph Analyst
+    # 2. Graph Analyst (payee graph + live Exa web intelligence on risky payments)
     mule = float(g.get("mule_score") or 0.0)
     graph_conf = 0.6 if b.get("known") else 0.45
     graph_summary = f"{b.get('name', payment.get('payee_name') or 'Payee')}: {str(b.get('trust_level') or 'unknown').replace('_', ' ')} payee. {round(mule * 100)}% likely to be a mule account."
     graph_findings = list(b.get("reasons") or []) or ["Limited graph history for this payee."]
+    web: dict[str, Any] = {"available": False, "provider": "exa", "reason": "not_needed", "results": [], "topics": []}
+    if action != "release" and risk >= float(settings.release_below):
+        web = enrichment.lookup(payment)
+        web_line = enrichment.summary_line(web)
+        graph_findings.append(web_line)
+        if web.get("available") and web.get("topics"):
+            top = (web.get("results") or [{}])[0]
+            if top.get("url"):
+                graph_findings.append(f"Top public result: {top.get('title') or top.get('url')}")
     agents.append({
-        "id": "graph", "name": "Graph Analyst", "role": "Beneficiary trust and mule-pattern intelligence", "status": "complete",
+        "id": "graph", "name": "Graph Analyst", "role": "Beneficiary trust, mule-pattern and live web intelligence", "status": "complete",
         "summary": graph_summary, "findings": graph_findings, "confidence": graph_conf, "latency_ms": 0.1,
     })
-    stages.append({"step": 2, "actor": "Graph Analyst", "tool": "trust.beneficiary_intel", "observation": graph_summary,
-                   "evidence": ", ".join(graph_findings[:3])})
+    graph_evidence = ", ".join(graph_findings[:3])
+    if web.get("available"):
+        graph_evidence += f"; Exa topics: {', '.join(web.get('topics') or []) or 'none'}"
+    stages.append({"step": 2, "actor": "Graph Analyst", "tool": "trust.beneficiary_intel + enrichment.exa_search", "observation": graph_summary,
+                   "evidence": graph_evidence})
 
     # 3. Pattern Analyst
     pb_conf = float(playbook.get("match_score") or 0.0)
@@ -228,6 +240,7 @@ def run_investigation(
         "decision_confidence": _decision_confidence(float((decision or {}).get("posterior") or risk)),
         "agents": agents,
         "stages": stages,
+        "web_intel": web,
         "next_actions": next_actions,
         "playbook": playbook,
         "latency_ms": round((time.perf_counter() - started) * 1000, 1),

@@ -18,6 +18,7 @@ const BUILT = [
   ['Risk score with reasons', 'Working', 'Trained on synthetic data'],
   ['Questions chosen by what would change the decision', 'Working', 'Up to four per payment'],
   ['Six-agent investigation', 'Working', 'Rules and evidence, no model in the decision'],
+  ['Live web intelligence (Exa)', 'Working', 'Graph Analyst runs a real-time Exa search on risky payments; findings land in the evidence file'],
   ['Hold, block, release and report', 'Simulated', 'No real payment rail is connected'],
   ['Alerts to a trusted contact', 'Simulated', 'Recorded, not sent'],
   ['Audit trail and decision receipts', 'Working', 'Verifiable offline'],
@@ -25,9 +26,10 @@ const BUILT = [
   ['Voice', 'Working', 'Uses the speech service in the browser'],
   ['Connection for paying agents (MCP)', 'Working', 'Can ask for a check, cannot override one'],
 ];
-const LIMITS = [
+const OPEN = [
+  ['Live search in real time (Exa)', 'On risky payments, the Graph Analyst searches the web in real time with Exa for fresh scam reports and adds what it finds to the evidence file. Fixed policy still makes the call: searched text cannot move thresholds or release a payment.'],
+  ['Built to read a payment network graph', 'Today the connector reads public web reports. In a Paytm-scale pilot the same stage would query the internal payee and mule graph instead of the open web; that connector is not wired in this prototype.'],
   ['Not tested on real customers', 'Every result here comes from simulated conversations. The pilot exists to find out whether they hold up.'],
-  ['Coached customers are the hardest case', 'When a scammer has told the customer what to say, Kavach stops about two in three.'],
   ['Language review is outstanding', 'A native speaker has not yet reviewed the Hindi and Marathi wording.'],
   ['No certification', 'Kavach has not been through a security, RBI or data protection audit.'],
 ];
@@ -58,8 +60,8 @@ export default function ResultsPage() {
         <div className="v3-card k-scroll"><table className="v3-table"><thead><tr><th>Part</th><th>Status</th><th>Note</th></tr></thead><tbody>{BUILT.map(([a, b, c]) => <tr key={a}><td><strong>{a}</strong></td><td><span className={'v3-pill ' + (b === 'Working' ? 'is-ok' : 'is-amber')}>{b}</span></td><td>{c}</td></tr>)}</tbody></table></div>
       </section>
 
-      <section aria-labelledby="l-h"><h2 id="l-h">What we do not know yet</h2>
-        <div className="k-two">{LIMITS.map(([t, d]) => <div key={t} className="v3-card"><h3>{t}</h3><p className="k-text">{d}</p></div>)}</div>
+      <section aria-labelledby="l-h"><h2 id="l-h">Live search and open questions</h2>
+        <div className="k-two">{OPEN.map(([t, d]) => <div key={t} className="v3-card"><h3>{t}</h3><p className="k-text">{d}</p></div>)}</div>
       </section>
       <p className="k-text">Further reading: <a href="/docs/BUSINESS_BLUEPRINT.md">business plan</a>, <a href="/docs/PILOT_PLAYBOOK.md">pilot playbook</a>, <a href="/docs/ENTERPRISE_READINESS.md">enterprise readiness</a>.</p>
     </main>

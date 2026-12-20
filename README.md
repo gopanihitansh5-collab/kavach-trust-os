@@ -16,7 +16,7 @@ Hackathon: **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 · T
 | **Held-out evaluation** | **131 of 144** simulated scam conversations held or blocked · **119 of 120** genuine let through · **0** genuine blocked (264 conversations, synthetic) |
 | **Deterministic core** | Explainable 12-feature risk model, **0.923 AUC** on synthetic holdout · ~3 ms per assessment |
 | **Guardrail** | G1–G7 on every agent sentence · 33/33 adversarial blocked · 17/17 benign passed |
-| **Tests** | **270 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026) + Playwright browser E2E · CI in `.github/workflows/ci.yml` |
+| **Tests** | **272 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026) + Playwright browser E2E · CI in `.github/workflows/ci.yml` |
 | **Live persistence** | Neon PostgreSQL (`KAVACH_DATABASE_URL`) for cases and the hash-chained audit log · 6-case demo seeded |
 | **Voice** | Browser speech; optional local Pipecat + Whisper + Piper service on `:8010` |
 | **Demo video** | `demo/kavach-trust-graph-demo.mp4` — 2:20, 1440×900, real CDP recording |
@@ -47,7 +47,7 @@ $r = Invoke-RestMethod -Method Post "$ui/api/payments/assess" -ContentType 'appl
 "$($r.risk_score) $($r.band) $($r.action)"                      # critical -> voice_check (deterministic)
 ```
 
-One-command local checks: `KAVACH_OFFLINE=1 python -m pytest -q` (270 passed, 2 skipped) · `python eval/run_eval.py` (300 scenarios + 50 red-team) · `python scripts/security_check.py` (15 invariants).
+One-command local checks: `KAVACH_OFFLINE=1 python -m pytest -q` (272 passed, 2 skipped) · `python eval/run_eval.py` (300 scenarios + 50 red-team) · `python scripts/security_check.py` (15 invariants).
 
 ## Everything is real — proof table
 
@@ -58,6 +58,7 @@ One-command local checks: `KAVACH_OFFLINE=1 python -m pytest -q` (270 passed, 2 
 | Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; thresholds from env; no LLM in action selection |
 | Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces an unsafe line → blocked, replaced, audit event `guardrail_blocked`; 33/33 + 17/17 |
 | Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case |
+| Live web intelligence (Exa) | **REAL** | `kavach/enrichment.py`; Graph Analyst runs a cached Exa search on risky payments and attaches findings in `investigation.web_intel`; evidence only, cannot move thresholds |
 | Case lifecycle + trusted-contact alert | **REAL** (delivery simulated) | `kavach/cases.py`; `/api/cases`; 409 on invalid transitions; alerts say “simulated” |
 | Hash-chained audit + redacted export | **REAL** | `kavach/audit.py`; full re-hash on read; `/api/audit/export?redact=1` masks VPA/phone/card/PAN |
 | Trust Graph | **REAL** (synthetic network) | `GET /api/graph`; `/graph` explorer; 3 rings from shared-handset links |
@@ -76,7 +77,7 @@ Official weights are not published in this repository; the mapping below uses th
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; a risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md`, `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md` and the live `/governance` page. |
-| **Execution** | Deployed Next.js UI + FastAPI API, live LLM chain with offline fallback, Neon-backed cases and audit, Trust Graph, 270 passing tests + E2E, CI, demo seed, evidence export. |
+| **Execution** | Deployed Next.js UI + FastAPI API, live LLM chain with offline fallback, Neon-backed cases and audit, Trust Graph, 272 passing tests + E2E, CI, demo seed, evidence export, Exa live enrichment. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Honest limits (short list — full list in JUDGE.md)
@@ -146,7 +147,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/HACKATHON_DAY_CHECKLIST.md](docs/HACKATHON_DAY_CHECKLIST.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
-> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (current: **270 passed, 2 skipped** offline, 20 Dec 2026, plus browser E2E).
+> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (current: **272 passed, 2 skipped** offline, 20 Dec 2026, plus browser E2E).
 
 ---
 

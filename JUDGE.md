@@ -46,6 +46,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; `decision.confidence`; thresholds from env; no LLM in action selection |
 | Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces “this payment is completely safe” → blocked by G1 and replaced; audit event `guardrail_blocked` |
 | Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case; deterministic |
+| Live web intelligence (Exa) | **REAL** | `kavach/enrichment.py`; on risky payments Graph Analyst runs a cached Exa search and records results in `investigation.web_intel`; evidence only, cannot move thresholds |
 | Persistent case lifecycle | **REAL** | `kavach/cases.py`; SQLite locally, Neon PostgreSQL on Vercel; held → cancelled_hold / released_after_hold / reported; blocked → reported; 409 on invalid transitions |
 | Trusted-contact alert simulation | **REAL, simulated delivery** | `POST /api/cases/{id}/alert`; auto-created on block; idempotent within 5 s; audit event; message explicitly says “simulated” |
 | AI case brief | **REAL + fallback** | `POST /api/cases/{id}/brief`; live NVIDIA NIM; guardrail substitutes the customer-facing line if G1 fires; deterministic template offline |
@@ -59,7 +60,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **VERIFIED, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; live session + 2 text turns returned WAV replies and ended block_and_alert (≈2.1 s/turn after warm); optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | **270 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
+| Tests / CI | **MEASURED** | **272 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -69,7 +70,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 270 passing tests, CI, demo seed, evidence export, Trust Graph, governance page. |
+| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 272 passing tests, CI, demo seed, evidence export, Trust Graph, Exa live enrichment, governance page. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Verify it yourself
@@ -82,7 +83,7 @@ $ui = 'https://kavach-trust-os.vercel.app'
 (Invoke-RestMethod "$ui/api/audit?limit=3").chain_valid  # True
 
 # offline deterministic core (local clone)
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 270 passed, 2 skipped
+$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 272 passed, 2 skipped
 .venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
 .venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
 node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000
@@ -136,7 +137,7 @@ Voice (optional): browser → Pipecat → Whisper STT → CheckAgent → Piper T
 ## Built with
 
 **Runtime:** Next.js 16 / React 19, Tailwind-free custom CSS (paper/ink/indigo/marigold), FastAPI, uvicorn, SQLite, scikit-learn, NumPy, httpx, Pydantic.  
-**AI providers:** NVIDIA NIM (nemotron-3.5-lightning-30b-a3b, inkling-2-mini), TokenRouter free DeepSeek fallback, deterministic offline templates.  
+**AI providers:** NVIDIA NIM (nemotron-3.5-lightning-30b-a3b, inkling-2-mini), TokenRouter free DeepSeek fallback, deterministic offline templates, Exa live web search (Trust Council graph stage; not configured = skipped gracefully).  
 **Voice:** Pipecat 1.19, faster-whisper 1.2, piper-tts 1.9 (voice/ is GPL-3.0-or-later; rest MIT).  
 **Design / vision:** Google Stitch MCP (design system + screen reference). NVIDIA vision models were attempted but the provider returned HTTP 503 "content safety screening temporarily unavailable"; a local LLaVA 1.5 7B llamafile (4.57 GB) was downloaded for offline QA but did not start on this Windows host. Actual visual QA was Playwright + screenshots + DOM/overflow assertions; see `docs/design/vision-review.md`.  
 **Free research tools:** Monid free tools (TinyFish web/news search), Exa, OpenAlex, Semantic Scholar, Kaggle, Hugging Face. Runtime uses only server-side provider keys; research keys are documented, not shipped.  
@@ -146,7 +147,7 @@ Voice (optional): browser → Pipecat → Whisper STT → CheckAgent → Piper T
 
 - **Runtime:** NVIDIA NIM key (live primary), TokenRouter key (fallback), Hugging Face token (model/dataset access), optional Vercel token (deploy config only; not deployed), Neon DB (verified connectivity; optional durable store, not wired).
 - **Design/vision:** Stitch API key (project/screen generation, downloaded artifacts), NVIDIA vision model (QA attempt; provider safety screening returned 503 on the day, so local LLaVA was downloaded for offline review).
-- **Research only, not runtime:** Exa, OpenAlex, Semantic Scholar, Kaggle, Monid (free search tools), Planet/PlantNet, T3, Stable Diffusion/other unrelated keys.
+- **Research only, not runtime:** OpenAlex, Semantic Scholar, Kaggle, Monid (free search tools), Planet/PlantNet, T3, Stable Diffusion/other unrelated keys.
 - **Not used:** unrelated personal/creative keys (T3, Stitch token beyond design, Planet, etc.). Full masked map: `docs/CREDENTIALS_MAP.md`.
 
 ## Repo map (V2)
