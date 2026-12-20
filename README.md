@@ -2,6 +2,18 @@
 
 **Every UPI app checks who is paying. Kavach checks *why* — before the money leaves.**
 
+**We secure the decision, not just the transaction.**
+
+Kavach is the **intelligence layer between payment intent and payment execution** — a pre-payment trust layer for payments the customer authorised themselves. UPI fraud has moved from *authentication* to *persuasion*: a "digital arrest" caller convinces the victim to approve the transfer, so the PIN, OTP and device checks all pass. The payment is technically authorised. The decision behind it is not the customer's own.
+
+The question Kavach answers is the one banks cannot answer today: **is this payment being pushed?** It scores the payment on twelve explainable signals, checks the beneficiary against a trust graph, matches the conversation to known scam scripts, and — only when risk is real — asks a short adaptive question chosen for how much it would change the decision. A deterministic policy releases, holds or blocks; an LLM never does.
+
+**Why now.** Reported UPI fraud reached **~₹805 crore** in FY26 up to November, and "digital arrest" scams alone cost **₹1,935 crore in 2024** (all channels). RBI's April 2026 discussion paper proposes a **blanket one-hour hold on transfers above ₹10,000**. Kavach is the risk-based alternative: friction only where the evidence says the payment is being pushed. Sources: [docs/CASE_STUDY.md](docs/CASE_STUDY.md) §2.3.
+
+**On 264 synthetic conversations: 131 of 144 scams held or blocked, 119 of 120 genuine payments released, 0 genuine blocked.**
+
+**The ask.** A 45-day, 50k/50k controlled pilot with a PSP or bank partner — shadow-mode evaluation, privacy review and calibration, then measured fraud loss, false-positive rate and abandonment against pre-agreed stop rules ([docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md)).
+
 [**Open the live app**](https://kavach-trust-os.vercel.app) · [Judge's guide](https://kavach-trust-os.vercel.app/judge) · [Demo video (7:30)](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU)
 · [API health](https://kavach-trust-api.vercel.app/api/health) · [JUDGE.md](JUDGE.md) · [llms.txt](https://kavach-trust-os.vercel.app/llms.txt)
 · [GitHub](https://github.com/gopanihitansh5-collab/kavach-trust-os)
@@ -9,6 +21,12 @@
 **No sign-up. No wallet. No API key. Synthetic data only — no real money moves.**
 
 Hackathon: **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 · Theme: Cross-Cutting Plays, *Trust as a product feature* · Track: **Trust as a product feature** (additional eligible tracks listed in the submission).
+
+## What makes it defensible
+
+- **The question is chosen, not scripted.** An EVSI planner picks the question with the highest expected value of information, and a deterministic stop rule ends the check. A coached victim who answers "no one is calling" cannot talk a critical payment down to a release: answers can lower risk by at most 3.0 log-odds and a critical-band payment is floored at 0.75.
+- **The decision is a formula, not a prompt.** The LLM is constrained to interpretation and narrative; thresholds live in environment-driven policy. Every score decomposes into per-feature log-odds, so a decision can be audited without trusting the model.
+- **The enemy is friction, not fraud alone.** A blanket hold protects everyone by slowing everyone down — including the delivery rider paying a supplier. Kavach puts friction only where the evidence says the payment is being pushed.
 
 ## At a glance
 
@@ -414,7 +432,7 @@ Read this before quoting anything from the demo. **Build status on 15 December 2
 - No connection to Paytm, NPCI or a PSP bank; no real money, no real UPI call, no PIN handling. Kavach never touches the PIN screen.
 - No real ASR/TTS vendor: speech is the browser's. Production would use an India-hosted Indic provider (Bhashini, Sarvam or Riva).
 - No voice biometrics and no liveness check; the voice check adds evidence and is explicitly **not** authentication.
-- No model trained on real fraud data, no shared mule or payee feeds, no iOS device signals, no Marathi (deferred), no PII redaction in the log (deferred).
+- No model trained on real fraud data, no shared mule or payee feeds, no iOS device signals; Hindi and Marathi copy needs native-speaker review before a pilot; PII redaction covers exports and credentials in conversation input, not every stored case field.
 - No DPDP or data-residency clearance. The case study lists this as an open gap: production providers must be India-resident, and that is not yet confirmed. The prototype sidesteps it by using synthetic data only.
 
 ## Tests and evaluation
