@@ -166,7 +166,7 @@ export default function Landing() {
           <div data-rise=""><h2>See it stop a scam</h2><p>It takes about a minute. Nothing to install and no sign-up.</p></div>
           <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Start a safety check<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/judge">Read the pilot plan</Link></div>
         </section>
-        <footer className="lp-foot lp-wrap"><span>Kavach</span><Motion /><span>A prototype by Hitansh Gopani. Not affiliated with any payment app or bank.</span></footer>
+        <footer className="lp-foot lp-wrap"><span>Kavach</span><Motion /><span>A prototype by <a href="https://www.linkedin.com/in/hitanshgopani/" target="_blank" rel="noopener">Hitansh Gopani</a>. Not affiliated with any payment app or bank. <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/gopanihitansh5-collab/kavach-trust-os" target="_blank" rel="noopener">GitHub</a></span></footer>
       </div>
     </main>
   );

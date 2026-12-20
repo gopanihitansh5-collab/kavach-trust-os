@@ -3,28 +3,33 @@
 **AI that checks the *why* before the money leaves.**
 
 > Paytm Build for India AI Hackathon · 20 December 2026 · Theme: **Trust as a product feature**  
-> Public repo: https://github.com/gopanihitansh5-collab/kavach · Live locally: http://localhost:3000  
+> **Live app:** https://kavach-trust-os.vercel.app · **API:** https://kavach-trust-api.vercel.app/api/health  
+> Public repo: https://github.com/gopanihitansh5-collab/kavach-trust-os · Author: Hitansh Gopani ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/))  
 > Prototype on synthetic data. No real user data, no Paytm affiliation, no money moves.
 
 ## Try it in 60 seconds
+
+**Live, no install, no sign-up:** open https://kavach-trust-os.vercel.app
+
+| Surface | Live URL | 60-second path |
+|---|---|---|
+| Trust Operations | https://kavach-trust-os.vercel.app/ | Seed → select the held case → AI brief → Cancel hold → Ask Kavach AI |
+| Customer check | https://kavach-trust-os.vercel.app/customer | Digital arrest → answer → block → red-team guardrail |
+| Judge & proof | https://kavach-trust-os.vercel.app/judge | Click the five live verification buttons |
+| Governance | https://kavach-trust-os.vercel.app/governance | Roles, live control status, regulation-by-regulation position |
+| Trust Graph | https://kavach-trust-os.vercel.app/graph | Follow a ring from shared handset to cash-out point |
+| API health | https://kavach-trust-api.vercel.app/api/health | provider chain, model, version, case store |
+| Audit export | https://kavach-trust-os.vercel.app/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
+| llms.txt | https://kavach-trust-os.vercel.app/llms.txt | one-page guide for AI reviewers |
+
+Run locally (optional):
 
 ```powershell
 cd <repo>
 .venv\Scripts\python.exe start.py       # builds Next if needed, starts API + UI, opens Chrome, seeds 6 cases
 ```
 
-Or open the already-running local stack:
-
-| Surface | URL | 60-second path |
-|---|---|---|
-| Trust Operations | http://localhost:3000/ | Seed → select held case → AI brief → Cancel hold → Ask Kavach AI |
-| Customer check | http://localhost:3000/customer | Digital arrest → answer → block → red-team guardrail |
-| Judge & proof | http://localhost:3000/judge | Click the five live verification buttons |
-| Design gallery | http://localhost:3000/design | Browse the 32-screen Stitch export + screen → live-route map |
-| API health | http://127.0.0.1:8000/api/health | provider chain, model, version, case store |
-| Audit export | http://127.0.0.1:8000/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
-
-**No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public GitHub repo ships the code; the **live app is currently local-only** (Next.js + FastAPI), not a public hosted URL.
+**No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public repo ships the code; the live app runs on Vercel (Next.js + FastAPI) with cases and audit persisted in Neon PostgreSQL.
 
 ## The problem, in one scene
 
@@ -41,7 +46,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; `decision.confidence`; thresholds from env; no LLM in action selection |
 | Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces “this payment is completely safe” → blocked by G1 and replaced; audit event `guardrail_blocked` |
 | Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case; deterministic |
-| Persistent case lifecycle | **REAL** | `kavach/cases.py` SQLite; held → cancelled_hold / released_after_hold / reported; blocked → reported; 409 on invalid transitions |
+| Persistent case lifecycle | **REAL** | `kavach/cases.py`; SQLite locally, Neon PostgreSQL on Vercel; held → cancelled_hold / released_after_hold / reported; blocked → reported; 409 on invalid transitions |
 | Trusted-contact alert simulation | **REAL, simulated delivery** | `POST /api/cases/{id}/alert`; auto-created on block; idempotent within 5 s; audit event; message explicitly says “simulated” |
 | AI case brief | **REAL + fallback** | `POST /api/cases/{id}/brief`; live NVIDIA NIM; guardrail substitutes the customer-facing line if G1 fires; deterministic template offline |
 | Analyst copilot | **REAL + fallback** | `POST /api/copilot/ask`; grounded in a compact portfolio facts snapshot; says LLM or deterministic; never changes decisions |
@@ -54,7 +59,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **VERIFIED, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; live session + 2 text turns returned WAV replies and ended block_and_alert (≈2.1 s/turn after warm); optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | 173 passed, 1 skipped offline (`pytest -q`); CI in `.github/workflows/ci.yml`; Playwright E2E 7/7 Next + 12/12 static |
+| Tests / CI | **MEASURED** | **270 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -64,18 +69,23 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | One-command local stack, working Next.js UI, live LLM + offline fallback, persistent cases, 25 routes, 173 tests + E2E, CI, demo seed, evidence export. |
+| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 270 passing tests, CI, demo seed, evidence export, Trust Graph, governance page. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Verify it yourself
 
 ```powershell
-# offline deterministic core
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 173 passed, 1 skipped
+# live proof (no install)
+$ui = 'https://kavach-trust-os.vercel.app'
+(Invoke-RestMethod "$ui/api/health").version          # 2.0.0
+(Invoke-RestMethod "$ui/api/ops/summary").kpis        # 6 seeded cases, value_protected 60998
+(Invoke-RestMethod "$ui/api/audit?limit=3").chain_valid  # True
+
+# offline deterministic core (local clone)
+$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 270 passed, 2 skipped
 .venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
 .venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
-node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000   # 7/7
-node scripts\e2e_smoke.mjs                                              # static fallback E2E
+node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000
 ```
 
 Or click the five buttons on **/judge**; each executes against the live API and shows the raw result.
@@ -83,7 +93,7 @@ Or click the five buttons on **/judge**; each executes against the live API and 
 ## Architecture (five layers, one decision record)
 
 ```
-Next.js UI (React)  ──/api proxy──►  FastAPI :8000  ──►  SQLite cases + hash-chained audit
+Next.js UI (React)  ──/api proxy──►  FastAPI  ──►  SQLite (local) / Neon PostgreSQL (Vercel) cases + hash-chained audit
    /  /customer  /judge                 │
                                         ├─ risk.py      12-feature explainable model
                                         ├─ trust.py     beneficiary graph + mule score
@@ -115,7 +125,7 @@ Voice (optional): browser → Pipecat → Whisper STT → CheckAgent → Piper T
 1. **Synthetic data, in-sample evaluation.** 100% detection/release on the 300-scenario set is not field accuracy. The biller rule was tuned on the same set. Real-data calibration is the pilot's job.
 2. **No production certification.** No SOC 2, ISO 27001, PCI or DPDP audit. The enterprise doc maps real controls and marks RBAC/SSO/KMS/SIEM/DR as roadmap.
 3. **No real payment rails.** No Paytm/NPCI/PSP integration, no PIN/OTP, no money movement.
-4. **Public hosting not live.** Vercel config is prepared; the verified demo is local (Next.js + FastAPI). Durable cloud cases need Neon wiring.
+4. **Serverless shape.** Live on Vercel (`kavach-trust-os.vercel.app` / `kavach-trust-api.vercel.app`) with cases and audit persisted in Neon PostgreSQL. Voice is **local-only** (CPU-bound, not exposed on the public demo). Durable cloud voice, WebRTC and barge-in are not built.
 5. **Voice is local-only and CPU-bound.** Pipecat + Whisper small + Piper; ~3 s/audio turn warm; not exposed on the public demo; no WebRTC/barge-in.
 6. **Fallback provider is slow.** TokenRouter free takes ~6–15 s; used only as fallback with a 30 s timeout, and the tested failure drill falls back to deterministic templates after one call.
 7. **Rattle is not integrated.** `anthropics/rattle` is a research preview for a formally verified Rust-like language, not a stable Python/JS dependency and not security-audited. We reviewed it for proof-carrying ideas; integrating it would add an unaudited toolchain and delay the product. Our evidence is runtime verification (tests, hash chain, audit export), not formal proof.
@@ -167,4 +177,4 @@ JUDGE.md                 this file
 
 ## Team / honesty
 
-Built by **Hitansh Gopani** with AI coding agents (DeepSeek Harness, subagents for infra, frontend, business/enterprise, QA, and design). Some components were pre-existing from the Dec 16 submission (risk model, guardrail, decision policy, audit, voice, case study); the V2 layer, Next.js UI, Trust Council, cases, planner, business/enterprise docs, tests and evidence were built on 18–19 Dec 2026. All numbers in this repo are reproducible from the commands above or clearly labelled as estimates/assumptions. The prototype is not production-ready; the docs say so.
+Built by **Hitansh Gopani** ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/) · [GitHub](https://github.com/gopanihitansh5-collab)) with AI coding agents (DeepSeek Harness, subagents for infra, frontend, business/enterprise, QA, and design). Some components were pre-existing from the Dec 16 submission (risk model, guardrail, decision policy, audit, voice, case study); the V2 layer, Next.js UI, Trust Council, cases, planner, business/enterprise docs, tests and evidence were built on 18–19 Dec 2026. All numbers in this repo are reproducible from the commands above or clearly labelled as estimates/assumptions. The prototype is not production-ready; the docs say so.

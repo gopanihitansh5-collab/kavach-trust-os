@@ -1,12 +1,95 @@
 # Kavach
 
-**AI that checks risky UPI payments before the money leaves.**
+**Every UPI app checks who is paying. Kavach checks *why* — before the money leaves.**
 
-Kavach scores every UPI payment for scam risk *before* it is initiated. The large majority that look genuine pass with no extra step. The risky few get a short spoken check in Hindi or English, and an explainable model then **releases** the payment, **holds** it for 60 minutes with a cancel option, or **blocks** it and alerts a trusted contact. Every sentence the agent says passes a guardrail, and every decision is written to a hash-chained audit log.
+[**Open the live app**](https://kavach-trust-os.vercel.app) · [Judge's guide](https://kavach-trust-os.vercel.app/judge) · [Demo video (2:20)](demo/kavach-trust-graph-demo.mp4) · [API health](https://kavach-trust-api.vercel.app/api/health) · [JUDGE.md](JUDGE.md) · [llms.txt](https://kavach-trust-os.vercel.app/llms.txt) · [GitHub](https://github.com/gopanihitansh5-collab/kavach-trust-os)
 
-> **Synthetic data only.** Every person, payee, VPA and payment in this repository is fabricated for a demo. No real user data, no real Paytm data, and no money moves. See [What is real, what is mock](#what-is-real-what-is-mock).
+**No sign-up. No wallet. No API key. Synthetic data only — no real money moves.**
 
-Hackathon prototype for the **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 (submission due 16 December 2026). Theme: Cross-Cutting Plays, *Trust as a product feature*.
+Hackathon: **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 · Theme: Cross-Cutting Plays, *Trust as a product feature* · Track: **Trust as a product feature** (additional eligible tracks listed in the submission).
+
+## At a glance
+
+| | |
+|---|---|
+| **Live app** | https://kavach-trust-os.vercel.app (Vercel team `terraecotech-alt`) · API https://kavach-trust-api.vercel.app |
+| **Held-out evaluation** | **131 of 144** simulated scam conversations held or blocked · **119 of 120** genuine let through · **0** genuine blocked (264 conversations, synthetic) |
+| **Deterministic core** | Explainable 12-feature risk model, **0.923 AUC** on synthetic holdout · ~3 ms per assessment |
+| **Guardrail** | G1–G7 on every agent sentence · 33/33 adversarial blocked · 17/17 benign passed |
+| **Tests** | **270 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026) + Playwright browser E2E · CI in `.github/workflows/ci.yml` |
+| **Live persistence** | Neon PostgreSQL (`KAVACH_DATABASE_URL`) for cases and the hash-chained audit log · 6-case demo seeded |
+| **Voice** | Browser speech; optional local Pipecat + Whisper + Piper service on `:8010` |
+| **Demo video** | `demo/kavach-trust-graph-demo.mp4` — 2:20, 1440×900, real CDP recording |
+| **Author** | Hitansh Gopani · [LinkedIn](https://www.linkedin.com/in/hitanshgopani/) · [GitHub](https://github.com/gopanihitansh5-collab) |
+
+## Try it now (live, no install)
+
+| Surface | Live URL | 60-second path |
+|---|---|---|
+| Landing page | https://kavach-trust-os.vercel.app/ | What Kavach is worth to a payment app; live agent run and business-case calculator |
+| Safety check (customer) | https://kavach-trust-os.vercel.app/customer | Digital-arrest scenario → answer → block → red-team the guardrail |
+| Command centre | https://kavach-trust-os.vercel.app/ops | What needs a decision now, patterns, rings and recent activity |
+| Case desk | https://kavach-trust-os.vercel.app/cases | Select the held case → AI brief → cancel hold → ask the copilot |
+| Trust Graph | https://kavach-trust-os.vercel.app/graph | 35-entity network, 6 shared handsets, 3 fraud rings, evidence paths |
+| Results & pilot | https://kavach-trust-os.vercel.app/judge | Five live verification buttons; measured results and limits |
+| Governance | https://kavach-trust-os.vercel.app/governance | Roles, live control status, regulation-by-regulation position |
+| Audit & health | https://kavach-trust-os.vercel.app/audit · https://kavach-trust-os.vercel.app/health | Hash-chained audit log, masked export, provider chain |
+
+## Verify it yourself (live, right now)
+
+```powershell
+$ui = 'https://kavach-trust-os.vercel.app'
+(Invoke-RestMethod "$ui/api/health").version                    # 2.0.0 + provider chain
+(Invoke-RestMethod "$ui/api/ops/summary").kpis                  # 6 seeded cases, value_protected 60998
+(Invoke-RestMethod "$ui/api/audit?limit=3").chain_valid         # True — full re-hash of the chain
+$body = '{"user_id":"u_kamla","payee_vpa":"rbi.safe.acct9@okaxis","payee_name":"CBI Safe Custody","amount":48000,"note":"police verification","context":{"on_call":true,"screen_share":true,"call_duration_s":2400}}'
+$r = Invoke-RestMethod -Method Post "$ui/api/payments/assess" -ContentType 'application/json' -Body $body
+"$($r.risk_score) $($r.band) $($r.action)"                      # critical -> voice_check (deterministic)
+```
+
+One-command local checks: `KAVACH_OFFLINE=1 python -m pytest -q` (270 passed, 2 skipped) · `python eval/run_eval.py` (300 scenarios + 50 red-team) · `python scripts/security_check.py` (15 invariants).
+
+## Everything is real — proof table
+
+| Capability | Status | Proof / where |
+|---|---|---|
+| Explainable 12-feature risk model | **REAL** | `kavach/risk.py`; per-feature log-odds in `POST /api/payments/assess`; 0.923 AUC on synthetic holdout |
+| Adaptive EVSI question planner | **REAL** | `kavach/planner.py`; `planner.topic / why / expected_information_gain / candidates / stop_reason` on every turn |
+| Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; thresholds from env; no LLM in action selection |
+| Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces an unsafe line → blocked, replaced, audit event `guardrail_blocked`; 33/33 + 17/17 |
+| Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case |
+| Case lifecycle + trusted-contact alert | **REAL** (delivery simulated) | `kavach/cases.py`; `/api/cases`; 409 on invalid transitions; alerts say “simulated” |
+| Hash-chained audit + redacted export | **REAL** | `kavach/audit.py`; full re-hash on read; `/api/audit/export?redact=1` masks VPA/phone/card/PAN |
+| Trust Graph | **REAL** (synthetic network) | `GET /api/graph`; `/graph` explorer; 3 rings from shared-handset links |
+| Live LLM chain + cooldown | **VERIFIED LIVE** | NVIDIA NIM `nemotron-3.5-lightning-30b-a3b` → `inkling-2-mini` → TokenRouter DeepSeek fallback → deterministic templates; `/api/health` |
+| Live deployment + durable store | **REAL** | Vercel projects `kavach-trust-os` + `kavach-trust-api`; Neon PostgreSQL holds cases × 6 (seeded) and audit log |
+| Voice agent (Pipecat + Whisper + Piper) | **VERIFIED, LOCAL** | `voice/` on `:8010`; not exposed on the public demo; `voice/` is GPL-3.0-or-later, rest MIT |
+| 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped, 150/150 genuine released, 0 false blocks, 50/50 guardrail; in-sample + held-out 264; `docs/EVAL_REPORT.md` |
+| Payment rails / real money | **SIMULATED** | No Paytm/NPCI/PSP integration, no PIN/OTP handling, no money moves |
+
+## How Kavach meets the judging criteria
+
+Official weights are not published in this repository; the mapping below uses the published criterion names from the Paytm Build for India brief and matches the section in `JUDGE.md`.
+
+| Criterion | How Kavach answers it |
+|---|---|
+| **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
+| **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; a risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md`, `docs/CASE_STUDY.md`. |
+| **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md` and the live `/governance` page. |
+| **Execution** | Deployed Next.js UI + FastAPI API, live LLM chain with offline fallback, Neon-backed cases and audit, Trust Graph, 270 passing tests + E2E, CI, demo seed, evidence export. |
+| **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
+
+## Honest limits (short list — full list in JUDGE.md)
+
+- **Synthetic data, in-sample and held-out.** 100% on the 300-scenario set is not field accuracy. Real-data calibration is the pilot's job.
+- **No production certification or real rails.** No SOC 2 / ISO 27001 / PCI / DPDP audit; no Paytm/NPCI/PSP integration, no PIN/OTP, no money movement.
+- **Serverless shape.** Cases and audit persist in Neon PostgreSQL; concurrent checks are short-lived; the voice service is local-only (CPU-bound, not on the public demo).
+- **Alerts are simulated.** No SMS/email is sent; the message says so.
+- **Fallback provider is slow.** TokenRouter free takes ~6–15 s; used only as a fallback, then deterministic templates.
+
+## Built during the hackathon
+
+Built by **Hitansh Gopani** ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/)). Components from the Dec 16 submission (risk model, guardrail, decision policy, audit, voice, case study) were extended on 18–19 December 2026 with the V2 layer: Next.js UI, Trust Council, cases, planner, Trust Graph, governance, enterprise docs, tests and evidence. AI coding agents (DeepSeek Harness, subagents for infra, frontend, business/enterprise, QA and design) were used; every number in this repo is reproducible from the commands above or labelled as an estimate. Prototype on synthetic data only — no real user data, no Paytm affiliation, no money moves.
 
 ---
 
@@ -20,18 +103,19 @@ Hackathon prototype for the **Paytm Build for India AI Hackathon**, Mumbai, 20 D
 
 Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 
-| Surface | URL | What it is |
+| Surface | Live URL (or local) | What it is |
 |---|---|---|
-| **Landing page** | http://localhost:3000/ | What Kavach is worth to a payment app, with a live run of the agents and a business-case calculator |
-| **Command centre** | http://localhost:3000/ops | What needs a decision now, with patterns, rings and recent activity |
-| **Case desk** | http://localhost:3000/cases | Case list and detail, hold actions, agent investigation, evidence, downloadable decision receipt |
-| **Safety check** | http://localhost:3000/customer | The customer's phone in English, Hindi or Marathi, by tapping, typing or speaking, beside what the bank sees |
-| **Results and pilot** | http://localhost:3000/judge | Measured results, what is built and what is simulated, pilot gates and stop rules |
-| **Trust Graph** | http://localhost:3000/graph | Interactive network explorer: 35 entities, 6 shared handsets, 3 fraud rings, mule hubs → shells → cash-out points, evidence paths, `?case=<case_id>` focus mode ([docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md)) |
-| **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
+| **Landing page** | https://kavach-trust-os.vercel.app/ | What Kavach is worth to a payment app, with a live run of the agents and a business-case calculator |
+| **Command centre** | https://kavach-trust-os.vercel.app/ops | What needs a decision now, with patterns, rings and recent activity |
+| **Case desk** | https://kavach-trust-os.vercel.app/cases | Case list and detail, hold actions, agent investigation, evidence, downloadable decision receipt |
+| **Safety check** | https://kavach-trust-os.vercel.app/customer | The customer's phone in English, Hindi or Marathi, by tapping, typing or speaking, beside what the bank sees |
+| **Results and pilot** | https://kavach-trust-os.vercel.app/judge | Measured results, what is built and what is simulated, pilot gates and stop rules |
+| **Governance** | https://kavach-trust-os.vercel.app/governance | Roles, live control status, regulation-by-regulation status, incident steps |
+| **Trust Graph** | https://kavach-trust-os.vercel.app/graph | Interactive network explorer: 35 entities, 6 shared handsets, 3 fraud rings, mule hubs → shells → cash-out points, evidence paths, `?case=<case_id>` focus mode ([docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md)) |
+| **API / legacy fallback** | https://kavach-trust-api.vercel.app · local http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
 
 **Live deployment (Vercel):** UI **https://kavach-trust-os.vercel.app** · API **https://kavach-trust-api.vercel.app/api/health**
-(Vercel projects `kavach-trust-os` + `kavach-trust-api`, team `terraecotech-alt`; the Next app rewrites `/api/*` to the FastAPI project with `KAVACH_API_ORIGIN`). The deployment runs the same FastAPI app with the live provider chain (NVIDIA NIM → fallback); SQLite audit/case stores live in `/tmp` on Vercel, so case persistence there is per warm instance — the durable demo is local. The voice service (`:8010`) remains local-only.
+(Vercel projects `kavach-trust-os` + `kavach-trust-api`, team `terraecotech-alt`; the Next app rewrites `/api/*` to the FastAPI project with `KAVACH_API_ORIGIN`). Cases and the hash-chained audit log persist in **Neon PostgreSQL** on Vercel (`KAVACH_DATABASE_URL`), so the 6-case demo portfolio is shared across cold starts; locally they default to SQLite. The voice service (`:8010`) remains local-only.
 
 **Start everything with one command (from the project root):**
 
@@ -62,7 +146,7 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 
 **Docs for judges & operators:** [JUDGE.md](JUDGE.md) · [docs/HACKATHON_DAY_CHECKLIST.md](docs/HACKATHON_DAY_CHECKLIST.md) · [docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md) · [docs/API_V2.md](docs/API_V2.md) · [docs/V2_TEST_REPORT.md](docs/V2_TEST_REPORT.md) · [docs/BUSINESS_BLUEPRINT.md](docs/BUSINESS_BLUEPRINT.md) · [docs/ENTERPRISE_READINESS.md](docs/ENTERPRISE_READINESS.md) · [docs/PILOT_PLAYBOOK.md](docs/PILOT_PLAYBOOK.md) · [docs/CREDENTIALS_MAP.md](docs/CREDENTIALS_MAP.md).
 
-> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (28 routes, 189 tests + 1 skipped, plus browser E2E).
+> Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (current: **270 passed, 2 skipped** offline, 20 Dec 2026, plus browser E2E).
 
 ---
 
