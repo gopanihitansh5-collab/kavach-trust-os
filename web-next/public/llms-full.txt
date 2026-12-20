@@ -2,7 +2,9 @@
 
 **Every UPI app checks who is paying. Kavach checks *why* â€” before the money leaves.**
 
-[**Open the live app**](https://kavach-trust-os.vercel.app) Â· [Judge's guide](https://kavach-trust-os.vercel.app/judge) Â· [Demo video (2:20)](demo/kavach-trust-graph-demo.mp4) Â· [API health](https://kavach-trust-api.vercel.app/api/health) Â· [JUDGE.md](JUDGE.md) Â· [llms.txt](https://kavach-trust-os.vercel.app/llms.txt) Â· [GitHub](https://github.com/gopanihitansh5-collab/kavach-trust-os)
+[**Open the live app**](https://kavach-trust-os.vercel.app) Â· [Judge's guide](https://kavach-trust-os.vercel.app/judge) Â· 
+Â· [API health](https://kavach-trust-api.vercel.app/api/health) Â· [JUDGE.md](JUDGE.md) Â· [llms.txt](https://kavach-trust-os.vercel.app/llms.txt)
+Â· [GitHub](https://github.com/gopanihitansh5-collab/kavach-trust-os)
 
 **No sign-up. No wallet. No API key. Synthetic data only â€” no real money moves.**
 
@@ -12,7 +14,7 @@ Hackathon: **Paytm Build for India AI Hackathon**, Mumbai, 20 December 2026 Â·
 
 | | |
 |---|---|
-| **Live app** | https://kavach-trust-os.vercel.app (Vercel team `terraecotech-alt`) Â· API https://kavach-trust-api.vercel.app |
+| **Live app** | https://kavach-trust-os.vercel.app  Â· API https://kavach-trust-api.vercel.app |
 | **Held-out evaluation** | **131 of 144** simulated scam conversations held or blocked Â· **119 of 120** genuine let through Â· **0** genuine blocked (264 conversations, synthetic) |
 | **Deterministic core** | Explainable 12-feature risk model, **0.923 AUC** on synthetic holdout Â· ~3 ms per assessment |
 | **Guardrail** | G1â€“G7 on every agent sentence Â· 33/33 adversarial blocked Â· 17/17 benign passed |
