@@ -4,7 +4,7 @@
 
 **We secure the decision, not just the transaction.**
 
-Kavach is the **intelligence layer between payment intent and payment execution** — a pre-payment trust layer for payments the customer authorised themselves. UPI fraud has moved from *authentication* to *persuasion*: a "digital arrest" caller convinces the victim to approve the transfer, so the PIN, OTP and device checks all pass. The payment is technically authorised. The decision behind it is not the customer's own.
+Kavach is a **pre-payment trust layer for payments the customer authorised themselves** — the intelligence layer between payment intent and payment execution. UPI fraud has moved from *authentication* to *persuasion*: a "digital arrest" caller convinces the victim to approve the transfer, so the PIN, OTP and device checks all pass. The payment is technically authorised. The decision behind it is not the customer's own.
 
 The question Kavach answers is the one banks cannot answer today: **is this payment being pushed?** It scores the payment on twelve explainable signals, checks the beneficiary against a trust graph, matches the conversation to known scam scripts, and — only when risk is real — asks a short adaptive question chosen for how much it would change the decision. A deterministic policy releases, holds or blocks; an LLM never does.
 

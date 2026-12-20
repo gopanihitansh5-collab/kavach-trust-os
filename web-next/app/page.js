@@ -99,7 +99,7 @@ export default function Landing() {
           <div className="lp-intro">
             <h1><span>Stop scam payments</span> <span>before the money leaves.</span></h1>
             <div>
-              <p>Kavach is the safety check for UPI apps and banks. AI agents investigate a risky payment, fixed policy decides, and every decision leaves a receipt.</p>
+              <p>Kavach is the pre-payment trust layer for payments the customer authorised themselves. It reads the context behind a payment, asks only the question that could change the decision, and lets fixed policy decide — with a receipt for every outcome.</p>
               <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Try it as a customer<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/ops">See the operations desk</Link></div>
             </div>
           </div>
