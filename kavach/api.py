@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, auth, graph, http, patterns, planner, privacy, trust
+from . import agents, auth, graph, http, patterns, planner, privacy, receipt, trust
 from .agent import CheckAgent, agent
 from .config import ROOT, settings
 from .decision import BLOCK, HOLD, RELEASE
@@ -837,6 +837,15 @@ async def get_case(case_id: str) -> dict[str, Any]:
     return {"case": _full_case(case)}
 
 
+@app.get("/api/cases/{case_id}/receipt", dependencies=[Depends(_read)])
+async def case_receipt(case_id: str) -> dict[str, Any]:
+    """A self-contained proof of one decision.  Verify it offline with ``python -m kavach.receipt``."""
+    case = case_store.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail="unknown case_id")
+    return receipt.build(case, audit.events_for(case.get("payment_id"), case.get("check_id")), audit.head())
+
+
 @app.post("/api/cases/{case_id}/resolve")
 async def resolve_case(case_id: str, req: ResolveRequest, who: auth.Principal = Depends(_analyst)) -> dict[str, Any]:
     try:
@@ -903,6 +912,12 @@ async def copilot_ask(req: CopilotRequest) -> dict[str, Any]:
             raise HTTPException(status_code=404, detail="unknown case_id")
     summary = _ops_summary()
     cases = case_store.list(500)
+    if case is None:
+        # A question that names a payee is about that payee's latest case.
+        asked = req.question.casefold()
+        named = [c for c in cases if len(c.get("payee_name") or "") > 3 and c["payee_name"].casefold() in asked]
+        if named:
+            case = case_store.get(max(named, key=lambda c: str(c.get("created_at") or ""))["case_id"])
     facts = _copilot_facts(summary, cases)
     result = await agents.copilot_answer(req.question.strip(), facts, case=_full_case(case) if case else None)
     return result

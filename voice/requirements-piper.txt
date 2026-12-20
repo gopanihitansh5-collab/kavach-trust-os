@@ -1,0 +1,4 @@
+# Optional offline voice.  piper-tts is GPL-3.0: check that suits your distribution first.
+-r requirements.txt
+pipecat-ai[piper]>=1.18
+piper-tts>=1.9

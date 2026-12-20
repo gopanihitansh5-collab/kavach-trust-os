@@ -95,7 +95,7 @@ Full network. Shape:
   "layout_seed": 7,
   "stats": { "nodes": 35, "edges": 52, "payees": 19, "customers": 6, "devices": 6,
              "cohorts": 4, "rings": 3, "reported_payees": 10, "unreported_in_rings": 1,
-             "value_at_risk": 1473999.0, "value_flow_24h": 5609000.0 },
+             "value_at_risk": 1391999.0, "value_flow_24h": 5609000.0 },
   "nodes": [ { "id": "payee:rbi.safe.acct9@okaxis", "type": "payee|customer|device|cohort",
                "label": "Safe Custody Account", "sublabel": "rbi.safe.acct9@okaxis",
                "vpa": "…", "role": "mule_hub", "role_note": "…",

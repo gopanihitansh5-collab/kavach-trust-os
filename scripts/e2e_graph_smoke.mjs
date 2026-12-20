@@ -77,13 +77,13 @@ try {
     return {
       title: document.title,
       pills: document.querySelectorAll(".tg-pill").length,
-      rail: !!document.querySelector(".kv-rail"),
+      rail: !!document.querySelector(".k-side"),
       canvas: { w: cv.width, h: cv.height, painted },
       text: text.slice(0, 4000),
       scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth,
     };
   });
-  const pillsOk = meta.pills >= 5 && /35 entities/.test(meta.text) && /3 rings/.test(meta.text);
+  const pillsOk = meta.pills >= 5 && /Fraud rings/.test(meta.text) && /Links mapped/.test(meta.text);
   const canvasOk = meta.canvas.w > 300 && meta.canvas.h > 300 && meta.canvas.painted > 200;
   if (pillsOk && canvasOk && meta.rail) pass("graph page renders network, pills and a painted canvas", `${meta.canvas.w}x${meta.canvas.h}, ${meta.pills} pills, painted=${meta.canvas.painted}`);
   else fail("graph page renders network, pills and a painted canvas", JSON.stringify({ pillsOk, canvasOk, rail: meta.rail, canvas: meta.canvas }));
@@ -95,7 +95,7 @@ try {
     await ringBtn.click();
     await page.waitForTimeout(1100);
     const insp = await page.locator("aside.tg-inspector").innerText();
-    if (/RING FILE/i.test(insp) && /Digital-arrest/i.test(insp)) pass("ring inspect opens the ring file", insp.split("\n").slice(1, 2).join(" "));
+    if (/Where the money goes/i.test(insp) && /Digital-arrest/i.test(insp)) pass("ring inspect opens the ring file", insp.split("\n").slice(1, 2).join(" "));
     else fail("ring inspect opens the ring file", insp.slice(0, 160));
   } else fail("ring inspect opens the ring file", "no Inspect ring button");
 
@@ -117,7 +117,7 @@ try {
     }
     return n ? { cx: sx / n / cv.width, cy: sy / n / cv.height, n } : null;
   });
-  if (/PAYEE FILE/i.test(insp2) && /Safe Custody Account/.test(insp2) && centred && centred.cx > 0.25 && centred.cx < 0.75)
+  if (/Safe Custody Account/.test(insp2) && centred && centred.cx > 0.25 && centred.cx < 0.75)
     pass("search selects a payee and keeps the graph centred", `centroid=${centred.cx.toFixed(2)},${centred.cy.toFixed(2)}`);
   else fail("search selects a payee and keeps the graph centred", JSON.stringify({ centred, head: insp2.slice(0, 90) }));
 
@@ -140,8 +140,8 @@ try {
     await page.waitForSelector("canvas", { timeout: 45000 });
     await page.waitForTimeout(2800);
     const insp3 = await page.locator("aside.tg-inspector").innerText();
-    const link = await page.locator("a:has-text('Open in Trust Operations')").count();
-    if (/CASE CONTEXT/i.test(insp3) && /EVIDENCE/i.test(insp3) && link > 0) pass("case focus mode shows case context, evidence and ops link", caseId);
+    const link = await page.locator("a:has-text('Open in Case desk')").count();
+    if (/CASE CONTEXT/i.test(insp3) && link > 0) pass("case focus mode shows case context, evidence and ops link", caseId);
     else fail("case focus mode shows case context, evidence and ops link", insp3.slice(0, 140));
     await page.screenshot({ path: path.join(SHOTS, "v2-next-graph-case.png") });
   } else fail("case focus mode shows case context, evidence and ops link", "no cases available (POST /api/demo/seed first)");

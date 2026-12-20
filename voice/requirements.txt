@@ -1,7 +1,6 @@
 # Voice agent service (separate process from the demo). Python 3.10-3.13.
-pipecat-ai[whisper,piper]>=1.18
+pipecat-ai[whisper]>=1.18
 faster-whisper>=1.2
-piper-tts>=1.9
 fastapi>=0.115
 uvicorn>=0.30
 httpx>=0.27

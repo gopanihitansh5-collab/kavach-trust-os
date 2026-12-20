@@ -1,7 +1,7 @@
 """Speech services used by the Kavach voice agent.
 
 STT: faster-whisper (multilingual, Hindi + English, runs offline on CPU).
-TTS: Piper (Hindi and English neural voices, runs offline on CPU).
+TTS: optional.  Piper runs offline when installed; without it the reply is text and the browser reads it.
 
 Both are Pipecat services, so the same pipeline can swap in a hosted provider (Riva, ElevenLabs,
 Sarvam, Bhashini) by replacing the factory below without touching the agent or the API.
@@ -91,25 +91,16 @@ _TTS_CACHE: dict[tuple[str, str], tuple[bytes, int]] = {}
 _TTS_CACHE_MAX = 128
 
 
-async def _elevenlabs_synthesize(text: str, lang: str) -> tuple[bytes, int]:
-    """Render PCM16 22.05 kHz via ElevenLabs.  Raises on any provider failure."""
-    import httpx
+def tts_engine() -> str:
+    """"piper" when chosen or installed, otherwise "none": the caller speaks the text itself.
 
-    if not ELEVENLABS_API_KEY:
-        raise RuntimeError("ELEVENLABS_API_KEY not configured")
-    key = "hi" if lang == "hi" else "en"
-    voice_id = ELEVENLABS_VOICES[key]
-    url = "https://api.elevenlabs.io/v1/text-to-speech/" + voice_id + "?output_format=pcm_22050"
-    payload = {
-        "text": text,
-        "model_id": ELEVENLABS_MODEL,
-        "voice_settings": {"stability": 0.45, "similarity_boost": 0.75},
-    }
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        r = await client.post(url, headers={"xi-api-key": ELEVENLABS_API_KEY, "Content-Type": "application/json"}, json=payload)
-    if r.status_code != 200 or not r.content:
-        raise RuntimeError("elevenlabs HTTP " + str(r.status_code))
-    return bytes(r.content), 22050
+    Piper is GPL-3.0, so it is not installed by default (see voice/requirements-piper.txt).
+    """
+    choice = os.getenv("KAVACH_TTS", "auto").lower()
+    if choice in ("piper", "none"):
+        return choice
+    from importlib.util import find_spec
+    return "piper" if find_spec("piper") else "none"
 
 
 async def synthesize(text: str, lang: str) -> tuple[bytes, int]:
@@ -119,6 +110,8 @@ async def synthesize(text: str, lang: str) -> tuple[bytes, int]:
     measured: first synthesis ~1.4 s, cached ~0 ms, which matters more than it looks because the
     decision sentence and every follow-up question are fixed templates.
     """
+    if tts_engine() == "none":
+        return b"", 22050
     from pipecat.frames.frames import AudioRawFrame
 
     key = ("hi" if lang == "hi" else "en", text)
@@ -145,6 +138,8 @@ async def warm() -> None:
     Deliberately does not transcribe silence: a silent clip made faster-whisper spend ~50 s on
     no-speech handling, which delayed startup more than it saved.
     """
+    if tts_engine() == "none":
+        return
     for lang in ("hi", "en"):
         try:
             _piper(lang)
@@ -159,6 +154,6 @@ async def warm() -> None:
 def info() -> dict[str, Any]:
     return {
         "stt": {"engine": "faster-whisper", "model": WHISPER_MODEL, "languages": ["hi", "en"]},
-        "tts": {"engine": "piper", "voices": _VOICES},
+        "tts": {"engine": tts_engine(), "voices": _VOICES},
         "offline": True,
     }

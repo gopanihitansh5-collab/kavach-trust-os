@@ -1,0 +1,159 @@
+/* Charts.  Every class starts with ch-, every colour comes from design.css.
+   Colour keeps one meaning throughout: red blocked or raises risk, amber on hold, blue waiting,
+   teal kept safe or lowers risk, slate let through, navy a plain quantity. */
+:root { --ch-ink: var(--navy, #101b2b); --ch-slate: #8b96a5; --ch-track: #eceef2; }
+.ch { position: relative; }
+.ch-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ch-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.ch-empty { margin: 0; font-size: 14px; color: var(--text-2); max-width: 52ch; }
+
+.ch .is-through { --c: var(--ch-slate); }
+.ch .is-held { --c: var(--amber-fill); }
+.ch .is-blocked { --c: var(--red-fill); }
+.ch .is-waiting { --c: var(--blue); }
+.ch .is-safe { --c: var(--accent); }
+.ch .is-other { --c: #c4c9d1; }
+
+.ch-tip { position: absolute; z-index: 20; transform: translate(-50%, calc(-100% - 8px)); display: grid; gap: 1px; width: max-content; max-width: min(260px, 100%); padding: 9px 12px; border-radius: 10px; background: var(--ch-ink); color: #cdd5e0; font-size: 12.5px; line-height: 1.45; box-shadow: 0 8px 24px rgba(16, 27, 43, .22); pointer-events: none; }
+.ch-tip b { color: #fff; font-size: 14px; font-weight: 600; }
+
+.ch-data { margin-top: 14px; }
+.ch-data summary { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; font-weight: 550; color: var(--text-2); cursor: pointer; list-style: none; border-radius: 6px; }
+.ch-data summary::-webkit-details-marker { display: none; }
+.ch-data summary::after { content: ''; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ch-data[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+.ch-data summary:hover { color: var(--text); }
+.ch-table { position: relative; width: 100%; border-collapse: collapse; font-size: 13px; }
+.ch-table th, .ch-table td { padding: 8px 0 8px 12px; border-top: 1px solid var(--hair); text-align: right; font-weight: 400; vertical-align: baseline; font-variant-numeric: tabular-nums; }
+.ch-table th:first-child { padding-left: 0; text-align: left; }
+.ch-table thead th { border: 0; color: var(--text-2); font-size: 12px; }
+
+/* ranked bars */
+.ch-rank { margin: 0 -8px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.ch-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; align-items: baseline; padding: 8px; border-radius: 10px; }
+.ch-rank li[data-on] { background: var(--bg); }
+.ch-rank-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.ch-rank-name small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--text-2); white-space: nowrap; }
+.ch-rank-value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ch-rank-track { grid-column: 1 / -1; height: 8px; }
+.ch-rank-track i { display: block; height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--ch-ink); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+
+/* payments checked, and what was decided */
+.ch-flow { display: grid; grid-template-columns: auto minmax(90px, 1fr) minmax(0, 250px); gap: 14px; align-items: center; }
+.ch-flow-from strong { display: block; font-size: 30px; font-weight: 650; line-height: 1.1; letter-spacing: -.02em; }
+.ch-flow-from span { font-size: 13px; color: var(--text-2); }
+.ch-flow-plot { position: relative; height: var(--h); }
+.ch-flow-plot svg { position: absolute; inset: 0 6px; width: calc(100% - 12px); height: 100%; }
+.ch-flow-plot path { fill: var(--c); opacity: .2; }
+.ch-flow-plot i { position: absolute; width: 6px; }
+.ch-flow-all { left: 0; border-radius: 3px 0 0 3px; background: var(--ch-ink); }
+.ch-flow-end { right: 0; border-radius: 0 3px 3px 0; background: var(--c); }
+.ch-flow-to { margin: 0; padding: 0; list-style: none; display: grid; }
+.ch-flow-to li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 1px 12px; }
+.ch-flow-name { font-size: 14px; font-weight: 600; }
+.ch-flow-count { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ch-flow-count b { margin-right: 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+.ch-flow-to small { grid-column: 1 / -1; font-size: 13px; line-height: 1.35; color: var(--text-2); }
+.ch-flow-to .is-none .ch-flow-name, .ch-flow-to .is-none b { font-weight: 500; color: var(--text-2); }
+
+/* one whole, split into parts */
+.ch-total { margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+.ch-total strong { margin-right: 4px; font-size: 24px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+.ch-whole { display: flex; gap: 2px; height: 28px; margin-bottom: 12px; }
+.ch-whole span { flex-basis: 0; min-width: 4px; border-radius: 4px; background: var(--c); transition: flex-grow .5s cubic-bezier(.2, .8, .2, 1), filter .12s; }
+.ch-whole span[data-on] { filter: brightness(1.12); }
+.ch-key { display: inline-block; width: 10px; height: 10px; margin: 0 8px 0 -18px; border-radius: 3px; background: var(--c); }
+.ch-money tbody th { font-weight: 500; }
+.ch-money .is-part th, .ch-money .is-part td { padding-top: 0; border: 0; color: var(--text-2); font-weight: 400; }
+.ch-money tbody th, .ch-money tbody th:first-child { padding-left: 18px; }
+.ch-money .is-none th, .ch-money .is-none td { color: var(--text-2); }
+
+/* risk spread */
+.ch-sides { display: flex; margin-bottom: 10px; }
+.ch-sides p { flex: none; margin: 0; padding-right: 10px; font-size: 13px; line-height: 1.35; color: var(--text-2); }
+.ch-sides p + p { flex: 1; padding: 0 0 0 10px; }
+.ch-sides b { font-size: 14px; font-weight: 600; color: var(--text); }
+.ch-hist { position: relative; display: flex; border-bottom: 1px solid var(--hair-2); }
+.ch-hist-bin { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 1px; border-radius: 4px; }
+.ch-hist-bin i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--ch-ink); transition: height .5s cubic-bezier(.2, .8, .2, 1); }
+.ch-hist-bin em { margin-bottom: 3px; font-style: normal; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ch-hist-bin[data-on] i { background: var(--accent); }
+.ch-limit { position: absolute; top: -32px; bottom: 0; border-left: 1.5px dashed var(--text-3); }
+.ch-scale { position: relative; display: block; height: 20px; margin-top: 5px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ch-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ch-scale span:first-child { transform: none; }
+.ch-scale span:last-child { transform: translateX(-100%); }
+.ch-scale .is-limit { font-weight: 600; color: var(--text); }
+.ch-axis { margin: 0; text-align: center; font-size: 12.5px; color: var(--text-2); }
+
+/* what raised or lowered the risk */
+.ch-factors { --cols: minmax(0, 1.15fr) minmax(0, 1fr) 42px; font-size: 13.5px; }
+.ch-factors ul { margin: 0; padding: 0; list-style: none; }
+.ch-factors li, .ch-factors-head { display: grid; grid-template-columns: var(--cols); gap: 12px; }
+.ch-factors-head { font-size: 12px; color: var(--text-2); text-align: right; }
+.ch-dir { position: relative; height: 18px; }
+.ch-dir b { position: absolute; font-weight: 400; }
+.ch-dir b:first-child { right: calc(100% - var(--zero) + 6px); }
+.ch-dir b:last-child { left: calc(var(--zero) + 6px); }
+.ch-factor-name { padding: 8px 0; line-height: 1.35; overflow-wrap: anywhere; }
+.ch-factor-plot { position: relative; }
+.ch-factor-plot::before { content: ''; position: absolute; inset: 0 auto 0 var(--zero); border-left: 1px solid var(--hair-2); }
+.ch-factor-plot i { position: absolute; top: calc(50% - 5px); height: 10px; min-width: 3px; }
+.ch-factor-plot .is-up { left: calc(var(--zero) + 1px); border-radius: 0 4px 4px 0; background: var(--red-fill); }
+.ch-factor-plot .is-down { right: calc(100% - var(--zero)); border-radius: 4px 0 0 4px; background: var(--accent); }
+.ch-factor-value { position: relative; align-self: center; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.ch-meta { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+
+/* risk score against the decision limits */
+.ch-limits { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); font-size: 13.5px; }
+.ch-zones { display: flex; margin-bottom: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--hair); font-size: 12px; color: var(--text-2); }
+.ch-zones b { font-weight: 400; white-space: nowrap; }
+.ch-zones b + b { padding-left: 6px; }
+.ch-limits-row p { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 9px; }
+.ch-limits-row strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ch-limits-track { position: relative; height: 10px; border-radius: 4px; background: var(--ch-track); }
+.ch-limits-track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--ch-ink); }
+.ch-limits-track em { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--text-3); box-shadow: 0 0 0 1px var(--card); }
+.ch-limits .ch-scale { margin-top: 8px; }
+.ch-limits .ch-note { margin-top: 6px; }
+
+/* resembles a mule account */
+.ch-like { margin: 4px 0 16px; }
+.ch-like-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 13.5px; }
+.ch-like-top span { font-weight: 500; }
+.ch-like-top strong { font-weight: 600; }
+.ch-like-track { position: relative; display: flex; gap: 2px; height: 10px; }
+.ch-like-track span { flex-basis: 0; background: var(--ch-track); }
+.ch-like-track span:first-child { border-radius: 4px 0 0 4px; }
+.ch-like-track span:nth-child(3) { border-radius: 0 4px 4px 0; }
+.ch-like-track .is-few { background: var(--ch-slate); }
+.ch-like-track .is-some { background: var(--amber-fill); }
+.ch-like-track .is-many { background: var(--red-fill); }
+.ch-like-track i { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ch-ink); box-shadow: 0 0 0 2px var(--card); }
+.ch-like p { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.ch-like p b { font-weight: 600; color: var(--text); }
+
+/* the rest of the Analytics page */
+.ch-page .v3-grid { margin-top: 16px; }
+.ch-holds { display: grid; gap: 2px; margin: 0 -8px; }
+.ch-holds a { display: flex; justify-content: space-between; gap: 12px; padding: 8px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 14px; }
+.ch-holds a:hover { background: var(--bg); }
+.ch-holds strong { display: block; font-weight: 550; }
+.ch-holds em { font-style: normal; font-size: 13px; color: var(--text-2); }
+.ch-holds b { font-weight: 600; }
+.ch-defs { display: grid; gap: 12px; }
+.ch-defs dt { font-size: 13.5px; font-weight: 550; }
+.ch-defs dd { margin: 1px 0 0; font-size: 13.5px; color: var(--text-2); }
+
+@media (max-width: 760px) {
+  .ch-kpis .v3-kpi-cap { display: block; }
+  .ch-flow { grid-template-columns: minmax(56px, 1fr) minmax(0, 2.6fr); gap: 12px; }
+  .ch-flow-from { grid-column: 1 / -1; }
+  .ch-flow-from strong { display: inline; margin-right: 6px; font-size: 24px; }
+  .ch-factors { --cols: minmax(0, 1.3fr) minmax(0, 1fr) 38px; }
+  .ch-factors li, .ch-factors-head { gap: 10px; }
+}
+@media (forced-colors: active) {
+  .ch i, .ch path, .ch-whole span, .ch-factors i, .ch-limits i, .ch-like i, .ch-like span { forced-color-adjust: none; }
+}

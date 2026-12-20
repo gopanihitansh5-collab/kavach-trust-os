@@ -43,7 +43,7 @@ Full sample: `docs/trust_graph_sample.json` (read it first!). Shape:
   "layout_seed": 7,
   "stats": { "nodes": 35, "edges": 52, "payees": 19, "customers": 6, "devices": 6,
              "cohorts": 4, "rings": 3, "reported_payees": 10, "unreported_in_rings": 1,
-             "value_at_risk": 1473999.0, "value_flow_24h": 5609000.0 },
+             "value_at_risk": 1391999.0, "value_flow_24h": 5609000.0 },
   "nodes": [ {
       "id": "payee:rbi.safe.acct9@okaxis",     // prefix = type
       "type": "payee",                        // customer | payee | device | cohort
@@ -123,7 +123,7 @@ Sample: `docs/trust_graph_case_sample.json`. Same as `/api/graph/neighbourhood` 
 │ Eyebrow: TRUST GRAPH · SYNTHETIC DEMO NETWORK                                │
 │ H1 (serif): Every payment is a node. Fraud lives in the edges.               │
 │ Lede (1-2 lines): async sentence about rings, shared handsets, cohorts.     │
-│ Stat pills row: 35 entities · 52 links · 3 rings · ₹14.7L value at risk ·    │
+│ Stat pills row: 35 entities · 52 links · 3 rings · ₹13.9L value at risk ·    │
 │                 10 reported payees · 1 unreported account found in the graph │
 ├───────────────────────────────────────────────┬──────────────────────────────┤
 │                                               │  RIGHT INSPECTOR (paper)     │

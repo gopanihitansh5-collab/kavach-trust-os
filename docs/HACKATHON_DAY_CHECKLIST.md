@@ -23,7 +23,7 @@
 
 ## Numbers to quote (and their honest caveats)
 
-- 35 entities · 52 links · 6 shared handsets · 3 rings · ₹14.7L value at risk · 1 unreported shell (**synthetic demo network**, `kavach/graph.py`).
+- 35 entities · 52 links · 6 shared handsets · 3 rings · ₹13.9L value at risk · 1 unreported shell (**synthetic demo network**, `kavach/graph.py`).
 - 12-feature logistic regression, AUC 0.923 on synthetic holdout; 94.5% of payments pass untouched (synthetic).
 - 300-scenario eval: 150/150 scams stopped, 150/150 genuine released, 0 false blocks (in-sample, synthetic).
 - 189 tests + 1 skipped; Next E2E 7/7; Trust Graph E2E 6/6; audit chain valid.

@@ -164,7 +164,7 @@ RINGS: list[dict[str, Any]] = [
         "evidence": [
             "Handset D-8841 is used by Safe Custody Account and Custody Collection A/C.",
             "Handset D-9177 is used by three accounts: Custody Collection, Verification Refund Desk and the cash-out point.",
-            "8 fraud reports across the five accounts; 129 unrelated payers in 24 hours.",
+            "14 fraud reports across the five accounts; 129 unrelated payers in 24 hours.",
         ],
     },
     {
@@ -178,7 +178,7 @@ RINGS: list[dict[str, Any]] = [
         "evidence": [
             "Handset D-7760 is used by Daily Task Rewards and Task Payout Wallet.",
             "Handset D-7761 is used by Payout Wallet, Reward Claim Hub and Quick Cash Point.",
-            "249 unrelated payers in 24 hours; 4 fraud reports.",
+            "249 unrelated payers in 24 hours; 8 fraud reports.",
         ],
     },
     {
@@ -347,11 +347,13 @@ def _ring_meta(ring: dict[str, Any]) -> dict[str, Any]:
         for _, t, d in GRAPH.in_edges(_node_id("payee", ring["anchor_vpa"]), data=True)
     )
     member_nodes = {_node_id("payee", v) for v in members}
+    # Money moving between rings was already counted when a victim first paid it in.
+    ring_nodes = {_node_id("payee", v) for r in RINGS for v in r["members"]}
     value_at_risk = 0.0
     for u, v, d in GRAPH.in_edges(data=True):
         if d.get("kind") != "payment":
             continue
-        if v in member_nodes and u not in member_nodes:
+        if v in member_nodes and u not in ring_nodes:
             value_at_risk += float(d.get("amount", 0.0))
     # Ring risk blends the strongest member's mule score with the share of
     # reported accounts and a floor for a validated shared-handset cluster.

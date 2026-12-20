@@ -207,3 +207,21 @@ def test_graph_payees_are_scored_by_the_real_pipeline(client):
 
 def test_health_advertises_trust_graph(client):
     assert client.get("/api/health").json()["features"]["trust_graph"] is True
+
+
+def test_money_at_risk_counts_each_rupee_once():
+    """A transfer between two rings is victim money already counted when it first came in."""
+    members = {"payee:" + v for r in graph.RINGS for v in r["members"]}
+    paid_in = sum(float(d.get("amount", 0)) for u, v, d in graph.GRAPH.in_edges(data=True)
+                  if d.get("kind") == "payment" and v in members and u not in members)
+    total = sum(graph._ring_meta(r)["value_at_risk"] for r in graph.RINGS)
+    assert total <= paid_in + 0.01
+
+
+def test_ring_evidence_quotes_the_real_report_count():
+    import re
+    for r in graph.RINGS:
+        m = graph._ring_meta(r)
+        for line in m["evidence"]:
+            for n in re.findall(r"(\d+) fraud reports", line):
+                assert int(n) == m["fraud_reports"], r["id"]

@@ -139,7 +139,7 @@ def run_investigation(
     # 2. Graph Analyst
     mule = float(g.get("mule_score") or 0.0)
     graph_conf = 0.6 if b.get("known") else 0.45
-    graph_summary = f"{b.get('name', payment.get('payee_name') or 'Payee')}: trust {b.get('trust_level', 'unknown')} ({b.get('trust_score', 0)}/100), mule-likeness {round(mule * 100)}%."
+    graph_summary = f"{b.get('name', payment.get('payee_name') or 'Payee')}: {str(b.get('trust_level') or 'unknown').replace('_', ' ')} payee. {round(mule * 100)}% likely to be a mule account."
     graph_findings = list(b.get("reasons") or []) or ["Limited graph history for this payee."]
     agents.append({
         "id": "graph", "name": "Graph Analyst", "role": "Beneficiary trust and mule-pattern intelligence", "status": "complete",
@@ -150,8 +150,8 @@ def run_investigation(
 
     # 3. Pattern Analyst
     pb_conf = float(playbook.get("match_score") or 0.0)
-    pb_summary = (f"Best playbook: {playbook.get('name')} (match {round(pb_conf * 100)}%)."
-                  if playbook.get("id") != "unknown" else "No known scam playbook matched strongly yet.")
+    pb_summary = (f"Matches a known script: {playbook.get('name')} ({round(pb_conf * 100)}%)."
+                  if playbook.get("id") != "unknown" else "No known scam script matches so far.")
     agents.append({
         "id": "pattern", "name": "Pattern Analyst", "role": "Scam playbook and typology matching", "status": "complete",
         "summary": pb_summary, "findings": list(playbook.get("red_flags") or [])[:4] or ["Evidence does not yet match a known script."],
@@ -165,7 +165,7 @@ def run_investigation(
         turn_count = int(getattr(check, "answers", 0) or 0) + 1
         known = [k for k, v in signals.items() if v is not None]
         last_plan = getattr(check, "last_plan", {}) or {}
-        conv_summary = (f"Adaptive check: {turn_count} question(s), {len(known)} signal(s) learned, posterior "
+        conv_summary = (f"Asked {turn_count} question(s) and learned {len(known)} thing(s). Risk is now "
                         f"{round(float(getattr(check, 'posterior', risk)) * 100)}%.")
         conv_findings = [f"{k} = {v}" for k, v in signals.items() if v is not None][:6] or ["No conversational signal learned yet."]
         if last_plan.get("why"):
@@ -173,8 +173,8 @@ def run_investigation(
         conv_status = "complete" if decision else "in_progress"
         conv_conf = round(0.55 + 0.1 * min(turn_count, 4), 2)
     else:
-        conv_summary = ("Adaptive check pending: risk is above the voice-check threshold." if action == "voice_check"
-                        else "Adaptive check not required: payment passed the risk policy.")
+        conv_summary = ("The customer needs to be asked before this can go ahead." if action == "voice_check"
+                        else "No questions needed for this payment.")
         conv_findings = ["Information-value planner will choose the next question." if action == "voice_check" else "No conversation evidence needed."]
         conv_status = "pending" if action == "voice_check" else "complete"
         conv_conf = 0.6 if action == "voice_check" else 0.8
@@ -187,7 +187,7 @@ def run_investigation(
 
     # 5. Guardian
     gs = guardrail_stats or {}
-    guard_summary = "Guardrail G1–G7 active; deterministic policy owns the final action."
+    guard_summary = "Every line the customer hears is checked. Fixed policy makes the decision."
     guard_findings = ["No LLM output can change thresholds, signals or the final action."]
     if gs:
         guard_findings.insert(0, f"{int(gs.get('passed', 0))} utterance(s) passed, {int(gs.get('blocked', 0))} blocked and replaced.")
@@ -201,10 +201,13 @@ def run_investigation(
     # 6. Case Analyst
     next_actions = _next_actions(action, status)
     if decision:
-        case_summary = f"Policy action: {action.replace('_', ' ')} at {round(float(decision.get('posterior') or 0) * 100)}% posterior. {decision.get('headline', '')}"
+        case_summary = f"Decision: {action.replace('_', ' ')}, at {round(float(decision.get('posterior') or 0) * 100)}% risk. {decision.get('headline', '')}"
         case_findings = list(decision.get("explanation") or [])[:4] or reasons
+    elif action == "release":
+        case_summary = "Nothing to review. The payment can go ahead."
+        case_findings = ["The payment passed the risk policy without a question."]
     else:
-        case_summary = "Case opened for review; awaiting the adaptive conversation."
+        case_summary = "Case opened. Waiting for the customer to answer."
         case_findings = ["Payment is paused before release; no money has moved."]
     agents.append({
         "id": "case", "name": "Case Analyst", "role": "Case narrative, next-best actions and evidence pack", "status": "complete",
@@ -376,9 +379,13 @@ async def generate_brief(case: dict[str, Any]) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- Copilot
 def _case_line(case: dict[str, Any]) -> str:
-    return (f"{case.get('case_id')}: {case.get('payee_name')} {_rupees(case.get('amount'))}, "
-            f"risk {round(float(case.get('risk_score') or 0) * 100)}%, {str(case.get('status')).replace('_', ' ')}, "
-            f"{case.get('typology') or 'unknown'}.")
+    pattern = case.get("typology_label") or str(case.get("typology") or "no known pattern").replace("_", " ")
+    return (f"{case.get('payee_name')}, {_rupees(case.get('amount'))}: risk {round(float(case.get('risk_score') or 0) * 100)}%, "
+            f"{str(case.get('status')).replace('_', ' ')}, {pattern} ({case.get('case_id')}).")
+
+
+def _n(count: int, noun: str) -> str:
+    return f"{count} {noun}" + ("" if count == 1 else "s")
 
 
 def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any] | None) -> tuple[str, list[str]]:
@@ -387,10 +394,13 @@ def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any]
     kpis = facts.get("kpis") or {}
     evidence: list[str] = []
     if case is not None:
-        evidence = [f"Case {case.get('case_id')} is {case.get('status')} with risk {round(float(case.get('risk_score') or 0) * 100)}%."]
+        evidence = [f"Case {case.get('case_id')} is {str(case.get('status')).replace('_', ' ')} with risk {round(float(case.get('risk_score') or 0) * 100)}%."]
         if case.get("decision"):
             evidence.append("Policy: " + str((case.get("decision") or {}).get("headline") or case.get("action")))
-        return (_case_line(case) + " Next action: " + ((case.get("investigation") or {}).get("next_actions") or ["Review the case file."])[0], evidence)
+        why = [str(r.get("label")) for r in ((case.get("risk") or {}).get("reasons") or []) if isinstance(r, dict) and r.get("label") and float(r.get("contribution") or 0) > 0][:3]
+        evidence += why
+        reasons = (" Main reasons: " + "; ".join(why) + ".") if why else ""
+        return (_case_line(case) + reasons + " Next action: " + ((case.get("investigation") or {}).get("next_actions") or ["Review the case file."])[0], evidence)
 
     def money(v: Any) -> str:
         return _rupees(v)
@@ -399,8 +409,8 @@ def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any]
         active = [c for c in cases if c.get("status") in ("held", "in_review", "blocked")]
         total = sum(float(c.get("amount") or 0) for c in active)
         held = [c for c in cases if c.get("status") == "held"]
-        ans = (f"Open exposure is {money(total)} across {len(active)} active case(s). "
-               f"{len(held)} case(s) worth {money(sum(float(c.get('amount') or 0) for c in held))} are currently on hold; "
+        ans = (f"Open exposure is {money(total)} across {_n(len(active), 'active case')}. "
+               f"{_n(len(held), 'payment')} worth {money(sum(float(c.get('amount') or 0) for c in held))} on hold; "
                f"blocked cases account for {money(sum(float(c.get('amount') or 0) for c in cases if c.get('status') == 'blocked'))}.")
         evidence = [f"{len(active)} active cases, {money(total)} open exposure", f"{len(held)} held cases"]
         if held:
@@ -410,13 +420,13 @@ def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any]
         held = [c for c in cases if c.get("status") == "held"]
         if not held:
             return "There are no cases currently on hold.", ["0 held cases"]
-        ans = (f"{len(held)} case(s) are on hold for a combined {money(sum(float(c.get('amount') or 0) for c in held))}. "
+        ans = (f"On hold: {_n(len(held), 'payment')} for a combined {money(sum(float(c.get('amount') or 0) for c in held))}. "
                + " ".join(_case_line(c) for c in held[:3])
                + " Use Cancel hold to keep the money in the account or Release hold after user verification.")
         return ans, [f"{len(held)} held cases, {money(sum(float(c.get('amount') or 0) for c in held))}"] + [_case_line(c) for c in held[:3]]
     if any(w in q for w in ("blocked", "threat", "stopped", "prevented")):
         blocked = [c for c in cases if c.get("status") == "blocked"]
-        ans = (f"{len(blocked)} payment(s) worth {money(sum(float(c.get('amount') or 0) for c in blocked))} are blocked. "
+        ans = (f"Blocked: {_n(len(blocked), 'payment')} worth {money(sum(float(c.get('amount') or 0) for c in blocked))}. "
                f"Total value protected across blocked and cancelled holds is {money(kpis.get('value_protected', 0))}.")
         return ans, [f"{len(blocked)} blocked cases", f"Value protected {money(kpis.get('value_protected', 0))}"] + [_case_line(c) for c in blocked[:3]]
     if any(w in q for w in ("typology", "scam", "pattern", "playbook", "threat type")):
@@ -424,12 +434,12 @@ def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any]
         if not typ:
             return "No typology data is available yet.", ["No cases"]
         top = typ[0]
-        ans = f"The leading typology is {top.get('label') or top.get('typology')} with {top.get('count')} case(s) and {money(top.get('value', 0))} at risk. " + " ".join(
+        ans = f"The most common pattern is {top.get('label') or top.get('typology')} with {_n(int(top.get('count') or 0), 'case')} and {money(top.get('value', 0))} at risk. " + " ".join(
             f"{t.get('label') or t.get('typology')}: {t.get('count')}" for t in typ[1:4])
-        return ans, [f"Typology {t.get('typology')}: {t.get('count')} case(s), {money(t.get('value', 0))}" for t in typ[:4]]
+        return ans, [f"{t.get('label') or t.get('typology')}: {_n(int(t.get('count') or 0), 'case')}, {money(t.get('value', 0))}" for t in typ[:4]]
     if any(w in q.lower() for w in ("protected", "saved", "value", "money kept")):
         ans = (f"Value protected is {money(kpis.get('value_protected', 0))} from blocked payments and cancelled holds. "
-               f"Total value screened is {money(kpis.get('value_screened', 0))} across {kpis.get('payments_screened', 0)} payment(s).")
+               f"Total value screened is {money(kpis.get('value_screened', 0))} across {_n(int(kpis.get('payments_screened') or 0), 'payment')}.")
         return ans, [f"Value protected {money(kpis.get('value_protected', 0))}", f"Value screened {money(kpis.get('value_screened', 0))}"]
     if any(w in q for w in ("biggest", "largest", "top case", "highest")):
         if not cases:
@@ -437,10 +447,10 @@ def _copilot_fallback(question: str, facts: dict[str, Any], case: dict[str, Any]
         top = sorted(cases, key=lambda c: float(c.get("amount") or 0), reverse=True)[0]
         return ("Largest case: " + _case_line(top) + " Status: " + str(top.get("status")).replace("_", " ") + "."), [f"Largest case {top.get('case_id')}: {money(top.get('amount'))}"]
     # Default overview
-    ans = (f"Portfolio: {kpis.get('payments_screened', 0)} payment(s) screened for {money(kpis.get('value_screened', 0))}; "
-           f"{kpis.get('threats_detected', 0)} threat(s) detected; {money(kpis.get('value_protected', 0))} protected; "
-           f"{kpis.get('active_holds', 0)} active hold(s); {kpis.get('open_cases', 0)} open case(s). "
-           "Ask me about exposure, holds, blocked value, typologies, or select a case for a specific readout.")
+    ans = (f"Kavach has checked {_n(int(kpis.get('payments_screened') or 0), 'payment')} worth {money(kpis.get('value_screened', 0))}, "
+           f"stopped {_n(int(kpis.get('threats_detected') or 0), 'scam')} and kept {money(kpis.get('value_protected', 0))} safe. "
+           f"On hold: {kpis.get('active_holds', 0)}. Open cases: {kpis.get('open_cases', 0)}. "
+           "Ask about exposure, holds, blocked payments, scam patterns or a payee by name.")
     return ans, [f"{kpis.get('payments_screened', 0)} payments screened", f"{money(kpis.get('value_protected', 0))} protected"]
 
 

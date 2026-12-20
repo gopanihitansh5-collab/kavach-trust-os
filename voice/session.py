@@ -14,6 +14,7 @@ from typing import Any
 from kavach.agent import CheckAgent
 from . import voxgate
 from kavach.config import settings
+from kavach.privacy import redact_credentials
 from kavach.risk import payee_profile, risk_model
 
 SCENARIOS: dict[str, dict[str, Any]] = {
@@ -127,9 +128,16 @@ class VoiceRegistry:
             raise ValueError("session already finished")
         if not user_text.strip():
             raise ValueError("empty transcript")
-        session.transcript.append({"role": "user", "text": user_text.strip(), "ts": time.time()})
+        user_text, hidden = redact_credentials(user_text.strip())  # the transcript never holds an OTP or PIN
+        session.transcript.append({"role": "user", "text": user_text, "ts": time.time()})
         result = await self.agent.answer(session.check_id, user_text)
         session.transcript.append({"role": "agent", "text": result["utterance"], "ts": time.time()})
+        check = self.agent.checks.get(session.check_id)
+        result["transcript"] = user_text
+        result["voxgate"] = voxgate.envelope(
+            posterior=result["posterior"], prior=session.payment["risk_score"],
+            signals=dict(check.signals) if check else {}, action=(result.get("decision") or {}).get("action"),
+            sensitive_flags=list(hidden) if isinstance(hidden, (list, tuple, set)) else (["credential"] if hidden else []))
         if result.get("done"):
             session.done = True
             session.decision = result["decision"]

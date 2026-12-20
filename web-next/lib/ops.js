@@ -1,49 +1,4 @@
-/* Kavach · Trust Operations — shared client helpers (pure functions + fetch wrapper). */
-
-export class ApiError extends Error {
-  constructor(message, status) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status || 0;
-  }
-}
-
-export async function api(path, opts) {
-  const o = opts || {};
-  const method = o.method || "GET";
-  const timeout = o.timeout || 30000;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeout);
-  try {
-    let res;
-    try {
-      res = await fetch(path, {
-        method,
-        headers: o.body !== undefined ? { "Content-Type": "application/json", "Accept": "application/json" } : { "Accept": "application/json" },
-        body: o.body !== undefined ? JSON.stringify(o.body) : undefined,
-        signal: ctrl.signal,
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-    } catch (e) {
-      if (e && e.name === "AbortError") throw new ApiError("The Kavach API took too long to answer.", 0);
-      throw new ApiError("Can't reach the Kavach API.", 0);
-    }
-    let data = null;
-    try { data = await res.json(); } catch (e) { data = null; }
-    if (!res.ok) {
-      let d = data && data.detail;
-      if (Array.isArray(d)) d = d.map((x) => (x && (x.msg || (typeof x === "string" ? x : JSON.stringify(x)))) || "").filter(Boolean).join("; ");
-      else if (d && typeof d === "object") d = d.message || JSON.stringify(d);
-      const msg = d ? String(d) : (res.status === 404 ? "Not found." : res.status === 409 ? "That action isn't available right now." : "Request failed (HTTP " + res.status + ").");
-      throw new ApiError(msg, res.status);
-    }
-    if (data == null) throw new ApiError("The API returned an empty response.", res.status || 0);
-    return data;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+/* Kavach · Trust Operations — shared client helpers (pure functions). */
 
 /* ------------------------------------------------------------------ labels */
 export const STATUS = {
@@ -59,11 +14,11 @@ export const STATUS = {
 
 export const FILTERS = [
   { key: "all", label: "All" },
-  { key: "open", label: "Open / held" },
+  { key: "open", label: "Open" },
   { key: "blocked", label: "Blocked" },
   { key: "released", label: "Released" },
   { key: "reported", label: "Reported" },
-  { key: "cancelled", label: "Hold cancelled" },
+  { key: "cancelled", label: "Cancelled" },
 ];
 
 export const FILTER_GROUPS = {
@@ -76,8 +31,6 @@ export const FILTER_GROUPS = {
 };
 
 export const BAND_LABEL = { low: "Low", medium: "Medium", high: "High", critical: "Critical" };
-export const BAND_KEYS = ["low", "medium", "high", "critical"];
-
 export const SHORT_TYPO = {
   digital_arrest: "Digital arrest",
   kyc_remote_access: "Fake KYC / remote access",
@@ -116,65 +69,28 @@ export const GRAPH_SIGNAL_LABELS = {
   repeat_beneficiary: "Repeat beneficiary",
 };
 
-export const ACTION_LABEL = {
-  block_and_alert: "Block & alert",
-  hold: "Hold for review",
-  release: "Release",
-  cancel_hold: "Hold cancelled",
-  release_hold: "Hold released",
-  report: "Reported",
-  voice_check: "Voice check",
-};
-
 export const EVENT_LABEL = {
   payment_assessed: "Payment assessed",
-  check_started: "Adaptive check started",
+  check_started: "Safety check started",
   answer_scored: "Answer scored",
   decision: "Policy decision recorded",
   case_created: "Case opened",
   case_resolved: "Case resolved",
   trusted_contact_alerted: "Trusted contact alerted",
-  case_brief_generated: "AI brief generated",
-  guardrail_blocked: "Guardrail block",
+  case_brief_generated: "Brief written",
+  guardrail_blocked: "Unsafe reply blocked",
   hold_placed: "Hold placed",
   report_filed: "Report filed",
   voice_check_completed: "Voice check completed",
+  case_updated: "Case updated",
+  trust_council_run: "Agents investigated",
+  demo_seeded: "Sample cases loaded",
+  demo_reset: "Demo data cleared",
 };
 
 export const AGENT_ICONS = {
   risk: "graph", graph: "link", pattern: "flag", conversation: "chat",
   guardian: "shield-check", case: "doc", policy: "scale", planner: "eye", brief: "doc",
-};
-
-export const DEFAULT_QUESTIONS = [
-  "What is our biggest exposure right now?",
-  "Which cases need an analyst decision right now?",
-  "How is the risk model performing on this portfolio?",
-];
-
-export const RESOLVE_FALLBACK = {
-  cancel_hold: "Hold cancelled. The money stays in the account.",
-  release_hold: "Hold released. The payment will be released.",
-  report: "Case reported for investigation.",
-};
-
-export const ACTION_VERB = {
-  cancel_hold: "cancel the hold",
-  release_hold: "release the hold",
-  report: "report the case",
-  alert: "send the alert",
-  brief: "generate the brief",
-};
-
-export const ACTION_NOTE = {
-  held: "Held — cancel keeps the money in the account, release lets the payment through, and report escalates.",
-  blocked: "Blocked — report escalates the case for investigation; hold actions don't apply to a blocked payment.",
-  released: "Released — no open hold. You can still report this payment if new fraud evidence appears.",
-  released_after_hold: "Released after hold — reporting is still available if new evidence appears.",
-  reported: "Reported — the case is closed for lifecycle actions; alert and brief remain available.",
-  cancelled_hold: "Hold cancelled — the money stayed in the account; the case is closed for lifecycle actions.",
-  in_review: "Still in review — lifecycle actions unlock once the adaptive check concludes.",
-  failed: "Provider failure — no lifecycle action is available for this case.",
 };
 
 /* ------------------------------------------------------------------ primitives */
@@ -195,10 +111,6 @@ export function toDate(v) { const t = parseTs(v); return t == null ? null : new 
 const pad2 = (n) => String(n).padStart(2, "0");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export function fmtClock(v) { const d = toDate(v); return d ? pad2(d.getHours()) + ":" + pad2(d.getMinutes()) : "—"; }
-export function fmtClockSec(d) {
-  if (!(d instanceof Date) || !isFinite(d.getTime())) return "—";
-  return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
-}
 export function fmtDateTime(v) {
   const d = toDate(v);
   return d ? d.getDate() + " " + MONTHS[d.getMonth()] + ", " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) : "—";
@@ -237,14 +149,6 @@ export function pct(p) {
   if (r >= 100 && v < 100) return ">99%";
   if (r <= 0 && v > 0) return "<1%";
   return clamp(r, 0, 100) + "%";
-}
-export function fmtMs(ms) {
-  const n = num(ms, null);
-  if (n == null || n < 0) return "—";
-  if (n < 10) return trimNum(n, 1) + " ms";
-  if (n < 1000) return Math.round(n) + " ms";
-  if (n < 60000) return trimNum(n / 1000, 2) + " s";
-  return trimNum(n / 60000, 1) + " min";
 }
 export function pretty(v) {
   const s = String(v == null ? "" : v).replace(/[_-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim();
@@ -296,6 +200,8 @@ export function holdDeadline(c, policy) {
 }
 
 /* ------------------------------------------------------------------ domain helpers */
+const TONES = { held: "is-amber", blocked: "is-red", reported: "is-red", in_review: "is-blue", released: "is-ok", released_after_hold: "is-ok", cancelled_hold: "is-ok" };
+export function statusTone(st) { return TONES[st] || "is-gray"; }
 export function statusLabel(st) { return (STATUS[st] && STATUS[st].label) || pretty(st || "unknown"); }
 export function typologyLabel(t, playbooks) {
   if (!t) return "Unclassified";
@@ -311,15 +217,6 @@ export function typologyRowLabel(t, playbooks) {
 }
 export function typologyForCase(c, playbooks) {
   return (c && c.playbook && c.playbook.name) || typologyLabel(c && c.typology, playbooks);
-}
-export function decisionClass(action) {
-  return (action === "block_and_alert" || action === "hold" || action === "release") ? action : "other";
-}
-export function decisionIcon(action) {
-  if (action === "release") return "shield-check";
-  if (action === "hold") return "clock";
-  if (action === "block_and_alert") return "shield-alert";
-  return "scale";
 }
 export function agentStatusInfo(status) {
   const s = String(status == null ? "" : status).toLowerCase();
@@ -362,18 +259,6 @@ export function actionsFor(status) {
     brief: true,
   };
 }
-export function actionTitle(action, status, enabled) {
-  if (enabled) return "";
-  if (action === "cancel_hold" || action === "release_hold") return "Only held cases can be cancelled or released.";
-  if (action === "report") {
-    if (status === "reported") return "This case has already been reported.";
-    if (status === "cancelled_hold") return "The hold was cancelled and the money kept; no report action is available for this status.";
-    if (status === "in_review") return "This case is still in review.";
-    if (status === "failed") return "This case failed before a lifecycle action could be taken.";
-    return "Reporting isn't available for this status.";
-  }
-  return "";
-}
 export function hasBriefContent(b) {
   if (!b) return false;
   if (typeof b === "string") return !!b.trim();
@@ -387,14 +272,6 @@ export function hasBriefContent(b) {
     });
   }
   return false;
-}
-export function rowSig(row) {
-  if (!row) return "";
-  return [row.case_id || "", row.status || "", row.updated_at || "", row.alerts_count == null ? "" : row.alerts_count, row.resolution ? JSON.stringify(row.resolution) : "", row.headline || "", row.amount == null ? "" : row.amount, row.risk_score == null ? "" : row.risk_score, row.action || ""].join("|");
-}
-export function rowSigFromCase(c) {
-  if (!c) return "";
-  return [c.case_id || "", c.status || "", c.updated_at || "", Array.isArray(c.alerts) ? c.alerts.length : "", c.resolution ? JSON.stringify(c.resolution) : "", c.headline || "", c.amount == null ? "" : c.amount, c.risk_score == null ? "" : c.risk_score, c.action || ""].join("|");
 }
 export function filterCounts(cases) {
   const counts = { all: cases.length, open: 0, blocked: 0, released: 0, reported: 0, cancelled: 0 };
@@ -417,17 +294,4 @@ export function filteredCases(cases, filter, search, playbooks) {
     const hay = [c.payee_name, c.payee_vpa, c.user_name, c.case_id, c.payment_id, c.typology, typologyRowLabel(c.typology, playbooks), c.headline, c.action, c.band, c.status, c.status ? statusLabel(c.status) : "", String(c.amount == null ? "" : c.amount), inr(c.amount)].join(" ").toLowerCase();
     return terms.every((t) => hay.indexOf(t) !== -1);
   });
-}
-export function healthParts(h) {
-  const x = h || {};
-  const llm = x.llm && typeof x.llm === "object" ? x.llm : {};
-  const prov = x.provider && typeof x.provider === "object" ? x.provider : {};
-  const modeRaw = x.mode != null ? x.mode : (llm.mode != null ? llm.mode : (prov.mode != null ? prov.mode : ""));
-  const mode = String(modeRaw || "");
-  const lastModel = x.last_model != null ? x.last_model : (llm.last_model != null ? llm.last_model : (prov.last_model != null ? prov.last_model : ""));
-  let chain = [];
-  if (Array.isArray(llm.chain)) chain = llm.chain;
-  else if (Array.isArray(prov.chain)) chain = prov.chain;
-  else if (Array.isArray(x.providers && x.providers.chain)) chain = x.providers.chain;
-  return { mode, lastModel: lastModel ? String(lastModel) : "", chain: chain.map(String), status: x.status ? String(x.status) : "" };
 }

@@ -21,7 +21,9 @@ def main() -> None:
     parser.add_argument("--reload", action="store_true", help="auto-reload on code changes")
     args = parser.parse_args()
     print("Kavach demo: http://" + args.host + ":" + str(args.port) + "  (Ctrl+C to stop)")
-    uvicorn.run("kavach.api:app", host=args.host, port=args.port, reload=args.reload)
+    # Outlast the web proxy's pooled connections: at the 5 s default a reused one can be
+    # closed mid-request, which reaches the customer as a 500.
+    uvicorn.run("kavach.api:app", host=args.host, port=args.port, reload=args.reload, timeout_keep_alive=75)
 
 
 if __name__ == "__main__":

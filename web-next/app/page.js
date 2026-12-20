@@ -1,524 +1,173 @@
-'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import AgentRun from '@/components/AgentRun';
+import Motion from '@/components/landing/Motion';
+import PaymentFlow from '@/components/landing/PaymentFlow';
+import HowItWorks from '@/components/landing/HowItWorks';
+import TypedCode from '@/components/landing/TypedCode';
+import Slider from '@/components/Slider';
+import BusinessCase from '@/components/BusinessCase';
+import { Brand } from '@/components/Shell';
+import './landing.css';
 
-const inr = (v) => '₹' + Number(v || 0).toLocaleString('en-IN');
-const compact = (v) => {
-  const n = Number(v || 0);
-  if (n >= 10000000) return '₹' + (n / 10000000).toFixed(1) + ' Cr';
-  if (n >= 100000) return '₹' + (n / 100000).toFixed(2) + ' L';
-  if (n >= 1000) return '₹' + (n / 1000).toFixed(1) + 'k';
-  return '₹' + n.toLocaleString('en-IN');
-};
-const pct = (v) => Math.round(Number(v || 0) * 100) + '%';
+const SCAMS = ['Digital arrest', 'Fake KYC', 'Screen sharing', 'Task and reward', 'Family impersonation', 'Investment and job offers', 'Utility bill threats', 'Marketplace buyers'];
 
-const STATUS = {
-  released: ['Released', 'is-ok'],
-  held: ['On hold', 'is-amber'],
-  blocked: ['Blocked', 'is-red'],
-  in_review: ['In review', 'is-blue'],
-  cancelled_hold: ['Hold cancelled', 'is-ok'],
-  released_after_hold: ['Released', 'is-ok'],
-  reported: ['Reported', 'is-red'],
-};
+const FAQ = [
+  ['Does Kavach move or block real money today?', 'No. This is a working prototype. Payments, accounts and alerts are all simulated.'],
+  ['Can an AI agent override a decision?', 'No. Agents gather evidence and recommend. Fixed policy decides, and only a person with the right key can act on a held payment.'],
+  ['Does Kavach ask for a PIN or OTP?', 'Never. If a customer types or says one by mistake, it is hidden before anything is stored.'],
+  ['What happens if the language model is down?', 'Scoring and policy do not depend on it. Customers see approved, pre-written questions instead.'],
+  ['What would a pilot involve?', 'Fifty thousand customers with Kavach and fifty thousand without, for 45 days, with limits agreed in advance that would end it early.'],
+];
 
-const TYP = {
-  digital_arrest: 'Digital arrest',
-  kyc_remote_access: 'Fake KYC / remote',
-  task_reward: 'Task / reward',
-  investment: 'Investment / job',
-  impersonation: 'Impersonation',
-  biller_spoof: 'Biller spoof',
-  unknown: 'Unclassified',
-};
-
-const EV = {
-  payment_assessed: 'Assessed',
-  check_started: 'Check started',
-  answer_scored: 'Answer scored',
-  decision: 'Decision',
-  guardrail_blocked: 'Guardrail block',
-  case_resolved: 'Resolved',
-  case_updated: 'Updated',
-  trusted_contact_alerted: 'Alert sent',
-  case_brief_generated: 'Brief',
-  trust_council_run: 'Council',
-  demo_seeded: 'Seeded',
-};
-
-function barTone(i, typ) {
-  if (/digital|kyc|imperson/.test(typ || '')) return 'is-red';
-  if (/task|invest/.test(typ || '')) return 'is-amber';
-  return i === 0 ? '' : 'is-navy';
+function PhonePreview() {
+  return (
+    <div className="lp-mock lp-mock-phone" aria-hidden="true">
+      <div className="lp-mini-phone">
+        <header><b>Your payment is paused</b><span>1 of 4</span></header>
+        <p className="is-k">Is someone on a call asking you to make this payment?</p>
+        <p className="is-me">Yes, a police officer</p>
+        <p className="is-k">Police never take money over a call. Please hang up.</p>
+      </div>
+    </div>
+  );
 }
 
-export default function CommandCentre() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState('');
-  const [toast, setToast] = useState('');
-  const [updatedAt, setUpdatedAt] = useState(null);
-  const seededRef = useRef(false);
-
-  const load = useCallback(async (quiet) => {
-    if (!quiet) setLoading(true);
-    try {
-      const r = await fetch('/api/ops/dashboard', { cache: 'no-store' });
-      if (!r.ok) throw new Error('Could not load dashboard (' + r.status + ')');
-      const d = await r.json();
-      if ((!d.cases || d.cases.length === 0) && !seededRef.current && !quiet) {
-        seededRef.current = true;
-        const sr = await fetch('/api/demo/seed', { method: 'POST' });
-        if (sr.ok) {
-          const d2 = await fetch('/api/ops/dashboard', { cache: 'no-store' }).then((x) => x.json());
-          setData(d2);
-          setUpdatedAt(new Date());
-          setError('');
-          return;
-        }
-      }
-      setData(d);
-      setUpdatedAt(new Date());
-      setError('');
-    } catch (e) {
-      setError(String(e.message || e));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    const t = setInterval(() => load(true), 15000);
-    return () => clearInterval(t);
-  }, [load]);
-
-  async function seed() {
-    setBusy('seed');
-    setToast('');
-    try {
-      const r = await fetch('/api/demo/seed', { method: 'POST' });
-      if (!r.ok) throw new Error('Seed failed (' + r.status + ')');
-      await load(true);
-      setToast('Demo portfolio seeded with 6 sample cases.');
-    } catch (e) {
-      setToast(String(e.message || e));
-    } finally {
-      setBusy('');
-      setTimeout(() => setToast(''), 2800);
-    }
-  }
-
-  const kpis = data?.summary?.kpis || {};
-  const cases = data?.cases || [];
-  const graph = data?.graph || {};
-  const typ = (data?.summary?.typologies || []).slice(0, 5);
-  const events = data?.audit?.events || [];
-  const provider = data?.health?.llm || {};
-  const policy = data?.summary?.policy || {};
-  const maxTyp = Math.max(...typ.map((t) => t.count || 0), 1);
-  const largest = useMemo(
-    () => [...cases].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0],
-    [cases]
-  );
-
+function QueuePreview() {
+  const rows = [['Safe Custody Account', 'Digital arrest', '₹48,000', 'Blocked', 'red'], ['Rohit Kumar', 'Family impersonation', '₹15,000', 'On hold', 'amber'], ['Sharma Kirana Store', 'Known shop', '₹480', 'Released', 'green']];
   return (
-    <main className="v3-page">
-      <section className="v3-hero">
-        <p className="eyebrow">Pre-payment trust layer · Command Centre</p>
-        <h1>
-          Stop the scam, <em>not the payment.</em>
-        </h1>
-        <p className="v3-hero-lede">
-          Genuine UPI payments clear in milliseconds. High-risk transfers pause for a guided
-          safety check, a six-specialist review, and a deterministic policy decision — backed by
-          tamper-evident proof.
-        </p>
-        <div className="v3-hero-actions">
-          <Link className="v3-btn v3-btn-primary" href="/cases">
-            <Icon name="doc" /> Open Case Desk
-          </Link>
-          <Link className="v3-btn v3-btn-ghost" href="/customer">
-            <Icon name="user" /> Preview customer flow
-          </Link>
-          <button
-            type="button"
-            className="v3-btn v3-btn-ghost"
-            onClick={seed}
-            disabled={busy === 'seed'}
-          >
-            <Icon name="spark" /> {busy === 'seed' ? 'Loading…' : 'Load sample portfolio'}
-          </button>
-        </div>
-      </section>
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-list">{rows.map(([n, p, a, s, t]) => <div key={n}><span><b>{n}</b><em>{p}</em></span><strong>{a}</strong><i className={'is-' + t}>{s}</i></div>)}</div>
+    </div>
+  );
+}
 
-      {error && (
-        <div className="v3-error" role="alert" style={{ marginTop: 14 }}>
-          <Icon name="alert" />
-          <span>{error} — make sure the FastAPI backend is running on port 8000.</span>
-        </div>
-      )}
+function ReceiptPreview() {
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-receipt">
+        <header><Icon name="shield-check" /><b>Receipt verified</b></header>
+        <dl><div><dt>Payee</dt><dd>Safe Custody Account</dd></div><div><dt>Decision</dt><dd>Blocked</dd></div><div><dt>Decided by</dt><dd>Fixed policy</dd></div><div><dt>Record</dt><dd>Unchanged</dd></div></dl>
+      </div>
+    </div>
+  );
+}
 
-      <section className="v3-section" aria-label="Key metrics">
-        {loading && !data ? (
-          <div className="v3-kpis">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="v3-skel v3-skel-kpi" />
-            ))}
+function GraphPreview() {
+  const dots = [[60, 40], [60, 104], [60, 168]];
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <svg className="lp-mini-graph" viewBox="0 0 300 208">
+        {dots.map(([x, y]) => <path key={y} d={`M${x} ${y}C120 ${y} 110 104 166 104`} />)}
+        <path className="is-hot" d="M166 104H250" />
+        {dots.map(([x, y]) => <circle key={y} cx={x} cy={y} r="13" />)}
+        <circle className="is-hub" cx="166" cy="104" r="21" /><rect className="is-out" x="236" y="90" width="28" height="28" rx="8" />
+        <text x="166" y="148">Collects</text><text x="250" y="140">Cashes out</text><text x="60" y="202">People paying</text>
+      </svg>
+    </div>
+  );
+}
+
+function LanguagePreview() {
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-langs"><p>Is someone on a call asking you to pay?</p><p lang="hi">क्या कोई कॉल पर आपसे भुगतान करने को कह रहा है?</p><p lang="mr">कोणी कॉलवर तुम्हाला पैसे भरायला सांगत आहे का?</p></div>
+    </div>
+  );
+}
+
+const PRODUCTS = [
+  [PhonePreview, 'For customers', 'A calm question at the right moment', 'In a coached scam the customer approves the payment, so the PIN passes. Kavach asks what is really going on.', '/customer', 'Try the safety check'],
+  [QueuePreview, 'For fraud teams', 'One desk for every risky payment', 'See what needs a decision, why it was flagged, and which accounts are linked to it.', '/ops', 'Open the command centre'],
+  [GraphPreview, 'For investigators', 'See who is behind the account', 'Follow shared phones and money trails to accounts nobody has reported yet.', '/graph', 'Explore the trust graph'],
+  [LanguagePreview, 'For every customer', 'Ask in the language they think in', 'English, Hindi or Marathi, by speaking, tapping or typing.', '/voice', 'Try the voice check'],
+  [ReceiptPreview, 'For compliance', 'Proof for every decision', 'An auditor can check a receipt on their own machine, without access to Kavach.', '/audit', 'See the audit trail'],
+];
+
+export default function Landing() {
+  return (
+    <main className="lp">
+      <nav className="lp-nav" aria-label="Main">
+        <Brand />
+        <div><a href="#product">Product</a><a href="#how">How it works</a><a href="#value">Business case</a><a href="#results">Results</a><a href="#faq">FAQ</a></div>
+        <Link className="lp-btn is-ghost" href="/ops">Open Kavach</Link>
+        <i className="lp-progress" aria-hidden="true" />
+      </nav>
+      <div className="lp-top">
+        <PaymentFlow />
+        <section className="lp-hero lp-wrap">
+          <div className="lp-intro">
+            <h1><span>Stop scam payments</span> <span>before the money leaves.</span></h1>
+            <div>
+              <p>Kavach is the safety check for UPI apps and banks. AI agents investigate a risky payment, fixed policy decides, and every decision leaves a receipt.</p>
+              <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Try it as a customer<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/ops">See the operations desk</Link></div>
+            </div>
           </div>
-        ) : (
-          <div className="v3-kpis">
-            {[
-              ['Payments screened', (kpis.payments_screened || 0).toLocaleString('en-IN'), '', 'Evaluated before settlement'],
-              ['Value protected', compact(kpis.value_protected), 'is-teal', 'Blocked transfers & cancelled holds'],
-              ['Threats intercepted', (kpis.threats_detected || 0).toLocaleString('en-IN'), 'is-amber', 'Paused or blocked by policy'],
-              ['Active holds', (kpis.active_holds || 0).toLocaleString('en-IN'), kpis.active_holds ? 'is-amber' : '', 'Awaiting analyst or payer review'],
-            ].map(([label, value, tone, cap], i) => (
-              <article key={label} className="v3-kpi">
-                <div className="v3-kpi-top">
-                  <span className="v3-kpi-label">{label}</span>
-                  <span className="v3-kpi-idx">0{i + 1}</span>
-                </div>
-                <div className={'v3-kpi-value ' + tone}>{value}</div>
-                <p className="v3-kpi-cap">{cap}</p>
-              </article>
-            ))}
-          </div>
-        )}
-
-        <div className="v3-strip">
-          <span className="v3-strip-item">
-            <Icon name="network" />
-            <span>
-              <strong>{graph.nodes || 0}</strong> entities ·{' '}
-              <strong>{graph.rings || 0}</strong> linked rings
-            </span>
-          </span>
-          <span className="v3-strip-item">
-            <Icon name="link" />
-            <span>
-              Evidence chain:{' '}
-              <strong>{data?.chain_valid ? 'Verified' : data ? 'Attention required' : 'Checking'}</strong> (
-              {data?.audit?.count ?? 0} records)
-            </span>
-          </span>
-          <span className="v3-strip-item">
-            <Icon name="bot" />
-            <span>
-              {provider.mode === 'offline'
-                ? 'Deterministic mode'
-                : provider.mode === 'direct'
-                ? 'Live AI connected'
-                : 'Connecting to engine'}
-            </span>
-          </span>
-          <span className="v3-strip-item">
-            <Icon name="clock" />
-            <span>
-              {updatedAt
-                ? 'Live · ' + updatedAt.toLocaleTimeString('en-IN', { hour12: false })
-                : 'Connecting…'}
-            </span>
-          </span>
-          <Link className="v3-strip-link" href="/verify">
-            Run verification →
-          </Link>
-        </div>
-      </section>
-
-      <div className="v3-grid" style={{ marginTop: 18 }}>
-        <div className="v3-col">
-          <section className="v3-card" aria-labelledby="pipeline-h">
-            <div className="v3-card-head">
-              <div>
-                <h3 id="pipeline-h">Recent cases</h3>
-                <p>Click any row to open that case in the Case Desk</p>
-              </div>
-              <Link href="/cases">View all →</Link>
-            </div>
-            {loading && !data ? (
-              [0, 1, 2, 3].map((i) => <div key={i} className="v3-skel v3-skel-row" />)
-            ) : cases.length === 0 ? (
-              <div className="v3-state">
-                <p>No active cases. Load the sample portfolio to inspect representative UPI risk scenarios.</p>
-                <button
-                  type="button"
-                  className="v3-btn v3-btn-primary v3-btn-sm"
-                  onClick={seed}
-                  disabled={busy === 'seed'}
-                >
-                  <Icon name="spark" /> Load sample portfolio
-                </button>
-              </div>
-            ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table className="v3-table">
-                  <thead>
-                    <tr>
-                      <th>Payee</th>
-                      <th>Amount</th>
-                      <th>Risk</th>
-                      <th>Status</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cases.slice(0, 6).map((c) => {
-                      const st = STATUS[c.status] || [c.status, 'is-gray'];
-                      return (
-                        <tr key={c.case_id}>
-                          <td>
-                            <Link
-                              href={'/cases?case=' + encodeURIComponent(c.case_id)}
-                              className="v3-row-link"
-                            >
-                              <strong>{c.payee_name}</strong>
-                            </Link>
-                            <div className="v3-mono">
-                              {c.user_name} · {TYP[c.typology] || 'Unclassified'}
-                            </div>
-                          </td>
-                          <td>
-                            <span className="v3-amount">{inr(c.amount)}</span>
-                          </td>
-                          <td>
-                            <span className="v3-amount">{pct(c.risk_score)}</span>
-                          </td>
-                          <td>
-                            <span className={'v3-pill ' + st[1]}>{st[0]}</span>
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <Link
-                              className="v3-btn v3-btn-outline v3-btn-sm"
-                              href={'/cases?case=' + encodeURIComponent(c.case_id)}
-                            >
-                              Open
-                            </Link>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {largest && (
-              <p className="v3-mono" style={{ margin: '12px 0 0' }}>
-                Largest case:{' '}
-                <Link
-                  href={'/cases?case=' + encodeURIComponent(largest.case_id)}
-                  style={{ color: 'var(--st-teal-deep)', textDecoration: 'none', fontWeight: 600 }}
-                >
-                  {largest.payee_name}
-                </Link>{' '}
-                · {inr(largest.amount)} · {pct(largest.risk_score)} risk
-              </p>
-            )}
-          </section>
-
-          <section className="v3-card v3-card-dark" aria-labelledby="graph-h">
-            <div className="v3-card-head">
-              <div>
-                <h3 id="graph-h">Trust Graph snapshot</h3>
-                <p>Shared devices, mule hubs and linked scam rings behind the scores</p>
-              </div>
-              <Link href="/graph">Explore graph →</Link>
-            </div>
-            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 14 }}>
-              {[
-                ['Entities', graph.nodes || 0],
-                ['Edges', graph.edges || 0],
-                ['Fraud rings', graph.rings || 0],
-                ['Value at risk', compact(graph.value_at_risk || 0)],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <div className="v3-mono">{k}</div>
-                  <div
-                    style={{
-                      fontSize: 22,
-                      fontWeight: 700,
-                      letterSpacing: '-.02em',
-                      fontVariantNumeric: 'tabular-nums',
-                      marginTop: 2,
-                    }}
-                  >
-                    {v}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {(graph.top_rings || []).slice(0, 3).map((r, i) => (
-              <div
-                key={r.id || i}
-                className="v3-ring"
-                style={{ borderColor: 'rgba(255,255,255,.1)' }}
-              >
-                <span style={{ background: 'rgba(220,82,91,.2)', color: '#ffb0b6' }}>
-                  <Icon name="target" />
-                </span>
-                <div>
-                  <strong style={{ color: '#fff' }}>{r.name}</strong>
-                  <em style={{ color: 'rgba(232,237,245,.68)' }}>
-                    {r.accounts || 0} accounts · {r.reported_accounts || 0} reported ·{' '}
-                    {compact(r.value_at_risk || 0)} at risk
-                  </em>
-                </div>
-                <span className="v3-pill is-red">{r.risk_label || 'risk'}</span>
-              </div>
-            ))}
-          </section>
-        </div>
-
-        <div className="v3-col">
-          <section className="v3-card" aria-labelledby="lens-h">
-            <div className="v3-card-head">
-              <div>
-                <h3 id="lens-h">Top scam patterns</h3>
-                <p>Matched across flagged cases</p>
-              </div>
-              <Link href="/analytics">Analytics →</Link>
-            </div>
-            {typ.length === 0 ? (
-              <p className="v3-state" style={{ padding: '14px 8px' }}>
-                No typology data yet.
-              </p>
-            ) : (
-              <div className="v3-bar-list">
-                {typ.map((t, i) => (
-                  <div key={t.typology} className="v3-bar-row">
-                    <div className="v3-bar-top">
-                      <span>{t.label || TYP[t.typology] || t.typology}</span>
-                      <b>
-                        {t.count} · {compact(t.value)}
-                      </b>
-                    </div>
-                    <div className="v3-bar-track">
-                      <span
-                        className={barTone(i, t.typology)}
-                        style={{ width: Math.max(8, Math.round((t.count / maxTyp) * 100)) + '%' }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="v3-card" aria-labelledby="evidence-h">
-            <div className="v3-card-head">
-              <div>
-                <h3 id="evidence-h">Recent audit trail</h3>
-                <p>Hash-chained decision log</p>
-              </div>
-              <Link href="/audit">Full trail →</Link>
-            </div>
-            {events.length === 0 ? (
-              <p className="v3-state" style={{ padding: '14px 8px' }}>
-                No audit events yet.
-              </p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {events.slice(0, 5).map((e) => (
-                  <div
-                    key={e.seq}
-                    style={{
-                      display: 'flex',
-                      gap: 8,
-                      alignItems: 'center',
-                      fontSize: 12.5,
-                    }}
-                  >
-                    <span className="v3-mono" style={{ width: 34, flex: 'none' }}>
-                      #{e.seq}
-                    </span>
-                    <span
-                      className={
-                        'v3-pill ' +
-                        (/guardrail|block|alert/.test(e.type)
-                          ? 'is-red'
-                          : /decision|resolved/.test(e.type)
-                          ? 'is-ok'
-                          : 'is-gray')
-                      }
-                    >
-                      {EV[e.type] || e.type}
-                    </span>
-                    <span
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        color: 'var(--st-muted)',
-                      }}
-                    >
-                      {e.summary}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="v3-card">
-            <div className="v3-card-head">
-              <div>
-                <h3>Policy snapshot</h3>
-                <p>Deterministic thresholds enforced in code</p>
-              </div>
-              <Link href="/health">Health →</Link>
-            </div>
-            <div style={{ display: 'grid', gap: 9 }}>
-              {[
-                ['Release below', policy.release_below != null ? pct(policy.release_below) : '—'],
-                ['Hold range', policy.release_below != null && policy.block_above != null ? pct(policy.release_below) + ' – ' + pct(policy.block_above) : '—'],
-                ['Block at or above', policy.block_above != null ? pct(policy.block_above) : '—'],
-                ['Guardrail blocks', String(kpis.guardrail_blocks ?? 0)],
-                ['Trusted-contact alerts', String(kpis.active_alerts ?? 0)],
-              ].map(([k, v]) => (
-                <div
-                  key={k}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    justifyContent: 'space-between',
-                    fontSize: 12.5,
-                    borderBottom: '1px solid #eef0f3',
-                    paddingBottom: 8,
-                  }}
-                >
-                  <span style={{ color: 'var(--st-muted)' }}>{k}</span>
-                  <span style={{ fontWeight: 600, color: 'var(--st-primary)', fontVariantNumeric: 'tabular-nums' }}>
-                    {v}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
+          <AgentRun />
+          <small>Working prototype on simulated data. No real money moves.</small>
+        </section>
+        <section className="lp-facts lp-wrap" aria-label="Size of the problem">
+          <div><strong data-count="">₹805 crore</strong><p>lost to reported UPI fraud in FY26, up to November</p></div>
+          <div><strong data-count="">₹1,935 crore</strong><p>lost to “digital arrest” scams in 2024</p></div>
+          <div><strong>1 hour</strong><p>delay the RBI has proposed for payments above ₹10,000</p></div>
+          <small>Government figures reported by Free Press Journal (Dec 2025) and Inc42 (Mar 2025); RBI discussion paper, April 2026.</small>
+        </section>
       </div>
 
-      <footer className="v3-foot">
-        <p>
-          <strong>Kavach Trust OS</strong> · Simulated UPI environment. Policy decisions are
-          deterministic; no real funds move.
-        </p>
-        <div>
-          <Link href="/judge">Evaluation &amp; Proof</Link>
-          <Link href="/copilot">Ask Kavach AI</Link>
-          <a href="/api/audit/export?limit=500" target="_blank" rel="noopener">
-            Export Evidence ↗
-          </a>
+      <div className="lp-strip" role="group" aria-label={'Scams Kavach looks for: ' + SCAMS.join(', ')}>
+        <div aria-hidden="true">{[...SCAMS, ...SCAMS].map((x, i) => <span key={i}><Icon name="shield-check" />{x}</span>)}</div>
+      </div>
+
+      <section className="lp-sec lp-wrap" id="product">
+        <div data-rise=""><Slider title={<h2>One check for customers, fraud teams and auditors</h2>} label="Products" glide={46} className="lp-products">
+          {PRODUCTS.map(([Preview, who, title, text, href, cta]) => (
+            <li key={who}><Preview /><div><em>{who}</em><h3>{title}</h3><p>{text}</p><Link href={href}>{cta}<Icon name="arrow-right" /></Link></div></li>
+          ))}
+        </Slider></div>
+      </section>
+
+      <section className="lp-band" id="how">
+        <div className="lp-wrap">
+          <HowItWorks />
         </div>
-      </footer>
-      {toast && (
-        <div className="v3-global-toast" role="status">
-          {toast}
+      </section>
+
+      <section className="lp-sec lp-wrap lp-split">
+        <div data-rise="">
+          <h2>Ready for AI agents that pay</h2>
+          <p>AI assistants are starting to make payments for people. Kavach gives them one thing to call first, over the Model Context Protocol.</p>
+          <ul><li><Icon name="check" />An agent can ask for a check and read the result.</li><li><Icon name="check" />It cannot release a held payment or turn checks off.</li><li><Icon name="check" />If Kavach cannot be reached, the answer is “do not pay”.</li></ul>
         </div>
-      )}
+        <TypedCode />
+      </section>
+
+      <section className="lp-sec lp-wrap" id="value">
+        <h2>Work out what it is worth to you</h2>
+        <div data-rise=""><BusinessCase /></div>
+      </section>
+
+      <section className="lp-sec lp-wrap" id="results">
+        <h2>What we have measured so far</h2>
+        <div className="lp-results" data-rise="">
+          <div><strong data-count="">131 of 144</strong><p>scam payments held or blocked</p></div>
+          <div><strong data-count="">119 of 120</strong><p>genuine payments let through</p></div>
+          <div><strong>0</strong><p>genuine payments blocked; one was held for review</p></div>
+        </div>
+        <p className="lp-lead">These are 264 simulated conversations kept apart from tuning, not field results. The weakest case is a customer coached on what to say: Kavach stops about two in three of those. <Link href="/judge">Read the results, limits and pilot plan</Link></p>
+      </section>
+
+      <section className="lp-sec lp-wrap lp-faq" id="faq">
+        <h2>Questions people ask</h2>
+        <div data-rise="">{FAQ.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}<Icon name="chevron-down" /></summary><p>{a}</p></details>)}</div>
+      </section>
+
+      <div className="lp-bottom">
+        <section className="lp-end lp-wrap">
+          <div data-rise=""><h2>See it stop a scam</h2><p>It takes about a minute. Nothing to install and no sign-up.</p></div>
+          <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Start a safety check<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/judge">Read the pilot plan</Link></div>
+        </section>
+        <footer className="lp-foot lp-wrap"><span>Kavach</span><Motion /><span>A prototype by Hitansh Gopani. Not affiliated with any payment app or bank.</span></footer>
+      </div>
     </main>
   );
 }

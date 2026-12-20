@@ -126,6 +126,41 @@ jobs:
           node --check scripts/e2e_smoke.mjs
           echo "checked $count web scripts + scripts/e2e_smoke.mjs"
 
+  next-app:
+    name: Web app - build, secret scan and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KAVACH_OFFLINE: "1"
+      KAVACH_AUDIT_DB: ${{ runner.temp }}/audit.db
+      KAVACH_CASES_DB: ${{ runner.temp }}/cases.db
+      KAVACH_CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Secret scan
+        run: python scripts/secret_scan.py
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --prefix web-next
+      - name: Build
+        run: npm run build --prefix web-next
+      - name: Browser tests
+        run: |
+          python -m uvicorn kavach.api:app --port 8000 --timeout-keep-alive 75 > "$RUNNER_TEMP/api.log" 2>&1 &
+          npm start --prefix web-next > "$RUNNER_TEMP/web.log" 2>&1 &
+          for i in $(seq 60); do curl -fs localhost:3000/api/health > /dev/null && break; sleep 1; done
+          node scripts/e2e_next_smoke.mjs
+
   e2e:
     name: Browser E2E - real Chrome (manual dispatch)
     if: github.event_name == 'workflow_dispatch' && inputs.e2e

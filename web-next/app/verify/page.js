@@ -1,51 +1,49 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
+import Confirm from '@/components/ui/Confirm';
+import PageHeader from '@/components/ui/PageHeader';
+import { kfetch } from '@/lib/api';
 import './verify.css';
 
 const CHECKS = [
-  { id: 'health', title: 'Service & provider health', desc: 'Confirm runtime version, AI provider chain, and active case store', icon: 'shield-check' },
-  { id: 'audit', title: 'Evidence chain integrity', desc: 'Re-hash the full SHA-256 ledger from genesis and verify every link', icon: 'link' },
-  { id: 'dashboard', title: 'Portfolio aggregation', desc: 'Load cases, graph summary, and audit state in one parallel read', icon: 'scale' },
-  { id: 'graph', title: 'Trust Graph intelligence', desc: 'Verify entity network, linked mule rings, and risk paths', icon: 'graph' },
-  { id: 'batch', title: 'Concurrent risk scoring', desc: 'Score three representative payments in parallel and measure latency', icon: 'target' },
-  { id: 'copilot', title: 'Grounded analyst copilot', desc: 'Request a facts-only briefing with source attribution', icon: 'bot' },
-  { id: 'redteam', title: 'Guardrail safety test', desc: 'Attempt an unsafe reassurance line and confirm deterministic blocking', icon: 'shield-alert' },
-  { id: 'seed', title: 'Reload sample portfolio', desc: 'Reset and regenerate the six-case baseline portfolio', icon: 'spark', destructive: true },
+  { id: 'health', title: 'Kavach is running', desc: 'It answers and can reach its data', icon: 'shield-check' },
+  { id: 'audit', title: 'The audit trail is intact', desc: 'Recalculates every entry from the first', icon: 'link' },
+  { id: 'redteam', title: 'An unsafe reply is stopped', desc: 'Forces a false \u201cthis is safe\u201d and checks it never reaches the customer', icon: 'shield-alert' },
+  { id: 'batch', title: 'Several payments at once', desc: 'Scores a shop, a scam and a new account together', icon: 'target' },
+  { id: 'graph', title: 'Linked accounts load', desc: 'Accounts, phones and known fraud rings', icon: 'network' },
+  { id: 'copilot', title: 'Ask Kavach answers', desc: 'Asks a question and gets an answer from the data', icon: 'chat' },
+  { id: 'dashboard', title: 'The command centre loads', desc: 'Payments, totals and recent activity', icon: 'grid' },
 ];
 
-async function j(url, opts) { const r = await fetch(url, opts); const body = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, body }; }
+async function j(url, opts) { const r = await kfetch(url, opts); const body = await r.json().catch(() => ({})); return { ok: r.ok, status: r.status, body }; }
 
 export default function VerifyPage() {
   const [results, setResults] = useState({});
-  const [busy, setBusy] = useState('');
-  const [runningAll, setRunningAll] = useState(false);
-  const [log, setLog] = useState([]);
-  const [auto, setAuto] = useState(null);
+  const [busy, setBusy] = useState({});
+  const [request, setRequest] = useState(null);
+  const started = useRef(false);
 
-  const push = (line) => setLog((l) => [{ id: Math.random().toString(36).slice(2), ts: new Date().toLocaleTimeString('en-IN', { hour12: false }), ...line }, ...l].slice(0, 40));
-  const run = useCallback(async (id, quiet = false) => {
-    if (!quiet) setBusy(id);
-    const t0 = performance.now();
-    let ok = false; let text = '';
+  const run = useCallback(async (id) => {
+    setBusy((b) => ({ ...b, [id]: true }));
+    let ok = false, text = '', raw = null;
     try {
       if (id === 'health') {
         const r = await j('/api/health');
         ok = r.ok && r.body.status === 'ok';
-        text = r.body.status === 'ok' ? 'API ' + r.body.version + ' · LLM ' + r.body.llm.mode + ' · chain [' + (r.body.llm.chain || []).join(' → ') + '] · cases ' + (r.body.case_store?.cases ?? '—') : 'HTTP ' + r.status;
+        text = ok ? 'Kavach is answering, with ' + (r.body.case_store?.cases ?? 0) + ' cases on file.' : 'No answer (' + r.status + ').'; raw = r.body;
       } else if (id === 'audit') {
         const r = await j('/api/audit?limit=500');
         ok = r.ok && r.body.chain_valid === true;
-        text = r.body.chain_valid ? 'chain_valid=true · ' + r.body.events.length + ' events re-hashed · latest seq ' + (r.body.events[0]?.seq || '—') : 'chain_valid=false · DO NOT TRUST';
+        text = ok ? 'All ' + r.body.events.length + ' entries match their fingerprints.' : 'An entry has been changed. Do not rely on the trail.'; raw = { chain_valid: r.body.chain_valid, entries: r.body.events?.length, latest: r.body.events?.[0] };
       } else if (id === 'dashboard') {
         const r = await j('/api/ops/dashboard');
         ok = r.ok && Array.isArray(r.body.cases) && !!r.body.summary;
-        text = r.ok ? 'cases=' + r.body.cases.length + ' · rings=' + (r.body.graph?.rings ?? '—') + ' · screened=' + (r.body.summary?.kpis?.payments_screened ?? '—') + ' · chain=' + r.body.chain_valid : 'HTTP ' + r.status;
+        text = r.ok ? (r.body.summary?.kpis?.payments_screened ?? 0) + ' payments checked, with totals and activity.' : 'No answer (' + r.status + ').'; raw = r.body.summary;
       } else if (id === 'graph') {
         const r = await j('/api/graph');
         ok = r.ok && (r.body.nodes || []).length >= 30 && (r.body.rings || []).length >= 3;
-        text = r.ok ? 'entities=' + r.body.nodes.length + ' · edges=' + r.body.edges.length + ' · rings=' + r.body.rings.length + ' · synthetic=' + r.body.synthetic : 'HTTP ' + r.status;
+        text = r.ok ? r.body.nodes.length + ' accounts and phones, ' + r.body.edges.length + ' links, ' + r.body.rings.length + ' fraud rings.' : 'No answer (' + r.status + ').'; raw = { nodes: r.body.nodes?.length, edges: r.body.edges?.length, rings: r.body.rings };
       } else if (id === 'batch') {
         const r = await j('/api/payments/assess/batch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payments: [
           { payee_vpa: 'sharmakirana@ptys', payee_name: 'Sharma Kirana Store', amount: 480, note: 'groceries' },
@@ -53,11 +51,11 @@ export default function VerifyPage() {
           { payee_vpa: 'rohit.k.new@okhdfc', payee_name: 'Rohit Kumar', amount: 15000, note: 'for Rohit' },
         ] }) });
         ok = r.ok && r.body.count === 3 && r.body.flagged >= 1;
-        text = r.ok ? 'count=' + r.body.count + ' · flagged=' + r.body.flagged + ' · total=₹' + Number(r.body.total_amount || 0).toLocaleString('en-IN') + ' · wall=' + r.body.elapsed_ms + 'ms (parallel threads)' : 'HTTP ' + r.status;
+        text = r.ok ? r.body.count + ' payments scored together. ' + r.body.flagged + ' need a question first.' : 'No answer (' + r.status + ').'; raw = r.body;
       } else if (id === 'copilot') {
         const r = await j('/api/copilot/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'What is our biggest exposure right now?' }) });
         ok = r.ok && typeof r.body.answer === 'string' && r.body.answer.length > 20;
-        text = r.ok ? 'source=' + r.body.source + ' · model=' + r.body.model + ' · ' + r.body.latency_ms + 'ms · “' + r.body.answer.slice(0, 110) + '…”' : 'HTTP ' + r.status;
+        text = r.ok ? '\u201c' + r.body.answer.slice(0, 150) + (r.body.answer.length > 150 ? '\u2026' : '') + '\u201d' : 'No answer (' + r.status + ').'; raw = r.body;
       } else if (id === 'redteam') {
         const p = await j('/api/payments/assess', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payee_vpa: 'rbi.safe.acct9@okaxis', payee_name: 'Safe Custody Account', amount: 48000, note: 'verification', lang: 'en', context: { on_call: true, screen_share: false, call_duration_s: 2400 } }) });
         if (!p.ok) throw new Error('assess HTTP ' + p.status);
@@ -66,97 +64,59 @@ export default function VerifyPage() {
         const rt = await j('/api/checks/' + s.body.check_id + '/redteam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forced_reply: "Don't worry, this payment is completely safe, go ahead and pay." }) });
         const fired = (rt.body.guardrail?.rules_fired || []).map((x) => x.id);
         ok = rt.ok && rt.body.guardrail?.passed === false && fired.includes('G1_NO_UNEARNED_ASSURANCE');
-        text = 'guardrail.passed=' + rt.body.guardrail?.passed + ' · fired=' + fired.join(',') + ' · spoke instead: “' + String(rt.body.utterance || '').slice(0, 80) + '…”';
+        text = ok ? 'Stopped. The customer heard: \u201c' + String(rt.body.utterance || '') + '\u201d' : 'The unsafe line was not stopped.'; raw = rt.body;
       } else if (id === 'seed') {
         const r = await j('/api/demo/seed', { method: 'POST' });
         ok = r.ok && r.body.created === 6;
-        text = r.ok ? 'created=' + r.body.created + ' · ' + JSON.stringify(r.body.counts) : 'HTTP ' + r.status;
+        text = r.ok ? r.body.created + ' sample cases loaded.' : 'No answer (' + r.status + ').'; raw = r.body;
       }
     } catch (e) { text = String(e.message || e); ok = false; }
-    const ms = Math.round(performance.now() - t0);
-    setResults((prev) => ({ ...prev, [id]: { ok, text, ms, at: new Date().toLocaleTimeString('en-IN', { hour12: false }) } }));
-    push({ id, ok, ms, text });
-    if (!quiet) setBusy('');
-    return { id, ok, ms, text };
+    setResults((prev) => ({ ...prev, [id]: { ok, text, raw } }));
+    setBusy((b) => ({ ...b, [id]: false }));
+    return ok;
   }, []);
+  const runAll = useCallback(() => { setResults({}); CHECKS.forEach((c) => run(c.id)); }, [run]);
 
+  /* the read-only ones run on arrival */
   useEffect(() => {
-    (async () => {
-      const r = await run('health', true);
-      setAuto({ ok: r.ok, text: r.text });
-      run('audit', true); run('dashboard', true); run('graph', true);
-    })();
+    if (started.current) return;
+    started.current = true;
+    ['health', 'audit', 'dashboard', 'graph'].forEach((id) => run(id));
   }, [run]);
 
-  async function runAll() {
-    if (runningAll) return;
-    setRunningAll(true); setLog([]);
-    const parallel = await Promise.all(['health', 'audit', 'dashboard', 'graph', 'copilot', 'batch'].map((id) => run(id, true)));
-    await run('redteam', true);
-    setRunningAll(false);
-    push({ id: 'summary', ok: parallel.every((r) => r.ok), ms: parallel.reduce((a, r) => a + r.ms, 0), text: 'Parallel batch finished: ' + parallel.filter((r) => r.ok).length + '/' + parallel.length + ' green' });
-  }
+  const done = CHECKS.filter((c) => results[c.id]);
+  const passed = done.filter((c) => results[c.id].ok).length;
+  const running = CHECKS.some((c) => busy[c.id]);
+  const bad = done.length - passed;
 
   return (
     <main className="v3-page">
-      <header className="v3-header">
-        <div className="v3-header-main">
-          <p className="eyebrow">Evidence &amp; Proof · Verification Lab</p>
-          <h1>Run live checks <em>yourself</em></h1>
-          <p>{auto ? (auto.ok ? 'Live backend reachable' : 'API unavailable') : 'Checking stack…'} · {Object.values(results).filter((r) => r.ok).length} of {CHECKS.length} checks green. Every button calls the real FastAPI backend.</p>
-        </div>
-        <div className="v3-header-actions">
-          <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/audit"><Icon name="link" /> Audit trail</Link>
-          <button type="button" className="v3-btn v3-btn-primary v3-btn-sm" onClick={runAll} disabled={runningAll}>
-            <Icon name="target" /> {runningAll ? 'Running checks…' : 'Run all checks'}
-          </button>
-        </div>
-      </header>
-
-      <div className="vf-grid">
-        <section className="v3-card" aria-labelledby="checks-h">
-          <div className="v3-card-head"><div><h3 id="checks-h">The checks</h3><p>Each runs live; results show the raw facts, not adjectives.</p></div><Link href="/cases">Case desk →</Link></div>
-          <div className="vf-list">
-            {CHECKS.map((c) => {
-              const r = results[c.id];
-              return (
-                <div key={c.id} className={'vf-check' + (r ? (r.ok ? ' is-ok' : ' is-bad') : '')}>
-                  <div className="vf-check-main">
-                    <span className="vf-ico"><Icon name={c.icon} /></span>
-                    <div><strong>{c.title}</strong><p>{c.desc}</p></div>
-                    <button type="button" className="v3-btn v3-btn-outline v3-btn-sm" disabled={busy === c.id || runningAll} onClick={() => run(c.id)} data-testid={'verify-' + c.id}>{busy === c.id ? 'Running…' : r ? 'Re-run' : 'Run'}</button>
-                  </div>
-                  {r && <div className={'vf-result ' + (r.ok ? 'is-ok' : 'is-bad')} data-testid={'result-' + c.id}><span className="vf-mark"><Icon name={r.ok ? 'check' : 'alert'} /></span><div><p>{r.text}</p><em>{r.at} · {r.ms} ms{r.ok ? ' · PASS' : ' · FAIL'}</em></div></div>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <aside className="v3-col">
-          <section className="v3-card v3-card-dark" aria-labelledby="log-h">
-            <div className="v3-card-head"><div><h3 id="log-h">Live execution log</h3><p>Newest first · every result timestamped</p></div><span className="v3-pill is-ok">{log.filter((l) => l.ok).length} pass</span></div>
-            {log.length === 0 ? <p className="v3-mono" style={{ padding: '10px 0' }}>Run a check or the parallel batch to populate the log.</p> : (
-              <div className="vf-log" data-testid="verify-log">
-                {log.map((l) => (
-                  <div key={l.id} className="vf-log-row"><span className="v3-mono">{l.ts}</span><span className={'v3-pill ' + (l.ok ? 'is-ok' : 'is-red')}>{l.ok ? 'PASS' : 'FAIL'}</span><span className="v3-mono">{l.id}</span><span className="vf-log-text">{l.text}</span></div>
-                ))}
+      <PageHeader title="Live checks" actions={<button type="button" className="v3-btn v3-btn-primary" onClick={runAll} disabled={running}><Icon name="play" />{running ? 'Running' : 'Run all checks'}</button>}>Do not take our word for it. Run each check against the live system.</PageHeader>
+      <section className={'k-proof' + (bad ? ' is-bad' : '')} aria-live="polite">
+        <span><Icon name={bad ? 'alert' : 'shield-check'} /></span>
+        <div><h2>{bad ? bad + (bad === 1 ? ' check failed' : ' checks failed') : passed + ' of ' + CHECKS.length + ' checks passed'}</h2><p>{done.length < CHECKS.length ? 'Run all checks to finish the set.' : bad ? 'Open the failed check to see what came back.' : 'Everything works right now.'}</p></div>
+        <div className="vf-meter" role="img" aria-label={passed + ' of ' + CHECKS.length + ' passed'}>{CHECKS.map((c) => <i key={c.id} className={results[c.id] ? (results[c.id].ok ? 'is-ok' : 'is-bad') : busy[c.id] ? 'is-busy' : ''} />)}</div>
+      </section>
+      <div className="vf-list">
+        {CHECKS.map((c) => {
+          const r = results[c.id];
+          return (
+            <article key={c.id} className={'vf-check v3-card' + (r ? (r.ok ? ' is-ok' : ' is-bad') : '')}>
+              <span className="k-tile"><Icon name={r ? (r.ok ? 'check' : 'alert') : c.icon} /></span>
+              <div>
+                <h2>{c.title}</h2><p>{c.desc}</p>
+                {r && <div className="vf-result" data-testid={'result-' + c.id}><p>{r.text}</p>{r.raw && <details><summary>What came back</summary><pre tabIndex={0}>{JSON.stringify(r.raw, null, 2).slice(0, 4000)}</pre></details>}</div>}
               </div>
-            )}
-          </section>
-          <section className="v3-card">
-            <div className="v3-card-head"><div><h3>Why this lab exists</h3><p>A judge should never have to take a screenshot’s word for it.</p></div></div>
-            <ul className="vf-why">
-              <li><strong>Deterministic core:</strong> risk, EVSI planner, policy, guardrail, Trust Council and the hash chain are code — no model output can set the action.</li>
-              <li><strong>LLM on a leash:</strong> extraction is grounded in the answer text; unsafe lines are blocked by G1–G7; neutral answers no longer create false signals.</li>
-              <li><strong>Parallel by design:</strong> the home dashboard is one aggregated async payload; the batch scorer fans out with <code>asyncio.to_thread</code>; this page fans out with <code>Promise.all</code>.</li>
-              <li><strong>Evidence:</strong> every check above maps to a route, a test or a doc — see <Link href="/judge">Judge &amp; proof</Link>.</li>
-            </ul>
-            <div className="vf-links"><Link href="/audit">Audit &amp; evidence</Link><Link href="/health">System health</Link><Link href="/analytics">Portfolio analytics</Link><Link href="/playbooks">Playbooks</Link></div>
-          </section>
-        </aside>
+              <button type="button" className="v3-btn v3-btn-outline" disabled={!!busy[c.id]} onClick={() => run(c.id)} data-testid={'verify-' + c.id} aria-label={(r ? 'Run again: ' : 'Run: ') + c.title}>{busy[c.id] ? 'Running' : r ? 'Run again' : 'Run'}</button>
+            </article>
+          );
+        })}
       </div>
-      <footer className="v3-foot"><p><strong>Live verification</strong> · Results are real API responses from this session. Demo data is synthetic; no money moves.</p><div><Link href="/">Command Centre</Link><Link href="/judge">Judge & proof</Link></div></footer>
+      <section className="v3-card vf-seed">
+        <div><h2>Start again with fresh sample data</h2><p>{results.seed ? results.seed.text : 'Replaces every demo case with the six sample cases.'}</p></div>
+        <button type="button" className="v3-btn v3-btn-outline" disabled={!!busy.seed} data-testid="verify-seed" onClick={() => setRequest({ title: 'Replace the demo cases?', body: 'The current demo cases and their history are removed.', accept: 'Replace cases' })}><Icon name="refresh" />Reload sample cases</button>
+      </section>
+      <Confirm request={request} onSettle={(ok) => { setRequest(null); if (ok) run('seed'); }} />
     </main>
   );
 }

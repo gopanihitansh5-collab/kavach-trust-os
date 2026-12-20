@@ -270,7 +270,7 @@ try {
 
   /* 7 · Trust Operations case file via the graph link */
   beginScene("Trust Operations · open the case");
-  const opsLink = page.locator("a:has-text('Open in Trust Operations'), a:has-text('Open the full network')").first();
+  const opsLink = page.locator("a:has-text('Open in Case desk'), a:has-text('Open the full network')").first();
   await hoverClick(opsLink, { hold: 1400, settle: 200 }).catch(async () => {
     await page.goto(UI + "/", { waitUntil: "domcontentloaded" });
     await pause(2000);

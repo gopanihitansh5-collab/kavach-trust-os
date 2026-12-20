@@ -115,22 +115,22 @@ class AuditLog:
             rows = con.execute("SELECT * FROM events ORDER BY seq DESC LIMIT ?", (limit,)).fetchall()
         finally:
             con.close()
-        out = []
-        for row in rows:
-            out.append(
-                {
-                    "seq": row["seq"],
-                    "ts": row["ts"],
-                    "type": row["type"],
-                    "payment_id": row["payment_id"],
-                    "check_id": row["check_id"],
-                    "summary": row["summary"],
-                    "data": json.loads(row["data"] or "{}"),
-                    "prev_hash": row["prev_hash"],
-                    "hash": row["hash"],
-                }
-            )
-        return out
+        return [self._event(row) for row in rows]
+
+    @staticmethod
+    def _event(row: Any) -> dict[str, Any]:
+        return {**{k: row[k] for k in ("seq", "ts", "type", "payment_id", "check_id", "summary", "prev_hash", "hash")},
+                "data": json.loads(row["data"] or "{}")}
+
+    def events_for(self, payment_id: str | None, check_id: str | None) -> list[dict[str, Any]]:
+        """Every event of one case, oldest first."""
+        con = self._connect()
+        try:
+            rows = con.execute("SELECT * FROM events WHERE (payment_id = ? AND ? != '') OR (check_id = ? AND ? != '') ORDER BY seq",
+                               (payment_id, payment_id or "", check_id, check_id or "")).fetchall()
+            return [self._event(r) for r in rows]
+        finally:
+            con.close()
 
     def seqs_for(self, payment_id: str | None, check_id: str | None) -> list[int]:
         """Every event of one case, however far back it is."""

@@ -11,7 +11,7 @@ conversation with memory.  Strict JSON API:
 
 Errors are {"detail": "..."} with 400 (bad input), 404 (unknown session), 409 (session finished).
 
-Run:  python -m voice.server            (needs pipecat, faster-whisper, piper-tts, fastapi)
+Run:  python -m voice.server            (pip install -r voice/requirements.txt)
 """
 from __future__ import annotations
 
@@ -148,7 +148,8 @@ async def turn(body: TurnRequest) -> dict[str, Any]:
     audio_pcm, rate = await services.synthesize(result["utterance"], session.lang)
     return {
         "session_id": body.session_id,
-        "transcript": transcript,
+        "transcript": result["transcript"],
+        "voxgate": result["voxgate"],
         "reply": {
             "text": result["utterance"],
             "audio_b64": base64.b64encode(pcm16_to_wav(audio_pcm, rate)).decode("ascii"),

@@ -22,9 +22,11 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 
 | Surface | URL | What it is |
 |---|---|---|
-| **Trust Operations Center** | http://localhost:3000/ | React/Next.js fraud-ops cockpit: 6 KPI cards, persistent case pipeline, explainable risk, beneficiary graph, Trust Council trace, case actions, AI brief, copilot, playbook library, audit evidence |
-| **Customer check** | http://localhost:3000/customer | English-first phone flow (Hindi optional): grocery release, digital-arrest block, hold → cancel/release, KYC fraud, red-team guardrail |
-| **Judge & proof** | http://localhost:3000/judge | One-click live verification, proof table, rubric mapping, honest limits, Stitch design reference, evidence links |
+| **Landing page** | http://localhost:3000/ | What Kavach is worth to a payment app, with a live run of the agents and a business-case calculator |
+| **Command centre** | http://localhost:3000/ops | What needs a decision now, with patterns, rings and recent activity |
+| **Case desk** | http://localhost:3000/cases | Case list and detail, hold actions, agent investigation, evidence, downloadable decision receipt |
+| **Safety check** | http://localhost:3000/customer | The customer's phone in English, Hindi or Marathi, by tapping, typing or speaking, beside what the bank sees |
+| **Results and pilot** | http://localhost:3000/judge | Measured results, what is built and what is simulated, pilot gates and stop rules |
 | **Trust Graph** | http://localhost:3000/graph | Interactive network explorer: 35 entities, 6 shared handsets, 3 fraud rings, mule hubs → shells → cash-out points, evidence paths, `?case=<case_id>` focus mode ([docs/TRUST_GRAPH.md](docs/TRUST_GRAPH.md)) |
 | **API / legacy fallback** | http://127.0.0.1:8000 | FastAPI v2.0.0 API; the original static demo + Trust Operations fallback at / and /ops.html |
 
@@ -63,6 +65,33 @@ Kavach is now a **Next.js + FastAPI trust layer** with three surfaces:
 > Sections below this point describe the V1 deterministic core and the original research/pitch material; they remain accurate for the risk model, signal weights, guardrail, decision policy and audit. Where V1 text says "8 endpoints" or "94 tests", read the V2 docs above for the current surface (28 routes, 189 tests + 1 skipped, plus browser E2E).
 
 ---
+
+## Decision receipts and paying agents
+
+Every case has a receipt (`GET /api/cases/{case_id}/receipt`, or **Receipt** on the case desk). Anyone can check it offline:
+
+```bash
+python -m kavach.receipt kavach-receipt-<case_id>.json
+```
+
+The check proves the events match their hashes. To prove the hashes are the bank's own, compare `head` with a separately stored audit anchor.
+
+An AI agent that can pay on somebody's behalf can ask Kavach first, over the Model Context Protocol (stdio):
+
+```json
+{ "mcpServers": { "kavach": { "command": "python", "args": ["-m", "kavach.mcp_server"], "env": { "KAVACH_API_URL": "http://127.0.0.1:8000" } } } }
+```
+
+It offers `check_payment`, `get_case` and `get_receipt`. There is deliberately no tool to release a hold or pause checks, and an unreachable API reads as "do not pay".
+
+## Tests
+
+```bash
+bash scripts/test_fast.sh               # API and policy tests, three parts in parallel
+node scripts/e2e_next_smoke.mjs         # browser tests against a running app and a test database
+```
+
+Set `KAVACH_DATABASE_URL` to use PostgreSQL (Neon works) instead of local SQLite files.
 
 ## Quickstart (manual, if you do not use start.py)
 

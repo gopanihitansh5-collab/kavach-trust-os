@@ -14,7 +14,6 @@ const nextConfig = {
     return [
       { source: '/api/:path*', destination: API_ORIGIN + '/api/:path*' },
       { source: '/voice/:path*', destination: VOICE_ORIGIN + '/voice/:path*' },
-      { source: '/ops', destination: '/' },
     ];
   },
 };

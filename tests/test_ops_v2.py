@@ -527,7 +527,7 @@ def test_copilot_offline_exposure_answer_is_grounded_in_the_portfolio(client):
     assert isinstance(body["answer"], str) and body["answer"].strip()
     assert body["answer"].startswith("Open exposure is " + plain_rupees(exposure)), body["answer"]
     assert ("%d active case" % len(active)) in body["answer"]
-    assert ("%d case(s) worth %s are currently on hold" % (len(held), plain_rupees(held_value))) in body["answer"]
+    assert ("%d payment%s worth %s on hold" % (len(held), "" if len(held) == 1 else "s", plain_rupees(held_value))) in body["answer"]
     assert isinstance(body["evidence"], list) and body["evidence"]
     assert all(isinstance(item, str) and item.strip() for item in body["evidence"])
     assert plain_rupees(exposure) in body["evidence"][0]
@@ -579,7 +579,7 @@ def test_copilot_uses_the_selected_case_context(client):
     case, _flow = blocked_case(client)
     body = copilot(client, "Why was this case blocked?", case_id=case["case_id"]).json()
     assert body["source"] == "deterministic"
-    assert body["answer"].startswith(case["case_id"] + ":"), body["answer"]
+    assert body["answer"].startswith(case["payee_name"]) and case["case_id"] in body["answer"], body["answer"]
     assert "blocked" in body["answer"]
     assert "₹48,000" in body["answer"]
     assert "Next action:" in body["answer"]
@@ -591,6 +591,9 @@ def test_copilot_uses_the_selected_case_context(client):
     portfolio = copilot(client, "Why was this case blocked?").json()
     assert portfolio["source"] == "deterministic"
     assert case["case_id"] not in portfolio["answer"]
+    # Naming the payee is enough to get that payee's case and the reasons.
+    named = copilot(client, f"Why was {case['payee_name']} flagged?").json()
+    assert case["case_id"] in named["answer"] and "Main reasons:" in named["answer"]
 
 
 def test_copilot_validates_the_question_and_case_id(client):
