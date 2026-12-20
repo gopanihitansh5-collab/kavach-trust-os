@@ -23,7 +23,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
-from . import services
+# Load the repo .env before importing services (the TTS provider reads env at import time).
+from kavach.config import settings  # noqa: F401
+from . import services, voxgate
 from .audio import decode_to_pcm16, pcm16_to_wav
 from .session import SCENARIOS, USER, VoiceRegistry
 
@@ -80,6 +82,7 @@ async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "agent": {"engine": "kavach", "languages": ["hi", "en"], "max_turns": 4},
+        "voxgate": voxgate.pack_summary(),
         **services.info(),
         "scenarios": list(SCENARIOS),
     }

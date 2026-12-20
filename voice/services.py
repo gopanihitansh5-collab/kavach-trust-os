@@ -18,6 +18,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+try:
+    from dotenv import load_dotenv as _load_dotenv
+    from pathlib import Path as _Path
+    _load_dotenv(_Path(__file__).resolve().parent.parent / ".env")
+except Exception:
+    pass
+
 _VOICES = {
     "hi": os.getenv("KAVACH_VOICE_HI", "hi_IN-priyamvada-medium"),
     "en": os.getenv("KAVACH_VOICE_EN", "en_US-amy-medium"),
@@ -82,6 +89,27 @@ async def transcribe(pcm16: bytes, lang: str) -> str:
 
 _TTS_CACHE: dict[tuple[str, str], tuple[bytes, int]] = {}
 _TTS_CACHE_MAX = 128
+
+
+async def _elevenlabs_synthesize(text: str, lang: str) -> tuple[bytes, int]:
+    """Render PCM16 22.05 kHz via ElevenLabs.  Raises on any provider failure."""
+    import httpx
+
+    if not ELEVENLABS_API_KEY:
+        raise RuntimeError("ELEVENLABS_API_KEY not configured")
+    key = "hi" if lang == "hi" else "en"
+    voice_id = ELEVENLABS_VOICES[key]
+    url = "https://api.elevenlabs.io/v1/text-to-speech/" + voice_id + "?output_format=pcm_22050"
+    payload = {
+        "text": text,
+        "model_id": ELEVENLABS_MODEL,
+        "voice_settings": {"stability": 0.45, "similarity_boost": 0.75},
+    }
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        r = await client.post(url, headers={"xi-api-key": ELEVENLABS_API_KEY, "Content-Type": "application/json"}, json=payload)
+    if r.status_code != 200 or not r.content:
+        raise RuntimeError("elevenlabs HTTP " + str(r.status_code))
+    return bytes(r.content), 22050
 
 
 async def synthesize(text: str, lang: str) -> tuple[bytes, int]:

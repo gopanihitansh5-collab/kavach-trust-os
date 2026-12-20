@@ -1,12 +1,14 @@
 import './globals.css';
 import './ops.css';
 import './stitch.css';
+import './v3.css';
 import Sprite from '@/components/Sprite';
 import AppNav from '@/components/AppNav';
+import TopBar from '@/components/TopBar';
 
 export const metadata = {
-  title: 'Kavach · Trust OS for UPI payments',
-  description: 'Kavach checks risky UPI payments before the money leaves: explainable risk, an adaptive safety conversation, a Trust Council investigation, deterministic policy and a hash-chained audit trail.',
+  title: 'Kavach Trust OS — stop the scam, not the payment',
+  description: 'Pre-payment trust layer for UPI: explainable risk, adaptive checks, a Trust Council, a live beneficiary graph, deterministic policy and tamper-evident evidence.',
   icons: { icon: '/icon.svg' },
 };
 
@@ -16,6 +18,7 @@ export default function RootLayout({ children }) {
       <body>
         <Sprite />
         <AppNav />
+        <TopBar />
         {children}
       </body>
     </html>

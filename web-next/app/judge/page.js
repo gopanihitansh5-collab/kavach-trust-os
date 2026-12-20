@@ -68,18 +68,55 @@ export default function JudgePage() {
   const R = ({ k }) => results[k] ? <div className={'jg-result ' + (results[k].ok ? 'is-ok' : 'is-err')}><Icon name={results[k].ok ? 'check' : 'alert'} /><span>{results[k].text}</span></div> : null;
   return (
     <main className="jg-page">
-      <header className="jg-hero">
-        <p className="eyebrow is-gold">Judge &amp; proof</p>
-        <h1>Kavach checks the <em>why</em> before the money leaves.</h1>
-        <p className="jg-lede">A pre-payment trust layer for UPI: an explainable risk graph, an adaptive conversation that asks the question that moves the decision, a six-specialist Trust Council, deterministic policy and a tamper-evident audit trail — wrapped in a real Next.js customer and operations experience.</p>
-        <div className="jg-actions">
-          <Link className="btn btn-gold" href="/">Open Trust Operations</Link>
-          <Link className="btn btn-outline" href="/customer">Try the customer check</Link>
-          <a className="btn btn-outline" href="/api/health" target="_blank" rel="noopener">API health ↗</a>
-          <a className="btn btn-outline" href="/api/audit/export?limit=500" target="_blank" rel="noopener">Audit export ↗</a>
+      <header className="v3-header">
+        <div className="v3-header-main">
+          <p className="eyebrow">Verification · Evaluation &amp; Proof</p>
+          <h1>Business case, controls &amp; <em>live proof</em></h1>
+          <p>Why Paytm needs a pre-payment trust layer now, how the de-risked 45-day pilot works, and live checks against the running backend.</p>
         </div>
-        <div className="jg-hero-meta"><span><Icon name="shield-check" /> Real backend, not mocked</span><span><Icon name="bot" /> NVIDIA NIM live + deterministic fallback</span><span><Icon name="lock" /> Synthetic data only</span><span><Icon name="spark" /> Stitch-generated design direction</span></div>
+        <div className="v3-header-actions">
+          <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/customer"><Icon name="user" /> Customer flow</Link>
+          <a className="v3-btn v3-btn-outline v3-btn-sm" href="/api/audit/export?limit=500&redact=1" target="_blank" rel="noopener"><Icon name="lock" /> Redacted export</a>
+          <Link className="v3-btn v3-btn-primary v3-btn-sm" href="/verify"><Icon name="target" /> Verification Lab</Link>
+        </div>
       </header>
+
+      <section className="jg-section" style={{ marginTop: 6 }} aria-labelledby="biz-h">
+        <div className="jg-head">
+          <div>
+            <p className="eyebrow">Executive brief</p>
+            <h2 id="biz-h">Why Paytm wins with Kavach — and how the pilot stays low risk</h2>
+            <p>Stop persuasion fraud before PIN entry while keeping genuine transfers friction-free. Facts, estimates, and hypotheses are labelled explicitly.</p>
+          </div>
+          <span className="jg-stamp">Pre-pilot</span>
+        </div>
+        <div className="jg-stack">
+          <div>
+            <h3>Why now (market &amp; policy)</h3>
+            <ul>
+              <li><strong>Persuasion bypasses PIN/OTP:</strong> ~₹805 cr reported UPI fraud to Nov FY26; ₹1,935 cr digital-arrest losses in 2024 <em>(FACT)</em>.</li>
+              <li><strong>Risk-based friction:</strong> RBI&apos;s April 2026 proposal introduces a 1-hour hold above ₹10,000; Kavach decides which ~5% truly need friction so ~95% clear untouched.</li>
+              <li><strong>Wallet relaunch trust:</strong> Stored balances grow faster when users feel visibly protected inside Paytm&apos;s 8.5 cr MTU ecosystem.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Win-win value exchange</h3>
+            <ul>
+              <li><strong>Growth &amp; GMV:</strong> Preserves payment completion instead of losing honest customers to blanket delays.</li>
+              <li><strong>Risk &amp; Compliance:</strong> Deterministic policy decisions (never LLM-decided), Case Desk, and tamper-evident redacted evidence.</li>
+              <li><strong>B2B upside via Pi:</strong> Tiered licensing hypothesis — ₹8–25/high-risk user/yr or ₹1.5–3.5/check at ≤₹1.2 target cost at scale <em>(HYPOTHESIS)</em>.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>45-day controlled pilot</h3>
+            <ul>
+              <li><strong>Scope &amp; ask:</strong> 50k opt-in treatment vs 50k control · ₹15–20 lakh at-cost budget <em>(ESTIMATE)</em>.</li>
+              <li><strong>Success bar (Day 75 read):</strong> ≥40% reduction in confirmed fraud loss per 10k users, &lt;1.5% abandonment, &lt;30 s check (p90), zero guardrail escapes.</li>
+              <li><strong>Hard kill rule:</strong> Stop immediately if loss reduction &lt;20% at final read or abandonment exceeds &gt;3% in any weekly review.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <section className="jg-section" aria-labelledby="verify-h">
         <div className="jg-head"><div><p className="eyebrow">Verify it yourself</p><h2 id="verify-h">Sixty seconds, no sign-up, no setup.</h2><p>Every button hits the live FastAPI backend through the Next.js same-origin proxy. Nothing here is a pre-recorded result.</p></div><span className="jg-stamp">Live checks</span></div>
@@ -147,31 +184,20 @@ export default function JudgePage() {
           <div className="jg-limit"><Icon name="alert" /><div><strong>Not a bank or payment rail</strong><p>No real money moves, no Paytm/NPCI integration, no PIN or OTP collection. “Block”, “hold” and “alert” are simulated lifecycle actions in the demo.</p></div></div>
           <div className="jg-limit"><Icon name="alert" /><div><strong>No production certification</strong><p>No SOC 2, ISO 27001, PCI or DPDP audit. The enterprise readiness doc maps real controls and explicitly labels the roadmap (RBAC/SSO/KMS/SIEM/DR).</p></div></div>
           <div className="jg-limit"><Icon name="alert" /><div><strong>LLM limits</strong><p>TokenRouter free is slow (6–15 s) and used only as a fallback; deterministic templates keep the product working offline. Live speech is local-only in a separate Pipecat process.</p></div></div>
-          <div className="jg-limit"><Icon name="alert" /><div><strong>Rattle is not integrated</strong><p>The anthropics/rattle research preview is a formally verified Rust-like language, not a stable library or Python runtime. We reviewed it for proof-carrying policy ideas, but using it would add an unaudited toolchain and delay the product; our evidence is runtime verification (tests, hash chain, audit export), not formal proof.</p></div></div>
           <div className="jg-limit"><Icon name="alert" /><div><strong>Public deployment</strong><p>The Next.js UI and FastAPI backend are verified locally. Vercel deployment config is prepared; durable cloud cases need the Neon wiring that is documented but not enabled in this prototype.</p></div></div>
         </div>
       </section>
 
-      <section className="jg-section" aria-labelledby="craft-h">
-        <div className="jg-head"><div><p className="eyebrow">Design &amp; craft</p><h2 id="craft-h">Stitch direction, built in Next.js</h2><p>The visual direction was generated with the Google Stitch API key, then implemented as a real React/Next.js interface. NVIDIA vision models were used for visual QA. The generated reference is kept as evidence, not shipped as the product.</p></div><a className="btn btn-outline" href="/design/stitch-0.html" target="_blank" rel="noopener">Open Stitch reference ↗</a></div>
-        <div className="jg-gallery">
-          <figure><img src="/design/stitch-0.png" alt="Stitch-generated reference screen for Kavach Trust Operations Center" /><figcaption><strong>Stitch reference</strong> — generated design direction with Google Stitch</figcaption></figure>
-          <figure><img src="/screenshots/v2-ops.png" alt="Kavach Trust Operations Center running locally" /><figcaption><strong>Trust Operations</strong> — Next.js app running against the live FastAPI backend</figcaption></figure>
-          <figure><img src="/screenshots/v2-demo.png" alt="Kavach customer demo" /><figcaption><strong>Customer check</strong> — phone flow with live explainability console</figcaption></figure>
-        </div>
-      </section>
-
       <section className="jg-section" aria-labelledby="stack-h">
-        <div className="jg-head"><div><p className="eyebrow">Built with &amp; research</p><h2 id="stack-h">Stack, sponsors, and free data tools</h2></div></div>
+        <div className="jg-head"><div><p className="eyebrow">Architecture stack</p><h2 id="stack-h">What powers Kavach end to end</h2></div></div>
         <div className="jg-stack">
-          <div><h3>Runtime</h3><ul><li>Next.js (App Router) + React 19, no UI framework lock-in</li><li>FastAPI + uvicorn, SQLite cases + hash-chained audit</li><li>scikit-learn logistic regression, NumPy</li><li>NVIDIA NIM (nemotron-3.5-lightning) + TokenRouter DeepSeek free fallback</li><li>Pipecat + faster-whisper + Piper voice service (local)</li></ul></div>
-          <div><h3>Design &amp; vision</h3><ul><li>Google Stitch MCP: generated design system + screen reference</li><li>NVIDIA vision model review (see <a href="/design/vision-review.md" target="_blank" rel="noopener">review notes</a>)</li><li>LLaVA 1.5 7B llamafile downloaded locally for offline visual QA</li></ul></div>
-          <div><h3>Free research &amp; data</h3><ul><li>Monid free tools: TinyFish free web/news search (30/min, 500/hr)</li><li>Exa, OpenAlex, Semantic Scholar, Kaggle, Hugging Face — mapped in docs/CREDENTIALS_MAP.md</li><li>Only runtime-relevant keys are used in the live product; research keys are not shipped to the browser</li></ul></div>
-          <div><h3>What we deliberately did not do</h3><ul><li>No LLM in the decision path</li><li>No real money, no OTP/PIN capture, no real user data</li><li>No unverified market claims; sources live in CASE_STUDY.md</li><li>No Rattle integration (research preview; see limits)</li></ul></div>
+          <div><h3>Runtime</h3><ul><li>Next.js (App Router) + React 19, custom design tokens</li><li>FastAPI + uvicorn, SQLite cases + hash-chained audit</li><li>scikit-learn logistic regression, NumPy</li><li>NVIDIA NIM (nemotron-3.5-lightning) + TokenRouter fallback</li><li>Pipecat + faster-whisper + Piper voice service (local)</li></ul></div>
+          <div><h3>Safety &amp; guardrails</h3><ul><li>Deterministic risk scoring, EVSI planner, and policy engine</li><li>Code-only G1–G7 utterance guardrails with red-team checks</li><li>Hash-chained audit trail with redacted JSON evidence export</li><li>Sensitive input redaction (OTP, PIN, CVV, card, PAN)</li></ul></div>
+          <div><h3>What we deliberately did not do</h3><ul><li>No LLM in the final decision path</li><li>No real money, no OTP/PIN capture, no real user data</li><li>No hidden mock responses — every button hits the live API</li><li>No unverified field-accuracy claims</li></ul></div>
         </div>
       </section>
 
-      <footer className="jg-foot"><p><strong>Kavach</strong> · Built for the Paytm Build for India AI Hackathon, 20 Dec 2026 · Prototype on synthetic data · No Paytm affiliation or trademark use.</p><div><Link href="/">Trust Operations</Link><Link href="/customer">Customer check</Link><a href="/api/health" target="_blank" rel="noopener">API health</a></div></footer>
+      <footer className="jg-foot"><p><strong>Kavach Trust OS</strong> · Simulated environment on synthetic data · No Paytm affiliation or trademark use.</p><div><Link href="/">Command Centre</Link><Link href="/customer">Customer flow</Link><a href="/api/health" target="_blank" rel="noopener">Health payload</a></div></footer>
     </main>
   );
 }

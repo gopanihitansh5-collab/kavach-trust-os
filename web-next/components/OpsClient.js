@@ -313,6 +313,12 @@ export default function OpsClient() {
   const detailSeqRef = useRef(0);
   const selectedRowSigRef = useRef(null);
   const playbooksLoadingRef = useRef(false);
+  const requestedCaseRef = useRef(null);
+  const requestedCaseCheckedRef = useRef(false);
+  if (!requestedCaseCheckedRef.current && typeof window !== 'undefined') {
+    requestedCaseCheckedRef.current = true;
+    try { requestedCaseRef.current = new URLSearchParams(window.location.search).get('case'); } catch {}
+  }
   const confirmResolverRef = useRef(null);
   const confirmReturnFocusRef = useRef(null);
   const dialogRef = useRef(null);
@@ -437,6 +443,15 @@ export default function OpsClient() {
     if (cur.confirm || cur.busyAction) return;
     const list = cur.cases;
     const has = (id) => list.some((c) => c && c.case_id === id);
+    const requested = requestedCaseRef.current;
+    if (requested && has(requested)) {
+      requestedCaseRef.current = null;
+      detailSeqRef.current++;
+      selectedRowSigRef.current = null;
+      patch({ selectedId: requested, caseData: null, detailError: null, detailLoading: true });
+      await loadCase(requested, { silent: false });
+      return;
+    }
     if (cur.selectedId && has(cur.selectedId)) {
       const row = list.find((c) => c && c.case_id === cur.selectedId);
       const sig = rowSig(row);
@@ -975,6 +990,34 @@ export default function OpsClient() {
         </div>
       </header>
 
+      <div className="v3-cases-bar">
+        <header className="v3-header" style={{ marginBottom: 0 }}>
+          <div className="v3-header-main">
+            <p className="eyebrow">Operations · Case Desk</p>
+            <h1>Investigate &amp; resolve <em>flagged transfers</em></h1>
+            <p>Review risk signals, multi-agent findings, active hold timers, and AI-drafted analyst briefs.</p>
+          </div>
+          <div className="v3-header-actions">
+            <button
+              className="v3-btn v3-btn-outline v3-btn-sm"
+              type="button"
+              disabled={busyAny}
+              onClick={() => resetPortfolio()}
+            >
+              <Icon name="refresh" /> Clear session
+            </button>
+            <button
+              className="v3-btn v3-btn-primary v3-btn-sm"
+              type="button"
+              disabled={busyAny}
+              onClick={() => seedPortfolio({ auto: false })}
+            >
+              <Icon name="spark" /> {store.seeding ? 'Loading…' : 'Load sample portfolio'}
+            </button>
+          </div>
+        </header>
+      </div>
+
       <main className="page" id="main">
         <div className="conn-banner" id="connection-banner" role="alert" hidden={!store.connError}>
           <Icon name="alert" className="conn-icon" />
@@ -1324,6 +1367,14 @@ export default function OpsClient() {
           </div>
         </section>
       </main>
+
+      <div className="v3-cases-links" aria-label="Related views">
+        <span>Explore more:</span>
+        <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/graph"><Icon name="network" /> Trust Graph</Link>
+        <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/analytics"><Icon name="graph" /> Analytics</Link>
+        <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/playbooks"><Icon name="flag" /> Playbooks</Link>
+        <Link className="v3-btn v3-btn-outline v3-btn-sm" href="/copilot"><Icon name="bot" /> Ask Kavach AI</Link>
+      </div>
 
       <footer className="foot" role="contentinfo">
         <div className="foot-inner">

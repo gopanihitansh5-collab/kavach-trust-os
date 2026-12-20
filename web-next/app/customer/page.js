@@ -30,7 +30,8 @@ const bandOf = (p) => (p < 0.15 ? 'low' : p < 0.35 ? 'medium' : p < 0.75 ? 'high
 
 export default function CustomerPage() {
   const [scenarios, setScenarios] = useState([]);
-  const [user, setUser] = useState({ name: 'Kamla Devi', name_hi: 'कमला देवी' });
+  const [user, setUser] = useState(null);
+  const [policy, setPolicy] = useState(null);
   const [lang, setLang] = useState('en');
   const [health, setHealth] = useState(null);
   const [screen, setScreen] = useState('home');
@@ -55,7 +56,14 @@ export default function CustomerPage() {
     Promise.all([
       fetch('/api/demo/scenarios').then((r) => (r.ok ? r.json() : Promise.reject(new Error('scenarios')))),
       fetch('/api/health').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([s, h]) => { if (!alive) return; setScenarios(s.scenarios || []); setUser(s.user || user); setHealth(h); })
+      fetch('/api/ops/summary').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([s, h, sum]) => {
+      if (!alive) return;
+      setScenarios(s.scenarios || []);
+      if (s.user) setUser(s.user);
+      setHealth(h);
+      if (sum?.policy) setPolicy(sum.policy);
+    })
       .catch(() => { if (alive) setLoadError("Can't reach the Kavach API. Is the FastAPI server running on port 8000?"); });
     return () => { alive = false; };
   }, []);
@@ -136,7 +144,7 @@ export default function CustomerPage() {
         <div>
           <p className="eyebrow is-gold">Customer trust layer</p>
           <h1 className="cx-h1">A safety check <em>before</em> the money leaves.</h1>
-          <p className="cx-lede">Kavach scores the payment in milliseconds. Genuine payments pass untouched. When evidence says someone is being pushed, a short adaptive conversation decides whether to release, hold for 60 minutes, or block and alert a trusted contact.</p>
+          <p className="cx-lede">Kavach scores the payment in milliseconds. Genuine payments pass untouched. When evidence says someone is being pushed, a short adaptive conversation decides whether to release, hold{policy?.hold_minutes ? ' for ' + policy.hold_minutes + ' minutes' : ''}, or block and alert a trusted contact.</p>
           <div className="cx-hero-meta">
             <span className="cx-chip"><Icon name="shield-check" /> Deterministic policy decides</span>
             <span className="cx-chip"><Icon name="bot" /> LLM extracts signals &amp; phrases only</span>
@@ -152,7 +160,7 @@ export default function CustomerPage() {
       <div className="cx-grid">
         <section className="cx-phone-col" aria-label="Customer phone">
           <div className="cx-phone-head">
-            <h2 className="col-title">Kamla&apos;s phone <span className="col-sub">Kamla Devi, 67 · Nashik</span></h2>
+            <h2 className="col-title">{user?.name ? user.name.split(' ')[0] + "'s phone" : 'Customer phone'} {user && <span className="col-sub">{user.name}{user.age ? ', ' + user.age : ''}{user.city ? ' · ' + user.city : ''}</span>}</h2>
             <div className="cx-lang" role="group" aria-label="Language"><button type="button" className={lang === 'hi' ? 'is-active' : ''} onClick={() => setLang('hi')}>हिंदी</button><button type="button" className={lang === 'en' ? 'is-active' : ''} onClick={() => setLang('en')}>English</button></div>
           </div>
           <div className="cx-phone">
@@ -163,7 +171,7 @@ export default function CustomerPage() {
 
               {screen === 'home' && (
                 <div className="cx-home">
-                  <div className="cx-greet"><p className="cx-hello">{lang === 'hi' ? 'नमस्ते' : 'Hello'}</p><h3>{lang === 'hi' ? (user.name_hi || user.name) : user.name}</h3><p className="cx-protect"><span className="cx-dot" /> {lang === 'hi' ? 'कवच सुरक्षा चालू है' : 'Kavach protection is on'}</p></div>
+                  <div className="cx-greet"><p className="cx-hello">{lang === 'hi' ? 'नमस्ते' : 'Hello'}</p><h3>{user ? (lang === 'hi' ? (user.name_hi || user.name) : user.name) : '—'}</h3><p className="cx-protect"><span className="cx-dot" /> {lang === 'hi' ? 'कवच सुरक्षा चालू है' : 'Kavach protection is on'}</p></div>
                   <h4 className="cx-label">Choose a demo payment</h4>
                   <div className="cx-scenarios">
                     {scenarios.map((s) => (
@@ -214,17 +222,17 @@ export default function CustomerPage() {
               )}
 
               {screen === 'success' && payment && (
-                <div className="cx-center"><div className="cx-bigok"><Icon name="check" /></div><h3>Payment successful</h3><p className="cx-amount">{inr(scenario?.amount)}</p><p className="cx-muted">to <strong>{scenario?.payee_name}</strong></p><p className="cx-receipt"><Icon name="shield-check" /> Kavach checked · risk {pct(payment.risk_score)} · {BAND[payment.band] || payment.band}</p><p className="cx-txn">txn {payment.payment_id}</p><div className="cx-center-actions"><Link className="cx-btn cx-btn-primary" href="/judge">See the proof</Link><button type="button" className="cx-btn cx-btn-outline" onClick={resetAll}>Make another payment</button></div></div>
+                <div className="cx-center"><div className="cx-bigok"><Icon name="check" /></div><h3>Payment successful</h3><p className="cx-amount">{inr(scenario?.amount)}</p><p className="cx-muted">to <strong>{scenario?.payee_name}</strong></p><p className="cx-receipt"><Icon name="shield-check" /> Kavach checked · risk {pct(payment.risk_score)} · {BAND[payment.band] || payment.band}</p><p className="cx-txn">txn {payment.payment_id}</p><div className="cx-center-actions"><Link className="cx-btn cx-btn-primary" href="/">Back to overview</Link><button type="button" className="cx-btn cx-btn-outline" onClick={resetAll}>Make another payment</button></div></div>
               )}
 
               {screen === 'decision' && decision && (
                 <div className="cx-decision" data-testid="decision-screen">
-                  <div className={'cx-verdict tone-' + (decision.action === 'release' ? 'ok' : decision.action === 'hold' ? 'gold' : 'danger')}><span className="cx-verdict-ico"><Icon name={decision.action === 'block_and_alert' ? 'shield-alert' : decision.action === 'hold' ? 'clock' : 'check'} /></span><p className="cx-label">{decision.action === 'block_and_alert' ? 'Blocked & alerting trusted contact' : decision.action === 'hold' ? 'Held for 60 minutes' : 'Released'}</p><h3>{decision.headline}</h3><p className="cx-verdict-amount">{inr(scenario?.amount)} · posterior {pct(decision.posterior)} · confidence {pct(decision.confidence)}</p></div>
+                  <div className={'cx-verdict tone-' + (decision.action === 'release' ? 'ok' : decision.action === 'hold' ? 'gold' : 'danger')}><span className="cx-verdict-ico"><Icon name={decision.action === 'block_and_alert' ? 'shield-alert' : decision.action === 'hold' ? 'clock' : 'check'} /></span><p className="cx-label">{decision.action === 'block_and_alert' ? 'Blocked & alerting trusted contact' : decision.action === 'hold' ? (policy?.hold_minutes ? 'Held for ' + policy.hold_minutes + ' minutes' : 'Held for review') : 'Released'}</p><h3>{decision.headline}</h3><p className="cx-verdict-amount">{inr(scenario?.amount)} · posterior {pct(decision.posterior)} · confidence {pct(decision.confidence)}</p></div>
                   <div className="cx-whybox"><h4>Why Kavach decided this</h4><ul>{decision.explanation?.map((x, i) => <li key={i}><Icon name="check" /><span>{x}</span></li>)}</ul></div>
                   {resolved ? <div className="cx-resolved" role="status"><Icon name="shield-check" /><div><strong>Updated</strong><p>{resolved}</p></div></div> : (
                     <>
                       {decision.action === 'hold' && (<div className="cx-actions"><button type="button" className="cx-btn cx-btn-primary" id="btn-cancel-hold" data-testid="resolve-cancel" disabled={busy} onClick={() => resolveCase('cancel_hold')}><Icon name="x" /> Cancel hold — keep my money</button>{!confirmRelease ? <button type="button" className="cx-btn cx-btn-outline" id="btn-release-hold" data-testid="resolve-release" disabled={busy} onClick={() => setConfirmRelease(true)}>I verified the payee — release</button> : <div className="cx-confirmbox"><p>Release this payment after your verification? This cannot be undone.</p><div><button type="button" className="cx-btn cx-btn-danger" data-testid="confirm-release" disabled={busy} onClick={() => resolveCase('release_hold')}>Yes, release</button><button type="button" className="cx-btn cx-btn-outline" onClick={() => setConfirmRelease(false)}>No, keep the hold</button></div></div>}</div>)}
-                      {decision.action === 'block_and_alert' && (<div className="cx-actions"><div className="cx-alertbox"><Icon name="bell" /><div><strong>Trusted contact alerted</strong><p>{caseDetail?.alerts?.[0]?.to || 'Rohit (son)'} was sent a simulated alert. This is a demo; no SMS was sent.</p></div></div><button type="button" className="cx-btn cx-btn-outline" id="btn-report" data-testid="resolve-report" disabled={busy} onClick={() => resolveCase('report')}><Icon name="flag" /> Report and preserve evidence</button></div>)}
+                      {decision.action === 'block_and_alert' && (<div className="cx-actions"><div className="cx-alertbox"><Icon name="bell" /><div><strong>Trusted contact alerted</strong><p>{caseDetail?.alerts?.[0]?.to || user?.trusted_contact?.name || 'Trusted contact'} was sent a simulated alert. This is a demo; no SMS was sent.</p></div></div><button type="button" className="cx-btn cx-btn-outline" id="btn-report" data-testid="resolve-report" disabled={busy} onClick={() => resolveCase('report')}><Icon name="flag" /> Report and preserve evidence</button></div>)}
                     </>
                   )}
                   <button type="button" className="cx-linkbtn" onClick={resetAll}>Make another payment</button>
@@ -232,7 +240,7 @@ export default function CustomerPage() {
               )}
             </div>
           </div>
-          <p className="cx-phone-fine"><Icon name="lock" /> Demo only. Alert delivery is simulated; no message is sent and no money moves.</p>
+          <p className="cx-phone-fine"><Icon name="lock" /> Simulated preview. No real funds move and no external messages are sent.</p>
         </section>
 
         <section className="cx-console" aria-label="Explainability and audit console">

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from kavach.agent import CheckAgent
+from . import voxgate
 from kavach.config import settings
 from kavach.risk import payee_profile, risk_model
 
@@ -80,7 +81,8 @@ class VoiceRegistry:
     """In-memory sessions, one process. Idle sessions are dropped after 30 minutes."""
 
     def __init__(self, ttl_s: int = 1800) -> None:
-        self.agent = CheckAgent()
+        # VoxGate: approved questions stay verbatim on the voice path.
+        self.agent = CheckAgent(verbatim_questions=True)
         self.sessions: dict[str, VoiceSession] = {}
         self.ttl_s = ttl_s
 
