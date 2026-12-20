@@ -1,6 +1,7 @@
 'use client';
 /* Trust graph: a map of who pays whom, read left to right.
-   Everyday payees | customers | groups of payers | ring accounts (collect, pass on, cash out).
+   Wide: customers stand in the middle and money flows outwards to both sides.
+   Narrow: everyday payees | customers | groups of payers | ring accounts (collect, pass on, cash out).
    The layout is computed from each entity's role and links, so it is identical on every load. */
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -137,7 +138,7 @@ function buildNet(data) {
 }
 
 const COLS = {
-  wide: { crowd: 0, payee: 150, customer: 380, group: 545, ring: [690, 890, 1090], pad: 50, row: 160, gap: 62, above: 46, below: 60 },
+  wide: { both: true, crowd: -468, payee: -215, customer: 0, group: 108, ring: [222, 360, 492], pad: 46, row: 226, gap: 84, above: 50, below: 66 },
   narrow: { crowd: -38, payee: 44, customer: 178, group: 252, ring: [356, 458, 560], pad: 36, row: 192, gap: 62, above: 40, below: 56 },
 };
 const RADIUS = { mule_hub: 25, cashout: 20, mule_shell: 18 };
@@ -150,20 +151,29 @@ function buildLayout(net, narrow) {
   const hulls = [];
 
   const shared = [];
-  let top = 0;
+  const everyday = net.nodes.filter((n) => n.type === 'payee' && !inRing(n));
+  const block = c.both && everyday.length ? Math.ceil(everyday.length / 2) * 46 + 18 : 0;
+  const tops = { '-1': 0, 1: 0 };
+  const sideOf = new Map();
   for (const ring of net.rings) {
+    const side = !c.both || (hulls.length && tops[-1] + block > tops[1]) ? 1 : -1;
+    sideOf.set(ring.id, side);
+    const top = tops[side];
     const cols = [[], [], []];
     net.members(ring).filter((m) => m.ring_id === ring.id).forEach((m) => cols[m.role === 'mule_hub' ? 0 : m.role === 'cashout' ? 2 : 1].push(m));
     const rows = Math.max(1, ...cols.map((a) => a.length));
     const height = c.above + c.below + (rows - 1) * c.row + (rows === 1 ? 20 : 0);
     const first = top + c.above;
+    /* an account that also pays into another ring goes on the top row, where its link has a clear way out */
+    const leaves = (m) => net.out(m.id).some((e) => { const t = net.node(e.target); return inRing(t) && t.ring_id !== ring.id; });
+    if (side < 0 && cols[1].length > 1 && leaves(cols[1][cols[1].length - 1])) cols.forEach((col) => col.reverse());
     cols.forEach((col, ci) => col.forEach((m, i) => {
       const at = ci === 2 ? (rows - 1) / 2 + i - (col.length - 1) / 2 : i;
-      put(m, c.ring[ci], first + at * c.row, RADIUS[m.role] || 18);
+      put(m, side * c.ring[ci], first + at * c.row, RADIUS[m.role] || 18);
     }));
     for (const phone of net.phones(ring)) {
       const own = net.owners(phone).map((o) => pos.get(o.id)).filter(Boolean);
-      if (!own.length) { put(phone, c.ring[1], first, 13); continue; }
+      if (!own.length) { put(phone, side * c.ring[1], first, 13); continue; }
       const x = mean(own.map((p) => p.x));
       const y = mean(own.map((p) => p.y));
       if (own.length === 2) put(phone, narrow ? x + 26 : x, y + (rows === 1 || y <= first + ((rows - 1) * c.row) / 2 ? 45 : -45), 13); // beside the line between its two accounts
@@ -175,7 +185,7 @@ function buildLayout(net, narrow) {
       const x1 = Math.max(...inside.map((p) => p.x)) + c.pad;
       hulls.push({ ring, x: x0, y: top, w: x1 - x0, h: height });
     }
-    top += height + c.gap;
+    tops[side] += height + c.gap;
   }
   /* a phone used by three or more accounts takes the calmest spot near their centre, away from the money links */
   const flows = net.edges.filter((e) => isMoney(e) && pos.has(e.source) && pos.has(e.target)).flatMap((e) => {
@@ -193,7 +203,7 @@ function buildLayout(net, narrow) {
     }
     put(phone, best.x, best.y, 13);
   }
-  const H = Math.max(420, top - c.gap);
+  const H = Math.max(420, tops[1] - c.gap, block ? tops[-1] + block : tops[-1] - c.gap);
   const spread = (list, x, r) => list.forEach((n, i) => put(n, x, list.length < 2 ? H / 2 : 14 + (i * (H - 28)) / (list.length - 1), r));
   const pull = (n) => {
     const ys = net.links(n.id).map((e) => pos.get(e.source === n.id ? e.target : e.source)).filter(Boolean).map((p) => p.y);
@@ -202,10 +212,16 @@ function buildLayout(net, narrow) {
   const sorted = (list) => list.map((n, i) => [pull(n), i, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((a) => a[2]);
 
   spread(sorted(net.nodes.filter((n) => n.type === 'customer')), c.customer, 16);
-  spread(sorted(net.nodes.filter((n) => n.type === 'payee' && !pos.has(n.id))), c.payee, 14);
+  let box = null;
+  if (block) {
+    /* two columns under the left-hand ring */
+    const y0 = H - block + 30;
+    sorted(everyday).forEach((n, i) => put(n, c.payee - (i % 2) * 110, y0 + Math.floor(i / 2) * 46 + (i % 2) * 14, 14));
+    box = { x: -c.ring[2] - c.pad, y: H - block, w: c.ring[2] - c.ring[0] + c.pad * 2, h: block + 14 };
+  } else spread(sorted(everyday), c.payee, 14);
   for (const n of net.nodes) {
     if (pos.has(n.id)) continue;
-    if (n.type === 'cohort') put(n, inRing(n) ? c.group : c.crowd, pull(n), 16);
+    if (n.type === 'cohort') put(n, inRing(n) ? c.group * (sideOf.get(n.ring_id || (n.ring_ids || [])[0]) ?? (Math.sign(mean(net.out(n.id).map((e) => pos.get(e.target)?.x || 0))) || 1)) : c.crowd, pull(n), 16);
     else put(n, c.customer, H / 2, 14);
   }
 
@@ -215,9 +231,10 @@ function buildLayout(net, narrow) {
     const a = pos.get(e.source);
     const b = pos.get(e.target);
     const dx = b.x - a.x;
-    curves.set(e.id, !isMoney(e) ? { a, b, line: true } : Math.abs(dx) < 30 ? { a, b, bow: true } : { a, b, dir: Math.sign(dx) });
+    const across = c.both && inRing(net.node(e.source)) && net.node(e.source).type === 'payee' && inRing(net.node(e.target)) && a.x * b.x < 0;
+    curves.set(e.id, !isMoney(e) ? { a, b, line: true } : across ? { a, b, over: true } : Math.abs(dx) < 30 ? { a, b, bow: true } : { a, b, dir: Math.sign(dx) });
   }
-  return { pos, hulls, curves, cols: c };
+  return { pos, hulls, curves, cols: c, box };
 }
 
 /* ================================================================== drawing */
@@ -392,7 +409,7 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     L.hulls.forEach((h) => { if (P.net.members(h.ring).every((m) => ids.has(m.id))) grow(h.x, h.x + h.w, h.y, h.y + h.h); });
     if (x0 === Infinity) return;
     const px = P.narrow ? 20 : 48;
-    const top = P.narrow ? 56 : 62;
+    const top = P.narrow ? 56 : 88;
     const bottom = P.narrow ? 24 : 34;
     const k = Math.min((s.w - px * 2) / Math.max(1, x1 - x0), (s.h - top - bottom) / Math.max(1, y1 - y0), 1.3);
     if (!wanted) s.fitK = k;
@@ -482,10 +499,21 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     const focused = P.focusIds;
     const near = hot && !focused ? P.net.near(hot) : null;
     const step = P.replay ? P.replay.steps[P.replay.index] : null;
+    const calm = !focused && !near;
     const bright = (id) => !focused || focused.has(id);
 
     /* ---- rings */
     const titles = [];
+    if (L.box && P.net.nodes.some((n) => n.type === 'payee' && !inRing(n) && P.visible.has(n.id))) {
+      ctx.globalAlpha = focused ? 0.35 : 1;
+      rounded(ctx, X(L.box.x), Y(L.box.y), L.box.w * k, L.box.h * k, 22 * Math.max(0.7, k));
+      ctx.fillStyle = 'rgba(23,113,58,.04)';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(23,113,58,.26)';
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     for (const h of L.hulls) {
       const members = P.net.members(h.ring);
       if (!members.some((m) => P.visible.has(m.id))) continue;
@@ -516,7 +544,11 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
       const B = { x: X(c.b.x), y: Y(c.b.y) };
       let g;
       if (c.line) g = { p0: A, p1: { x: (A.x * 2 + B.x) / 3, y: (A.y * 2 + B.y) / 3 }, p2: { x: (A.x + B.x * 2) / 3, y: (A.y + B.y * 2) / 3 }, p3: B };
-      else if (c.bow) {
+      else if (c.over) {
+        /* a link between the two sides passes over the top, clear of everything else */
+        const roof = Y(-125);
+        g = { p0: { x: A.x, y: A.y - ra - 1 }, p1: { x: A.x + (B.x - A.x) * 0.12, y: roof }, p2: { x: B.x, y: roof }, p3: { x: B.x, y: B.y - rb - 6 } };
+      } else if (c.bow) {
         const way = Math.sign(B.y - A.y) || 1;
         const p0 = { x: A.x + ra * 0.6, y: A.y + ra * 0.8 * way };
         const p3 = { x: B.x + rb * 0.6, y: B.y - (rb * 0.8 + 6) * way };
@@ -533,10 +565,10 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
       const own = selected ? e.source === selected || e.target === selected : bright(e.source) && bright(e.target);
       const touches = near && (e.source === hot || e.target === hot);
       let alpha = 1;
-      if (step) alpha = step.ids.has(e.id) ? 1 : 0.14;
-      else if (focused) alpha = own ? 1 : 0.1;
+      if (focused) alpha = own ? 1 : 0.1;
       else if (near) alpha = touches ? 1 : 0.35;
-      const strong = touches || (focused && own) || (step && step.ids.has(e.id));
+      else if (step) alpha = step.ids.has(e.id) ? 1 : 0.5;
+      const strong = touches || (focused && own) || (calm && step && step.ids.has(e.id));
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.moveTo(g.p0.x, g.p0.y);
@@ -557,7 +589,7 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
         const a = 4.2 + width * 0.8;
         ctx.save();
         ctx.translate(g.p3.x, g.p3.y);
-        ctx.rotate(c.bow ? Math.atan2(g.p3.y - t.y, g.p3.x - t.x) : c.dir > 0 ? 0 : Math.PI);
+        ctx.rotate(c.bow || c.over ? Math.atan2(g.p3.y - t.y, g.p3.x - t.x) : c.dir > 0 ? 0 : Math.PI);
         ctx.beginPath();
         ctx.moveTo(a * 0.95, 0);
         ctx.lineTo(-a * 0.5, a * 0.72);
@@ -575,10 +607,10 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     if (step && !s.reduced) {
       const t = (now - P.replay.start) / STEP_MS;
       for (const e of P.net.edges) {
-        if (!step.ids.has(e.id) || !geo.has(e.id)) continue;
-        const dots = 1 + Math.min(3, Math.floor((Number(e.amount) || 0) / 60000));
+        if (!step.ids.has(e.id) || !geo.has(e.id) || (focused && !(selected ? e.source === selected || e.target === selected : bright(e.source) && bright(e.target)))) continue;
+        const dots = 2 + Math.min(3, Math.floor((Number(e.amount) || 0) / 60000));
         for (let i = 0; i < dots; i += 1) {
-          const u = (t - i * 0.12) / 0.62;
+          const u = (t - i * 0.1) / 0.6;
           if (u <= 0 || u >= 1) continue;
           const p = bezier(geo.get(e.id), u * u * (3 - 2 * u));
           ctx.beginPath();
@@ -651,11 +683,13 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     /* column headings stay at the top while the map moves */
     const shownPayees = P.net.nodes.filter((n) => n.type === 'payee' && P.visible.has(n.id));
     const heads = [];
-    if (shownPayees.some((n) => !inRing(n))) heads.push([L.cols.payee, P.narrow ? 'Payees' : 'Everyday payees']);
+    const ringHeads = (sign) => ['Collect', 'Pass on', 'Cash out'].map((t, i) => [sign * L.cols.ring[i], t]);
+    if (L.cols.both && shownPayees.some(inRing)) heads.push(...ringHeads(-1).reverse());
+    if (!L.cols.both && shownPayees.some((n) => !inRing(n))) heads.push([L.cols.payee, P.narrow ? 'Payees' : 'Everyday payees']);
     if (P.net.nodes.some((n) => n.type === 'customer' && P.visible.has(n.id))) heads.push([L.cols.customer, 'Customers']);
     if (shownPayees.some(inRing)) {
       if (P.narrow && k < 0.8) heads.push([L.cols.ring[1], 'Fraud rings']);
-      else ['Collect', 'Pass on', 'Cash out'].forEach((t, i) => heads.push([L.cols.ring[i], t]));
+      else heads.push(...ringHeads(1));
     }
     ctx.font = font(600, 12);
     ctx.textAlign = 'center';
@@ -675,6 +709,13 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     }
 
     ctx.textAlign = 'left';
+    if (L.box && shownPayees.some((n) => !inRing(n))) {
+      ctx.font = font(650, 13);
+      const x = X(L.box.x) + 2;
+      const y = Y(L.box.y) - 12;
+      write('Everyday payees', x, y, INK, focused ? 0.35 : 1);
+      boxes.push({ x: x - 4, y: y - 12, w: ctx.measureText('Everyday payees').width + 10, h: 24 });
+    }
     for (const { h, lit } of titles) {
       const widest = P.narrow ? h.w : Math.max(...L.hulls.map((q) => q.w));
       const no = `Ring ${P.net.ringNo(h.ring.id)}`;
@@ -742,7 +783,7 @@ function GraphMap({ net, visible, view, focus, onSelect, command, replay, onRepl
     }
 
     /* amounts, only on the links of the selected entity */
-    if (selected && !step) {
+    if (selected) {
       ctx.font = font(600, 12);
       ctx.textAlign = 'center';
       P.net.links(selected).filter((e) => isMoney(e) && geo.has(e.id)).sort((a, b) => b.amount - a.amount).forEach((e) => {
@@ -1189,6 +1230,7 @@ export default function TrustNetwork() {
   const [view, setView] = useState(null);
   const [command, setCommand] = useState(null);
   const [replay, setReplay] = useState(null);
+  const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [option, setOption] = useState(0);
@@ -1242,7 +1284,6 @@ export default function TrustNetwork() {
   const run = (kind, extra) => setCommand({ kind, ...extra });
   /* show: bring it into view as well.  Clicks on a wide map leave the map where it is. */
   const select = useCallback((next, show) => {
-    setReplay(null);
     setView(next);
     if (!next || !net) return;
     if (next.type === 'ring') setCommand({ kind: 'ids', ids: net.ringSet(net.ring(next.id)) });
@@ -1266,20 +1307,17 @@ export default function TrustNetwork() {
   const changeMode = (next) => {
     const ids = computeVisibleNodeIds(data, next);
     setMode(next);
-    setReplay(null);
     if (view && (view.type === 'node' ? !ids.has(view.id) : next === 'legit')) setView(null);
   };
 
-  /* replay: one step at a time, then back to normal */
-  const toggleReplay = () => {
-    if (replay) { setReplay(null); return; }
-    const ring = view?.type === 'ring' ? net.ring(view.id) : null;
-    const steps = replaySteps(net, visible, ring);
-    if (!steps.length) return;
-    if (!ring) { setView(null); run('fit'); }
-    setReplay({ steps, index: 0, start: performance.now() });
-  };
-  const nextStep = useCallback(() => setReplay((r) => (r && r.index + 1 < r.steps.length ? { ...r, index: r.index + 1, start: performance.now() } : null)), []);
+  /* the money keeps flowing, step after step, until someone pauses it */
+  useEffect(() => { setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); }, []);
+  const flowRing = view?.type === 'ring' ? view.id : null;
+  useEffect(() => {
+    const steps = playing && net ? replaySteps(net, visible, flowRing ? net.ring(flowRing) : null) : [];
+    setReplay(steps.length ? { steps, index: 0, start: performance.now() } : null);
+  }, [playing, net, visible, flowRing]);
+  const nextStep = useCallback(() => setReplay((r) => r && { ...r, index: (r.index + 1) % r.steps.length, start: performance.now() }), []);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -1297,7 +1335,7 @@ export default function TrustNetwork() {
   const listOpen = open && !!query.trim();
 
   return (
-    <main className="tg-page" onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented && (view || replay)) clear(); }}>
+    <main className="tg-page" onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented && view) clear(); }}>
       <header className="tg-head">
         <div><h1>Trust graph</h1><p>Follow the money behind each scam. Simulated data.</p></div>
         {net && (
@@ -1371,10 +1409,10 @@ export default function TrustNetwork() {
           )}
 
           <div className="tg-foot">
-            <button type="button" className="v3-btn v3-btn-outline tg-replay" disabled={!net} onClick={toggleReplay}><Icon name={replay ? 'x' : 'play'} />{replay ? 'Stop replay' : 'Replay money flow'}</button>
+            <button type="button" className="v3-btn v3-btn-outline tg-replay" disabled={!net} onClick={() => setPlaying(!playing)}><Icon name={playing ? 'pause' : 'play'} />{playing ? 'Pause money flow' : 'Play money flow'}</button>
             <button type="button" className="v3-btn v3-btn-outline tg-keybtn" aria-expanded={keyOpen} aria-controls="tg-key" onClick={() => setKeyOpen(!keyOpen)}>{keyOpen ? 'Hide key' : 'Show key'}</button>
-            <p className="tg-step" role="status">{step && <><span>Step {replay.index + 1} of {replay.steps.length}</span> <strong>{step.text}</strong> <b>{inrCompact(step.total)}</b></>}</p>
-            <ul className={'tg-key' + (keyOpen ? ' is-open' : '')} id="tg-key" aria-label="Key" hidden={!!step}>
+            <p className="tg-step">{step && <><span>Step {replay.index + 1} of {replay.steps.length}</span> <strong>{step.text}</strong> <b>{inrCompact(step.total)}</b></>}</p>
+            <ul className={'tg-key' + (keyOpen ? ' is-open' : '')} id="tg-key" aria-label="Key">
               <li><Glyph kind="reported" size={18} />Reported</li>
               <li><Glyph kind="suspect" size={18} />In a ring, not reported</li>
               <li><Glyph kind="ok" size={18} />Known good</li>

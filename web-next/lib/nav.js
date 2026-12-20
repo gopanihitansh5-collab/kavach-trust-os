@@ -97,6 +97,14 @@ export const SURFACES = [
     description: 'Run live system checks, inspect the evidence chain, and review controls',
     pages: [
       {
+        href: '/risk',
+        label: 'How risk is scored',
+        shortLabel: 'Scoring',
+        icon: 'scale',
+        subtitle: 'The parameters, the method and what makes it different',
+        match: (p) => p.startsWith('/risk'),
+      },
+      {
         href: '/verify',
         label: 'Live checks',
         shortLabel: 'Verify',

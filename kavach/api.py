@@ -21,8 +21,8 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, auth, graph, http, patterns, planner, privacy, receipt, trust
-from .agent import CheckAgent, agent
+from . import agents, auth, graph, http, patterns, planner, privacy, receipt, signals, trust
+from .agent import LIVE_CALL_DISCOUNT, MAX_NEGATIVE_LOG_ODDS, CheckAgent, agent
 from .config import ROOT, settings
 from .decision import BLOCK, HOLD, RELEASE
 from .lang import LANGS
@@ -784,6 +784,20 @@ async def get_metrics() -> dict[str, Any]:
 @app.get("/api/ops/summary", dependencies=[Depends(_read)])
 async def ops_summary() -> dict[str, Any]:
     return _ops_summary()
+
+
+@app.get("/api/risk/model", dependencies=[Depends(_read)])
+async def risk_model_description() -> dict[str, Any]:
+    """Every weight, answer effect and limit behind a score, read from the code that applies them."""
+    return {
+        **risk_model.describe(),
+        "answers": [{"id": name, "yes": signals.weight_for(name, True), "no": signals.weight_for(name, False)}
+                    for name in signals.SIGNAL_ORDER],
+        "live_call_discount": LIVE_CALL_DISCOUNT,
+        "max_lowering": MAX_NEGATIVE_LOG_ODDS,
+        "policy": {"ask_from": settings.voice_check_threshold, "release_below": settings.release_below,
+                   "block_from": settings.block_above, "hold_minutes": settings.hold_minutes, "max_questions": settings.max_turns},
+    }
 
 
 @app.get("/api/playbooks")

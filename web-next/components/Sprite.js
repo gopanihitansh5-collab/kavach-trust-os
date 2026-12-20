@@ -8,6 +8,7 @@ const EXTRA = '<svg xmlns="http://www.w3.org/2000/svg">'
   + draw('arrow-left', '<path d="M19 12H5M11 6l-6 6 6 6"/>')
   + draw('home', '<path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>')
   + draw('play', '<path d="M8 5.5v13l10.5-6.5z"/>')
+  + draw('pause', '<path d="M8.5 6v12M15.5 6v12"/>')
   + draw('help', '<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.8M12 16.6v.1"/>')
   + '</svg>';
 

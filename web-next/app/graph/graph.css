@@ -33,7 +33,7 @@
 .tg-zoom button:hover:not(:disabled) { background: var(--fill-2); }
 .tg-zoom svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 
-.tg-map { position: relative; height: clamp(440px, calc(100vh - 330px), 780px); overflow: hidden; }
+.tg-map { position: relative; height: clamp(440px, calc(100vh - 358px), 780px); overflow: hidden; }
 .tg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
 .tg-canvas:focus { outline: none; }
 .tg-canvas:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: -3px; }
@@ -187,3 +187,5 @@
   .tg-iconbtn { width: 44px; height: 44px; }
   .tg-actions .v3-btn { min-height: 44px; }
 }
+.tg-foot { flex-wrap: wrap; }
+.tg-step { order: -1; flex: 1 1 100%; min-height: 22px; } .tg-step strong { font-size: 15px; }

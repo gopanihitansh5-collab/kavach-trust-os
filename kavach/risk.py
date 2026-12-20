@@ -287,6 +287,13 @@ class RiskModel:
                 "reasons": [r for r in reasons if r["contribution"] > 0][:6] or reasons[:3],
                 "model": MODEL_NAME}
 
+    def describe(self) -> dict:
+        """The whole formula: risk = sigmoid(base + sum(weight * (value - typical)))."""
+        typical = self.base_z * self.scaler.scale_ + self.scaler.mean_
+        return {"model": MODEL_NAME, "base": round(self.base_logit, 6),
+                "features": [{"id": f, "weight": round(float(self.coef[i] / self.scaler.scale_[i]), 6),
+                              "typical": round(float(typical[i]), 6)} for i, f in enumerate(FEATURES)]}
+
 
 def band(p: float) -> str:
     return "low" if p < 0.15 else "medium" if p < 0.35 else "high" if p < 0.75 else "critical"

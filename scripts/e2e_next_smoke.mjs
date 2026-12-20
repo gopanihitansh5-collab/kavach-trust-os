@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const URL_ = arg('url', process.env.KAVACH_NEXT_URL || 'http://localhost:3000').replace(/\/$/, '');
 const SHOTS = arg('shots', '');
-const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health'];
+const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health', '/risk'];
 const launch = process.env.KAVACH_CHROME_PATH ? { executablePath: process.env.KAVACH_CHROME_PATH } : { channel: 'chrome' };
 
 const browser = await chromium.launch({ ...launch, headless: !process.argv.includes('--headed') });
@@ -150,6 +150,30 @@ await test('the landing page runs the agents', async (page) => {
   await page.locator('#run-outcome').waitFor({ state: 'detached' });
   await page.locator('#run-outcome').waitFor();
   must(await page.locator('.vs-cell p').count() === 12, 'not every agent reported');
+});
+
+await test('the scoring page works out a score and its answers', async (page) => {
+  await page.goto(URL_ + '/risk');
+  const score = page.getByTestId('risk-score');
+  const example = (name) => page.getByRole('button', { name, exact: true }).click();
+  await example('A local shop');
+  must((await page.getByTestId('risk-result').innerText()).startsWith('Goes straight through'), 'a shop was not let through');
+  await example('A new account');
+  must(await score.innerText() === '44%', 'the new account scored ' + await score.innerText());
+  await page.getByRole('group', { name: /Do you know this person/ }).getByRole('button', { name: /Yes/ }).click();
+  must((await page.getByTestId('risk-result').innerText()).startsWith('Let through'), 'a good answer did not lower the risk');
+  await example('A digital arrest scam');
+  await page.getByRole('group', { name: /Do you know this person/ }).getByRole('button', { name: /Yes/ }).click();
+  must((await page.getByTestId('risk-result').innerText()).startsWith('Blocked'), 'a coached answer released a scam');
+});
+
+await test('the money flow loops until it is paused', async (page) => {
+  await page.goto(URL_ + '/graph');
+  const steps = new Set();
+  for (let i = 0; i < 16; i += 1) { steps.add((await page.locator('.tg-step').innerText()).slice(0, 6)); await page.waitForTimeout(500); }
+  must(steps.size >= 3, 'the flow did not keep moving');
+  await page.getByRole('button', { name: 'Pause money flow' }).click();
+  must(await page.locator('.tg-step').innerText() === '', 'the flow did not pause');
 });
 
 await browser.close();
