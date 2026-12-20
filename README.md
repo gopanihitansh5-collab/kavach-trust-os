@@ -219,14 +219,20 @@ Manual equivalent: `.venv\Scripts\python.exe app.py` (API on :8000) and `cd web-
 
 ## Screens
 
-| Text demo + audit console (port 8000) | Voice agent (port 8010, Pipecat) |
-|---|---|
-| ![Home](docs/screenshots/text-demo-home.png) | ![Voice greeting](docs/screenshots/voice-agent-greeting.png) |
-| ![Decision](docs/screenshots/text-demo-decision.png) | ![Voice verdict](docs/screenshots/voice-agent-verdict.png) |
+Current build captured from the live deployment on 20 December 2026 with real Chrome (`scripts/capture_readme_screens.mjs`, 1440×900; phone 390×844).
 
-The left column is the original demo: phone on the left, explainability and audit on the right. The
-right column is the voice-first page: local Whisper + Piper speech, ledger transcript, signal
-ledger and a verdict stamp — see [docs/VOICE_API.md](docs/VOICE_API.md).
+| | |
+|---|---|
+| **Landing** — same check, two payments: live six-agent run | **Results & pilot** — measured results, built status, pilot gates |
+| ![Landing](docs/screenshots/readme/01-landing.png) | ![Results and pilot](docs/screenshots/readme/02-judge.png) |
+| **Safety check** — digital-arrest scam blocked, with reasons and trusted-contact alert | **Command centre** — decisions needed, scam patterns and linked account rings |
+| ![Safety check](docs/screenshots/readme/03-customer-decision.png) | ![Command centre](docs/screenshots/readme/04-ops.png) |
+| **Case desk** — held case with risk reasons, actions and investigation tabs | **Trust graph** — 35-entity network, 3 fraud rings and evidence paths |
+| ![Case desk](docs/screenshots/readme/05-case-desk.png) | ![Trust graph](docs/screenshots/readme/06-trust-graph.png) |
+| **Governance** — live control status and who can do what | **Safety check on a phone** — 390×844 |
+| ![Governance](docs/screenshots/readme/07-governance.png) | ![Phone safety check](docs/screenshots/readme/08-customer-mobile.png) |
+
+All eight screenshots are live captures of https://kavach-trust-os.vercel.app. Older V1 captures remain in `docs/screenshots/`.
 
 ## Architecture
 
