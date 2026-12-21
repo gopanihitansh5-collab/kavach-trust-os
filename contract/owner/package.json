@@ -1,0 +1,7 @@
+{
+  "name": "kavach-owner",
+  "private": true,
+  "type": "module",
+  "scripts": { "status": "node seal.mjs", "seal": "node seal.mjs ../examples/policy_website_inr.json" },
+  "dependencies": { "@terminal3/t3n-sdk": "5.49.0" }
+}

@@ -8,7 +8,11 @@ offline verification.
 
 Deployed on T3N testnet as `z:<tenant>:pausevault` **0.1.1** (`contract_id` 1315).
 The same rules run in the browser from `web-next/lib/vault/`; `web-next/tests/engines.test.mjs`
-replays 40 recorded contract answers against them.
+replays 40 recorded contract answers against them. The web app calls the deployed contract from
+`web-next/lib/vault/sealed.js` when an agent key is set.
+
+`owner/seal.mjs` seals rules with the owner key. `proof/` holds the logs and receipts of all 14 test
+households; `node contract/proof/verify.mjs` recomputes the chains offline.
 
 ## Layout
 
