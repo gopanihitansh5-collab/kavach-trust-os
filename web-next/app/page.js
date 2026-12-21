@@ -87,6 +87,17 @@ function AgentPreview() {
   );
 }
 
+function SealedPreview() {
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-receipt">
+        <header><Icon name="lock" /><b>Rules sealed on Terminal 3</b></header>
+        <dl><div><dt>Limits</dt><dd>Hidden from agent</dd></div><div><dt>Agent asks</dt><dd>May I pay ₹1,450?</dd></div><div><dt>Agent hears</dt><dd>Wait for the owner</dd></div><div><dt>Receipt</dt><dd>Linked and checkable</dd></div></dl>
+      </div>
+    </div>
+  );
+}
+
 function MessagePreview() {
   return (
     <div className="lp-mock" aria-hidden="true">
@@ -98,6 +109,7 @@ function MessagePreview() {
 const PRODUCTS = [
   [PhonePreview, 'For customers', 'A calm question at the right moment', 'In a coached scam the customer approves the payment, so the PIN passes. Kavach asks what is really going on.', '/customer', 'Try the safety check'],
   [AgentPreview, 'For AI agents', 'An agent that asks before it pays', 'Give an agent a task and a limit. It checks the payee and your rules first, and comes to you when it should.', '/agents', 'Watch an agent work'],
+  [SealedPreview, 'With Terminal 3', 'Limits an agent cannot give away', 'The contract keeps your rules sealed on the Terminal 3 test network. An agent only hears yes, wait or no.', '#terminal-3', 'See what Terminal 3 adds'],
   [MessagePreview, 'For families', 'Is this message a scam?', 'Paste an SMS or WhatsApp message and get a plain answer in English or Hindi. It never leaves the phone.', '/check', 'Check a message'],
   [QueuePreview, 'For fraud teams', 'One desk for every risky payment', 'See what needs a decision, why it was flagged, and which accounts are linked to it.', '/ops', 'Open the command centre'],
   [GraphPreview, 'For investigators', 'See who is behind the account', 'Follow shared phones and money trails to accounts nobody has reported yet.', '/graph', 'Explore the trust graph'],
