@@ -133,7 +133,7 @@ It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 13
 | Scam conversations held or blocked | **131 of 144** | Method in [docs/EVAL_REPORT.md](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/EVAL_REPORT.md) |
 | Genuine payments let through | **119 of 120**, none blocked | Same |
 | Backend tests | 286 passed, 2 skipped | `KAVACH_OFFLINE=1 python -m pytest -q` |
-| Rules, message and agent tests | 14 passed | `npm test --prefix web-next` |
+| Rules, message, agent and saved-data tests | 19 passed | `npm test --prefix web-next` |
 | Browser tests in Chrome, desktop and phone | 55 passed | `node scripts/e2e_next_smoke.mjs` |
 | Trust graph browser tests | 6 passed | `node scripts/e2e_graph_smoke.mjs` |
 

@@ -19,7 +19,7 @@ export default function TrustedContactsPage() {
 
   useEffect(() => {
     let live = true;
-    (async () => {
+    const load = async () => {
       try {
         const [s, c] = await Promise.all([call('/api/demo/scenarios'), call('/api/cases?limit=60')]);
         if (!live) return;
@@ -28,8 +28,10 @@ export default function TrustedContactsPage() {
         const details = await Promise.all(told.map((x) => call('/api/cases/' + encodeURIComponent(x.case_id)).catch(() => null)));
         if (live) setAlerts(details.flatMap((d) => (d?.case?.alerts || []).map((a) => ({ ...a, c: d.case }))).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
       } catch (e) { if (live) setError(e.message); }
-    })();
-    return () => { live = false; };
+    };
+    load();
+    window.addEventListener('kavach:data', load);
+    return () => { live = false; window.removeEventListener('kavach:data', load); };
   }, []);
 
   const tc = user?.trusted_contact;

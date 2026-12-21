@@ -21,7 +21,7 @@ export default function AnalyticsPage() {
       setD(sj); setCases(cj.cases || []); setErr('');
     } catch (e) { setErr(String(e.message || e)); } finally { setLoading(false); }
   }
-  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, []);
+  useEffect(() => { load(); const t = setInterval(load, 15000); window.addEventListener('kavach:data', load); return () => { clearInterval(t); window.removeEventListener('kavach:data', load); }; }, []);
   const k = d?.kpis || {};
   const holds = cases.filter((c) => c.status === 'held');
   const finished = (k.cancelled_hold || 0) + (k.released_after_hold || 0);

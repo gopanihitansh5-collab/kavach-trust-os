@@ -23,7 +23,7 @@ export default function HealthPage() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
-    call('/api/ops/summary').then((d) => setPolicy(d.policy)).catch(() => {});
+    call('/api/ops/summary', { live: true }).then((d) => setPolicy(d.policy)).catch(() => {});
     call('/api/controls').then(setControls).catch(() => {});
   }, []);
   useEffect(() => { setHasKey(!!operatorKey()); load(); }, [load]);

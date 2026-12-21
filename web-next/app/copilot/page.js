@@ -17,7 +17,12 @@ export default function CopilotPage() {
   const [error, setError] = useState('');
   
   const endRef = useRef(null);
-  useEffect(() => { kfetch('/api/cases?limit=40').then((r) => (r.ok ? r.json() : Promise.reject(new Error('cases')))).then((d) => { const list = d.cases || []; setCases(list); }).catch(() => {}); }, []);
+  useEffect(() => {
+    const load = () => kfetch('/api/cases?limit=40').then((r) => (r.ok ? r.json() : Promise.reject(new Error('cases')))).then((d) => { setCases(d.cases || []); }).catch(() => {});
+    load();
+    window.addEventListener('kavach:data', load);
+    return () => window.removeEventListener('kavach:data', load);
+  }, []);
   useEffect(() => { if (messages.length && endRef.current) endRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
 
   async function ask(text) {

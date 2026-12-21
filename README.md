@@ -7,7 +7,7 @@
 Every payment app checks *who* is paying. Kavach checks *why*, before the money leaves. It protects a person being talked into a scam and an AI agent being talked into one, with the same check.
 
 ![Tests](https://img.shields.io/badge/python_tests-286_passed-00726a)
-![Web tests](https://img.shields.io/badge/web_tests-14_passed-00726a)
+![Web tests](https://img.shields.io/badge/web_tests-19_passed-00726a)
 ![Browser tests](https://img.shields.io/badge/browser_tests-55_passed-00726a)
 ![Licence](https://img.shields.io/badge/licence-MIT-101b2b)
 
@@ -139,7 +139,7 @@ It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 13
 | Scam conversations held or blocked | **131 of 144** | Method in [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) |
 | Genuine payments let through | **119 of 120**, none blocked | Same |
 | Backend tests | 286 passed, 2 skipped | `KAVACH_OFFLINE=1 python -m pytest -q` |
-| Rules, message and agent tests | 14 passed | `npm test --prefix web-next` |
+| Rules, message, agent and saved-data tests | 19 passed | `npm test --prefix web-next` |
 | Browser tests in Chrome, desktop and phone | 55 passed | `node scripts/e2e_next_smoke.mjs` |
 | Trust graph browser tests | 6 passed | `node scripts/e2e_graph_smoke.mjs` |
 
@@ -153,6 +153,7 @@ The conversations are simulated, and were kept apart from tuning. The browser te
 | `pay` works only for the exact payee and amount just cleared | A changed amount needs a new check |
 | A payment asked for inside a message is never put on the list | Messages are where the scams are |
 | A model may help read a task, but every UPI ID and amount must be in the owner's words | It cannot invent a payment |
+| Lists are saved on the device; checks, health and the audit proof never are | Pages open at once without showing old safety answers |
 | Our own agents are counted apart from everyone else | Test activity should never look like adoption |
 
 ## 🔌 API
