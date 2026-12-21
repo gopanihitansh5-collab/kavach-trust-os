@@ -2,9 +2,9 @@
 
 # 🛡️ Kavach
 
-**AI agents are starting to pay for people. Kavach is what they must ask first.**
+**A spending limit can't tell a shop from a scammer. Kavach can.**
 
-Every payment app checks *who* is paying. Kavach checks *why*, before the money leaves. It protects a person being talked into a scam and an AI agent being talked into one, with the same check.
+AI agents are starting to pay for people. Before any money moves, the agent must ask Kavach two things: is this payee safe, and is this within the owner's limits? The limits are sealed on Terminal 3, where the agent can never read or change them.
 
 ![Tests](https://img.shields.io/badge/python_tests-286_passed-00726a)
 ![Web tests](https://img.shields.io/badge/web_tests-23_passed-00726a)
@@ -20,6 +20,18 @@ Every payment app checks *who* is paying. Kavach checks *why*, before the money 
 </div>
 
 ![An agent waiting for the owner to approve a payment](docs/screenshots/readme/09-agents.png)
+
+## 🔑 Two checks, because a limit is not enough
+
+A limit answers *"is this amount allowed?"* It cannot answer *"is this person a scammer?"* So Kavach asks both, and the agent pays only if both say yes.
+
+| Real answers from the live site, 21 December 2026 | Who is being paid? (Kavach) | Is it within the owner's limits? (Terminal 3) | The agent |
+|---|---|---|---|
+| ₹480 to a local shop | Low risk | `ALLOW`, receipt 38 | **May pay** |
+| ₹48,000 to the same shop | Low risk | `BLOCK`, receipt 37 | **Must not pay** |
+| ₹900 to "Safe Custody Account" | **3 fraud reports, 31 unrelated payers in a day** | `ALLOW`, receipt 36 | **Must not pay** |
+
+The last row is the reason Kavach exists. ₹900 is a small, permitted amount, so a limit alone lets it through. We asked the contract about that row separately to show this; normally a risky payee is stopped first. Payees and fraud reports are sample data, and no real money moves.
 
 ## 🎬 A real run
 
@@ -64,8 +76,10 @@ Without a language model key everything still works: scoring, rules and agents n
 ## 🤖 Connect your agent
 
 ```bash
-claude mcp add --transport http kavach http://localhost:3000/api/mcp
+claude mcp add --transport http kavach https://kavach-trust-os.vercel.app/api/mcp
 ```
+
+Then ask your agent: *"Check with Kavach before paying ₹900 to rbi.safe.acct9@okaxis."* No sign-up, no key. Running it yourself? Use `http://localhost:3000/api/mcp`.
 
 The **Agents** page has ready-made settings for Claude Code, Cursor, VS Code, Codex and plain HTTP, with a button that tests the connection.
 
@@ -127,6 +141,8 @@ flowchart LR
 | App | `web-next/` (Next.js 16) |
 
 ## 🔐 What Terminal 3 adds
+
+**Kavach decides who is safe to pay. Terminal 3 makes the owner's limits impossible for the agent to read or change.** Without Terminal 3, the owner would have to trust our server or the agent's prompt with those limits.
 
 If an agent holds its owner's limits in its prompt, anyone who can talk to it can find them out. The contract in [`contract/`](contract/) keeps them in a Terminal 3 enclave instead.
 
