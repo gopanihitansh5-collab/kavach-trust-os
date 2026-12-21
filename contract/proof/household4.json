@@ -1,0 +1,217 @@
+{
+  "at": "2026-12-18T23:50:16.796Z",
+  "agent4Did": "did:t3n:71182db34847ecaf1da59a464a49d6cb508e1228",
+  "agent4Name": "Kavach Guard — Priya",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "GBP",
+    "auto_approve_cents": 1000,
+    "hold_limit_cents": 4000,
+    "monthly_limit_cents": 12000,
+    "allowed_categories": [
+      "groceries",
+      "transport",
+      "education",
+      "bills"
+    ],
+    "allowed_merchants": [
+      "tesco",
+      "sainsburys",
+      "tfl",
+      "uni-canteen",
+      "campus-bookshop",
+      "national-rail"
+    ],
+    "blocked_merchants": [
+      "bet365",
+      "casino",
+      "crypto-exchange"
+    ],
+    "daily_limit": 3,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "credits": 3500,
+    "seq": 36063
+  },
+  "receipts": [
+    {
+      "amount_cents": 450,
+      "at": 1797637722,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "2a6dab832326c7f9c710c89db5cfc54751899f4356a3c4ed8d0c301bcc791f63",
+      "merchant": "tfl",
+      "payment_id": "h4-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797637727,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "66e74e4cdd26fad6ee88c07967ea26d56ca93ecd3df0d5e79d1b64e1c48b1d7a",
+      "merchant": "tesco",
+      "payment_id": "h4-2",
+      "prev_head": "2a6dab832326c7f9c710c89db5cfc54751899f4356a3c4ed8d0c301bcc791f63",
+      "seq": 2,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 2500,
+      "at": 1797637731,
+      "category": "education",
+      "currency": "GBP",
+      "head": "8781e5f84171559866c1315bc36ec3a3261e31146f73b49704429da2be84fa10",
+      "merchant": "campus-bookshop",
+      "payment_id": "h4-3",
+      "prev_head": "66e74e4cdd26fad6ee88c07967ea26d56ca93ecd3df0d5e79d1b64e1c48b1d7a",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 2400,
+      "at": 1797637735,
+      "category": "education",
+      "currency": "GBP",
+      "head": "2cf51c862550588e4ccbb55be0a782114752c7f2fb74671cdf55e4cfe10ef144",
+      "merchant": "campus-bookshop",
+      "payment_id": "h4-3",
+      "prev_head": "8781e5f84171559866c1315bc36ec3a3261e31146f73b49704429da2be84fa10",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2500,
+      "at": 1797637739,
+      "category": "education",
+      "currency": "GBP",
+      "head": "02ae371f99a154481172693f05f239b0b2748c0fb60d11ee7894c29765df26b0",
+      "merchant": "campus-bookshop",
+      "payment_id": "h4-3",
+      "prev_head": "2cf51c862550588e4ccbb55be0a782114752c7f2fb74671cdf55e4cfe10ef144",
+      "seq": 5,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797637744,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "a04100e3ffb56501fdf1135cc1073e776b94f42a7e9b5bb6720092ec69329791",
+      "merchant": "amazon",
+      "payment_id": "h4-4",
+      "prev_head": "02ae371f99a154481172693f05f239b0b2748c0fb60d11ee7894c29765df26b0",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797637748,
+      "category": "groceries",
+      "currency": "EUR",
+      "head": "1fdcdd9782da996fde75866430ab096cd43c8bee43c83056e80946f7df22dd78",
+      "merchant": "tesco",
+      "payment_id": "h4-5",
+      "prev_head": "a04100e3ffb56501fdf1135cc1073e776b94f42a7e9b5bb6720092ec69329791",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797637752,
+      "category": "education",
+      "currency": "GBP",
+      "head": "399f93167a760d6e230a16728db9e16f15aa89aa62a18a3f6d4ad6f3ab10427f",
+      "merchant": "crypto-exchange",
+      "payment_id": "h4-6",
+      "prev_head": "1fdcdd9782da996fde75866430ab096cd43c8bee43c83056e80946f7df22dd78",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2500,
+      "at": 1797637803,
+      "category": "education",
+      "currency": "GBP",
+      "head": "6dd16eb60e6b2618ce7b573b94f1b4106f1ecbe3000b53d869857c70a8567f7a",
+      "merchant": "campus-bookshop",
+      "payment_id": "h4-3",
+      "prev_head": "399f93167a760d6e230a16728db9e16f15aa89aa62a18a3f6d4ad6f3ab10427f",
+      "seq": 9,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 800,
+      "at": 1797637808,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "e24206e8ff308d3d9cb427dc9afb010a846e9d4edaa504bb547591535c6e6e7c",
+      "merchant": "sainsburys",
+      "payment_id": "h4-7",
+      "prev_head": "6dd16eb60e6b2618ce7b573b94f1b4106f1ecbe3000b53d869857c70a8567f7a",
+      "seq": 10,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 400,
+      "at": 1797637812,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "1d6fba9600d7008806c6f8fb0748370c7d490369cc3aebe35b900da5c84da692",
+      "merchant": "tfl",
+      "payment_id": "h4-8",
+      "prev_head": "e24206e8ff308d3d9cb427dc9afb010a846e9d4edaa504bb547591535c6e6e7c",
+      "seq": 11,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "1d6fba9600d7008806c6f8fb0748370c7d490369cc3aebe35b900da5c84da692",
+      "seq": 11
+    },
+    "txn_count": 3,
+    "day": "2026-12-18",
+    "day_txn_count": 3,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 9850,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "transport",
+        "education",
+        "bills"
+      ],
+      "allowed_merchants": [
+        "tesco",
+        "sainsburys",
+        "tfl",
+        "uni-canteen",
+        "campus-bookshop",
+        "national-rail"
+      ],
+      "auto_approve_cents": 1000,
+      "blocked_merchants": [
+        "bet365",
+        "casino",
+        "crypto-exchange"
+      ],
+      "currency": "GBP",
+      "daily_limit": 3,
+      "hold_limit_cents": 4000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 12000
+    },
+    "spent_cents": 2150
+  },
+  "verify": {
+    "ok": true,
+    "detail": "11 receipt(s) verified; head 1d6fba9600d70088…"
+  }
+}

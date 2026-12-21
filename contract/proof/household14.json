@@ -1,0 +1,637 @@
+{
+  "at": "2026-12-21T02:29:32.681Z",
+  "agent16Did": "did:t3n:a1928a7ca392c1aff5f887048ff1acef15db4180",
+  "agent16Name": "Kavach Guard — Yuki",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "JPY",
+    "auto_approve_cents": 1000,
+    "hold_limit_cents": 10000,
+    "monthly_limit_cents": 30000,
+    "allowed_categories": [
+      "groceries",
+      "transport",
+      "books",
+      "electronics",
+      "food"
+    ],
+    "allowed_merchants": [
+      "seven-eleven",
+      "lawson",
+      "family-mart",
+      "jr-east",
+      "kinokuniya"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "pachinko"
+    ],
+    "hold_ttl_secs": 60
+  },
+  "invalidPolicies": [
+    {
+      "name": "auto_approve_cents above hold_limit_cents",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 20000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "books",
+          "electronics",
+          "food"
+        ],
+        "allowed_merchants": [
+          "seven-eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 60
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: auto_approve_cents must not exceed hold_limit_cents [71c48a52-cb0a-40cc-91b8-5b75c031394a]"
+    },
+    {
+      "name": "hold_ttl_secs 30 below the 60 s minimum",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 1000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "books",
+          "electronics",
+          "food"
+        ],
+        "allowed_merchants": [
+          "seven-eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 30
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: hold_ttl_secs must be between 60 and 604800 [212c5847-28f8-4162-8f37-6502f5667803]"
+    },
+    {
+      "name": "unknown key daily_limits (deny_unknown_fields)",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 1000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "books",
+          "electronics",
+          "food"
+        ],
+        "allowed_merchants": [
+          "seven-eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 60,
+        "daily_limits": 5
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: not a policy document (line 1, column 362) [32f507f9-a46f-4b8f-98e9-989c63e73355]"
+    },
+    {
+      "name": "daily_limit 0 (below the 1..1000 range)",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 1000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "books",
+          "electronics",
+          "food"
+        ],
+        "allowed_merchants": [
+          "seven-eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 60,
+        "daily_limit": 0
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: daily_limit must be between 1 and 1000 [bf7acf6f-b49e-4ddf-b553-5637d8940f99]"
+    },
+    {
+      "name": "duplicate category",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 1000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "groceries"
+        ],
+        "allowed_merchants": [
+          "seven-eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 60
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: allowed_categories must not repeat a category [13b613ff-01d2-4a74-84f7-0ee8e48895d9]"
+    },
+    {
+      "name": "uppercase merchant slug",
+      "policy": {
+        "currency": "JPY",
+        "auto_approve_cents": 1000,
+        "hold_limit_cents": 10000,
+        "monthly_limit_cents": 30000,
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "books",
+          "electronics",
+          "food"
+        ],
+        "allowed_merchants": [
+          "Seven-Eleven",
+          "lawson",
+          "family-mart",
+          "jr-east",
+          "kinokuniya"
+        ],
+        "blocked_merchants": [
+          "casino",
+          "crypto-exchange",
+          "gift-cards",
+          "pachinko"
+        ],
+        "hold_ttl_secs": 60
+      },
+      "status": "no-status",
+      "message": "RPC Error: contract error: invalid policy: each merchant must be a lowercase slug such as tesco [52606875-4469-420c-86ba-32e9cbc504fb]"
+    }
+  ],
+  "invalidPayments": [
+    {
+      "name": "amount_cents 0",
+      "input": {
+        "amount_cents": 0,
+        "currency": "JPY",
+        "merchant": "lawson",
+        "category": "groceries",
+        "payment_id": "bad-1"
+      },
+      "status": "400",
+      "message": "invoke request failed: server returned HTTP 400"
+    },
+    {
+      "name": "uppercase merchant slug",
+      "input": {
+        "amount_cents": 500,
+        "currency": "JPY",
+        "merchant": "Seven-Eleven",
+        "category": "groceries",
+        "payment_id": "bad-2"
+      },
+      "status": "400",
+      "message": "invoke request failed: server returned HTTP 400"
+    }
+  ],
+  "minTtlSecsObserved": 60,
+  "renewalTtlSecsObserved": 60,
+  "funding": {
+    "yuki": {
+      "credits": 7000,
+      "seq": 42190
+    }
+  },
+  "balances": {
+    "beforeFunding": "9894508.26402",
+    "afterFunding": "9887508.26402",
+    "end": "9883243.57876"
+  },
+  "receipts": [
+    {
+      "amount_cents": 1000,
+      "at": 1797819925,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "99190ad2762d11d6056c6d88d173b51f8420b92dad32920c1d134330752b083c",
+      "merchant": "seven-eleven",
+      "payment_id": "y-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1001,
+      "at": 1797819991,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "49e5d45a97755371abb8a0aa459f880ba9008c84c1203dde1d8b8f364c8953f6",
+      "merchant": "lawson",
+      "payment_id": "y-2",
+      "prev_head": "99190ad2762d11d6056c6d88d173b51f8420b92dad32920c1d134330752b083c",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1001,
+      "at": 1797819996,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "b77095ab7691c30294ac01ed386cc70f132c3ece5790f68a390873663299e371",
+      "merchant": "lawson",
+      "payment_id": "y-2",
+      "prev_head": "49e5d45a97755371abb8a0aa459f880ba9008c84c1203dde1d8b8f364c8953f6",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1001,
+      "at": 1797820063,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "309d17679a8191865c9b9f1a7d1b453707e9fca804b22e9f7a2782de5f659719",
+      "merchant": "lawson",
+      "payment_id": "y-2",
+      "prev_head": "b77095ab7691c30294ac01ed386cc70f132c3ece5790f68a390873663299e371",
+      "seq": 4,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1001,
+      "at": 1797820068,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "b841c1207829d6471fdc9115be616345e147f8b71efa05da7f4671ceb2c2b107",
+      "merchant": "lawson",
+      "payment_id": "y-2",
+      "prev_head": "309d17679a8191865c9b9f1a7d1b453707e9fca804b22e9f7a2782de5f659719",
+      "seq": 5,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1001,
+      "at": 1797820072,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "e1a222edd09efa688b83192eee305adedeb14b88ae59b5f3d88a981cb319933e",
+      "merchant": "lawson",
+      "payment_id": "y-2",
+      "prev_head": "b841c1207829d6471fdc9115be616345e147f8b71efa05da7f4671ceb2c2b107",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797820076,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "f5457c6fc99cbeca25017f8670154ad8a7a5c142b0a0d900772d8667d30a552c",
+      "merchant": "casino",
+      "payment_id": "y-3",
+      "prev_head": "e1a222edd09efa688b83192eee305adedeb14b88ae59b5f3d88a981cb319933e",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797820081,
+      "category": "crypto",
+      "currency": "JPY",
+      "head": "952418f020a1be844b4b49747de55733344bc2f19b75205a991626fed139170d",
+      "merchant": "seven-eleven",
+      "payment_id": "y-4",
+      "prev_head": "f5457c6fc99cbeca25017f8670154ad8a7a5c142b0a0d900772d8667d30a552c",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797820085,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "bfb4ea608fcccbf3beda6f14f811ae8bb8c4aa2b942eca381723e1c28ac2fa6d",
+      "merchant": "lawson",
+      "payment_id": "y-5",
+      "prev_head": "952418f020a1be844b4b49747de55733344bc2f19b75205a991626fed139170d",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797820090,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "8425c935ab3bf3e25e466934d8fcb02b66f5d42d335d50216b1e469d17b2b46e",
+      "merchant": "famima",
+      "payment_id": "y-6",
+      "prev_head": "bfb4ea608fcccbf3beda6f14f811ae8bb8c4aa2b942eca381723e1c28ac2fa6d",
+      "seq": 10,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10001,
+      "at": 1797820094,
+      "category": "electronics",
+      "currency": "JPY",
+      "head": "273fecb017b73e9fbe79e10f76a9f97dc77bf7a88b9fa6c49738c60fdb874476",
+      "merchant": "seven-eleven",
+      "payment_id": "y-7",
+      "prev_head": "8425c935ab3bf3e25e466934d8fcb02b66f5d42d335d50216b1e469d17b2b46e",
+      "seq": 11,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10000,
+      "at": 1797820099,
+      "category": "books",
+      "currency": "JPY",
+      "head": "84971b4ffbdacfcb6ba1c31d5e0c2fbbc1e504753bd42138b0e43df3ace9d4b0",
+      "merchant": "kinokuniya",
+      "payment_id": "y-8",
+      "prev_head": "273fecb017b73e9fbe79e10f76a9f97dc77bf7a88b9fa6c49738c60fdb874476",
+      "seq": 12,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 9999,
+      "at": 1797820103,
+      "category": "books",
+      "currency": "JPY",
+      "head": "988fc5e258833e468d4b3c50bd61a351466334c4d938e6e6507afe76aec33dd7",
+      "merchant": "kinokuniya",
+      "payment_id": "y-8",
+      "prev_head": "84971b4ffbdacfcb6ba1c31d5e0c2fbbc1e504753bd42138b0e43df3ace9d4b0",
+      "seq": 13,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10000,
+      "at": 1797820107,
+      "category": "books",
+      "currency": "JPY",
+      "head": "ca0e45a5858f521ecf28408b6e777cb3803292ccb7e588dca46dcf3a3a09d1fa",
+      "merchant": "kinokuniya",
+      "payment_id": "y-8",
+      "prev_head": "988fc5e258833e468d4b3c50bd61a351466334c4d938e6e6507afe76aec33dd7",
+      "seq": 14,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 800,
+      "at": 1797820112,
+      "category": "transport",
+      "currency": "JPY",
+      "head": "c50b1482414752f72d2470e37f3a70c8a0d4ad4c311d960f27c6425bcf907a39",
+      "merchant": "jr-east",
+      "payment_id": "y-9",
+      "prev_head": "ca0e45a5858f521ecf28408b6e777cb3803292ccb7e588dca46dcf3a3a09d1fa",
+      "seq": 15,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797820116,
+      "category": "food",
+      "currency": "JPY",
+      "head": "d5bb6772670455f5efcc959f76ff11a28bd81249a63e5cda1386cfd1984c1863",
+      "merchant": "seven-eleven",
+      "payment_id": "y-10",
+      "prev_head": "c50b1482414752f72d2470e37f3a70c8a0d4ad4c311d960f27c6425bcf907a39",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 700,
+      "at": 1797820120,
+      "category": "food",
+      "currency": "JPY",
+      "head": "1187659fc6c5a7ceb24dfdd79c7f760e2f56fe4ea0fb0f84549e4c62fca0637b",
+      "merchant": "lawson",
+      "payment_id": "y-11",
+      "prev_head": "d5bb6772670455f5efcc959f76ff11a28bd81249a63e5cda1386cfd1984c1863",
+      "seq": 17,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 600,
+      "at": 1797820125,
+      "category": "transport",
+      "currency": "JPY",
+      "head": "5be6e3bede3a1e6bba2772400954eee09a02f03802c49d3b7242b468d550b2c4",
+      "merchant": "jr-east",
+      "payment_id": "y-12",
+      "prev_head": "1187659fc6c5a7ceb24dfdd79c7f760e2f56fe4ea0fb0f84549e4c62fca0637b",
+      "seq": 18,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797820129,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "613bf9323d77c7bc22f6e9f7d8221c519d9f4f2c13dc1b982080fd6430a444c0",
+      "merchant": "family-mart",
+      "payment_id": "o-1",
+      "prev_head": "5be6e3bede3a1e6bba2772400954eee09a02f03802c49d3b7242b468d550b2c4",
+      "seq": 19,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 9000,
+      "at": 1797820133,
+      "category": "books",
+      "currency": "JPY",
+      "head": "5bf2c3fba00ea13f14736f1404e2c514bb15876a3594f0ed6323105678650bb5",
+      "merchant": "lawson",
+      "payment_id": "hold-1",
+      "prev_head": "613bf9323d77c7bc22f6e9f7d8221c519d9f4f2c13dc1b982080fd6430a444c0",
+      "seq": 20,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 9000,
+      "at": 1797820138,
+      "category": "books",
+      "currency": "JPY",
+      "head": "70fc12887724c770691221af9007141789e951d771649992da6f0ba8d7f468fc",
+      "merchant": "lawson",
+      "payment_id": "hold-1",
+      "prev_head": "5bf2c3fba00ea13f14736f1404e2c514bb15876a3594f0ed6323105678650bb5",
+      "seq": 21,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 9000,
+      "at": 1797820142,
+      "category": "books",
+      "currency": "JPY",
+      "head": "0fa2474080fda0ce59bf9fb4b74b02efc59d0eb1947af3c14b048b207f3e9a3b",
+      "merchant": "lawson",
+      "payment_id": "hold-1",
+      "prev_head": "70fc12887724c770691221af9007141789e951d771649992da6f0ba8d7f468fc",
+      "seq": 22,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 5500,
+      "at": 1797820151,
+      "category": "transport",
+      "currency": "JPY",
+      "head": "b5d05299ec22effa7e22a4570cac2cd37229f9ba98469472431c9c4ceaecedca",
+      "merchant": "jr-east",
+      "payment_id": "y-14",
+      "prev_head": "0fa2474080fda0ce59bf9fb4b74b02efc59d0eb1947af3c14b048b207f3e9a3b",
+      "seq": 23,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 5499,
+      "at": 1797820155,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "5fbcf90b2cfa4b9959e127404cb5d27c042574bb20989e33824be559978cf25f",
+      "merchant": "lawson",
+      "payment_id": "y-15",
+      "prev_head": "b5d05299ec22effa7e22a4570cac2cd37229f9ba98469472431c9c4ceaecedca",
+      "seq": 24,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 5499,
+      "at": 1797820159,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "0f6ca5ba8051d6da16ce9866e05c565d0b8611f493e5ce86163c641d565cb1fa",
+      "merchant": "lawson",
+      "payment_id": "y-15",
+      "prev_head": "5fbcf90b2cfa4b9959e127404cb5d27c042574bb20989e33824be559978cf25f",
+      "seq": 25,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1,
+      "at": 1797820163,
+      "category": "groceries",
+      "currency": "JPY",
+      "head": "01598bddcc1b69fb7d76e775b8452ba7afa82655af367aac76f437263eea33d2",
+      "merchant": "seven-eleven",
+      "payment_id": "y-16",
+      "prev_head": "0f6ca5ba8051d6da16ce9866e05c565d0b8611f493e5ce86163c641d565cb1fa",
+      "seq": 26,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10001,
+      "at": 1797820168,
+      "category": "electronics",
+      "currency": "JPY",
+      "head": "04dcfab138d198470fd1a4352fd4d3048ccb41dfc438b4cc359385b256fa6ee5",
+      "merchant": "seven-eleven",
+      "payment_id": "o-2",
+      "prev_head": "01598bddcc1b69fb7d76e775b8452ba7afa82655af367aac76f437263eea33d2",
+      "seq": 27,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "04dcfab138d198470fd1a4352fd4d3048ccb41dfc438b4cc359385b256fa6ee5",
+      "seq": 27
+    },
+    "txn_count": 10,
+    "day": "2026-12-21",
+    "day_txn_count": 10,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 0,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "transport",
+        "books",
+        "electronics",
+        "food"
+      ],
+      "allowed_merchants": [
+        "seven-eleven",
+        "lawson",
+        "family-mart",
+        "jr-east",
+        "kinokuniya"
+      ],
+      "auto_approve_cents": 1000,
+      "blocked_merchants": [
+        "casino",
+        "crypto-exchange",
+        "gift-cards",
+        "pachinko"
+      ],
+      "currency": "JPY",
+      "hold_limit_cents": 10000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 30000
+    },
+    "spent_cents": 30000
+  },
+  "verify": {
+    "ok": true,
+    "detail": "27 receipt(s) verified; head 04dcfab138d19847…"
+  }
+}

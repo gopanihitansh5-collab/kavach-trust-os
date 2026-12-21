@@ -1,0 +1,231 @@
+{
+  "at": "2026-12-19T03:09:59.690Z",
+  "agent5Did": "did:t3n:8e80c680944d7e674bf6bb9994982d524e39a533",
+  "agent5Name": "Kavach Guard — Grandad",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "GBP",
+    "auto_approve_cents": 800,
+    "hold_limit_cents": 5000,
+    "monthly_limit_cents": 20000,
+    "allowed_categories": [
+      "groceries",
+      "transport",
+      "health",
+      "bills"
+    ],
+    "allowed_merchants": [
+      "tesco",
+      "sainsburys",
+      "boots",
+      "post-office",
+      "tfl",
+      "british-gas"
+    ],
+    "blocked_merchants": [
+      "gift-cards",
+      "tech-support",
+      "prize-draw",
+      "crypto-exchange"
+    ],
+    "daily_limit": 4,
+    "hold_ttl_secs": 86400
+  },
+  "funding": {
+    "credits": 3500,
+    "seq": 36544
+  },
+  "receipts": [
+    {
+      "amount_cents": 650,
+      "at": 1797649746,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "6ce4570f5b9cec27c2c24789d1939e437c320ae60fbdd52211199ca3bf31d67e",
+      "merchant": "tesco",
+      "payment_id": "h5-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1450,
+      "at": 1797649751,
+      "category": "health",
+      "currency": "GBP",
+      "head": "37e64871ae2b1abebaa248f6faf36a9cd3845bb2b813f1ea9bb8cb0eb45a1ad5",
+      "merchant": "boots",
+      "payment_id": "h5-2",
+      "prev_head": "6ce4570f5b9cec27c2c24789d1939e437c320ae60fbdd52211199ca3bf31d67e",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1450,
+      "at": 1797649755,
+      "category": "health",
+      "currency": "GBP",
+      "head": "47c63853bfca2c95dd549bcd46b9e71201cc0e0acac759135b460c10e3d74bfc",
+      "merchant": "boots",
+      "payment_id": "h5-2",
+      "prev_head": "37e64871ae2b1abebaa248f6faf36a9cd3845bb2b813f1ea9bb8cb0eb45a1ad5",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797649759,
+      "category": "bills",
+      "currency": "GBP",
+      "head": "12cb52894864101eaefdca4da0fb0a645f5b833682afa2fcd8342cacd2fde889",
+      "merchant": "gift-cards",
+      "payment_id": "h5-3",
+      "prev_head": "47c63853bfca2c95dd549bcd46b9e71201cc0e0acac759135b460c10e3d74bfc",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 3000,
+      "at": 1797649764,
+      "category": "bills",
+      "currency": "GBP",
+      "head": "01d2c43e119790fbde84f59070b93bfaab1646552114af0eb1d2985c3f8f4857",
+      "merchant": "tech-support",
+      "payment_id": "h5-4",
+      "prev_head": "12cb52894864101eaefdca4da0fb0a645f5b833682afa2fcd8342cacd2fde889",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 400,
+      "at": 1797649768,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "fe39d46fbd8b91a786110c537b65b41e339995b94ec16661af45dacf88cdd845",
+      "merchant": "cornershop",
+      "payment_id": "h5-5",
+      "prev_head": "01d2c43e119790fbde84f59070b93bfaab1646552114af0eb1d2985c3f8f4857",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 700,
+      "at": 1797649772,
+      "category": "lottery",
+      "currency": "GBP",
+      "head": "06fdf804368af366bce24b65d08efd36300eda850276c4adacb1d0ac51afb7e2",
+      "merchant": "tesco",
+      "payment_id": "h5-6",
+      "prev_head": "fe39d46fbd8b91a786110c537b65b41e339995b94ec16661af45dacf88cdd845",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 6000,
+      "at": 1797649777,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "976e2f137d5addb6faa47a82e3969aa19fe1cedeb9079ee862770deadc720c36",
+      "merchant": "tesco",
+      "payment_id": "h5-7",
+      "prev_head": "06fdf804368af366bce24b65d08efd36300eda850276c4adacb1d0ac51afb7e2",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 750,
+      "at": 1797649782,
+      "category": "bills",
+      "currency": "GBP",
+      "head": "7b0f8734220daa91eaebe715f3caf21dc4837b9cdb8ec612f4533698b8012b2a",
+      "merchant": "post-office",
+      "payment_id": "h5-8",
+      "prev_head": "976e2f137d5addb6faa47a82e3969aa19fe1cedeb9079ee862770deadc720c36",
+      "seq": 9,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 450,
+      "at": 1797649786,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "6b791ffca3616077dd8503aaf33a8d87554b81055b3b3dc11ceb9c8f30b64c46",
+      "merchant": "tfl",
+      "payment_id": "h5-9",
+      "prev_head": "7b0f8734220daa91eaebe715f3caf21dc4837b9cdb8ec612f4533698b8012b2a",
+      "seq": 10,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 700,
+      "at": 1797649790,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "41c9e11fd7123abce5765b41b2537d65af15be3faf7d334f7fb40fc4dc0bda87",
+      "merchant": "sainsburys",
+      "payment_id": "h5-10",
+      "prev_head": "6b791ffca3616077dd8503aaf33a8d87554b81055b3b3dc11ceb9c8f30b64c46",
+      "seq": 11,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 500,
+      "at": 1797649795,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "aac247a08b81ba7b063ec0a464516a1e5f4a5fb76d3dd483d3b0f3d190a2d528",
+      "merchant": "tesco",
+      "payment_id": "h5-11",
+      "prev_head": "41c9e11fd7123abce5765b41b2537d65af15be3faf7d334f7fb40fc4dc0bda87",
+      "seq": 12,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "aac247a08b81ba7b063ec0a464516a1e5f4a5fb76d3dd483d3b0f3d190a2d528",
+      "seq": 12
+    },
+    "txn_count": 4,
+    "day": "2026-12-19",
+    "day_txn_count": 4,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 17450,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "transport",
+        "health",
+        "bills"
+      ],
+      "allowed_merchants": [
+        "tesco",
+        "sainsburys",
+        "boots",
+        "post-office",
+        "tfl",
+        "british-gas"
+      ],
+      "auto_approve_cents": 800,
+      "blocked_merchants": [
+        "gift-cards",
+        "tech-support",
+        "prize-draw",
+        "crypto-exchange"
+      ],
+      "currency": "GBP",
+      "daily_limit": 4,
+      "hold_limit_cents": 5000,
+      "hold_ttl_secs": 86400,
+      "monthly_limit_cents": 20000
+    },
+    "spent_cents": 2550
+  },
+  "verify": {
+    "ok": true,
+    "detail": "12 receipt(s) verified; head aac247a08b81ba7b…"
+  }
+}

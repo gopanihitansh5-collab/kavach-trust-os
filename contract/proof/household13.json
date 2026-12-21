@@ -1,0 +1,376 @@
+{
+  "at": "2026-12-20T22:36:24.978Z",
+  "agent15Did": "did:t3n:d8e09ab9026e2440bd0e48b45793ca8f808e007b",
+  "agent15Name": "Kavach Guard — Kiran",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "CAD",
+    "auto_approve_cents": 3000,
+    "hold_limit_cents": 15000,
+    "monthly_limit_cents": 40000,
+    "allowed_categories": [
+      "timber",
+      "hardware",
+      "tools",
+      "delivery",
+      "paint"
+    ],
+    "allowed_merchants": [
+      "canadian-tire",
+      "home-depot",
+      "rona",
+      "home-hardware",
+      "post-canada"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards"
+    ],
+    "daily_limit": 5
+  },
+  "policyTight": {
+    "currency": "CAD",
+    "auto_approve_cents": 3000,
+    "hold_limit_cents": 10000,
+    "monthly_limit_cents": 40000,
+    "allowed_categories": [
+      "timber",
+      "hardware",
+      "tools",
+      "delivery",
+      "paint"
+    ],
+    "allowed_merchants": [
+      "canadian-tire",
+      "home-depot",
+      "rona",
+      "home-hardware",
+      "post-canada"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards"
+    ],
+    "daily_limit": 5
+  },
+  "defaultTtlSecsObserved": 86400,
+  "funding": {
+    "kiran": {
+      "credits": 5000,
+      "seq": 41794
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 3000,
+      "at": 1797806075,
+      "category": "hardware",
+      "currency": "CAD",
+      "head": "538688fe140a0ea06fb804c436dd8b85f2fbd3a664db46735ab62b96a4262a56",
+      "merchant": "canadian-tire",
+      "payment_id": "k-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 3001,
+      "at": 1797806079,
+      "category": "timber",
+      "currency": "CAD",
+      "head": "7bfd1e2cdec121b1d13b90cf8d20b7ef6e5bb56a849d908d95813a4b98c9a8e4",
+      "merchant": "home-depot",
+      "payment_id": "k-2",
+      "prev_head": "538688fe140a0ea06fb804c436dd8b85f2fbd3a664db46735ab62b96a4262a56",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 3001,
+      "at": 1797806084,
+      "category": "timber",
+      "currency": "CAD",
+      "head": "44e8171ea3cc1fbf896b53133904914455baa2e7e32bbf48bc17e5052d812f84",
+      "merchant": "home-depot",
+      "payment_id": "k-2",
+      "prev_head": "7bfd1e2cdec121b1d13b90cf8d20b7ef6e5bb56a849d908d95813a4b98c9a8e4",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 3001,
+      "at": 1797806088,
+      "category": "timber",
+      "currency": "CAD",
+      "head": "710bd132858c56491f0f7e92d803ee49dec67476f85fe904905e4bbb6b9bd2f8",
+      "merchant": "home-depot",
+      "payment_id": "k-2",
+      "prev_head": "44e8171ea3cc1fbf896b53133904914455baa2e7e32bbf48bc17e5052d812f84",
+      "seq": 4,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 12000,
+      "at": 1797806092,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "30b0b1db7ff43fb33f263de6f968f6cfc1597f1fcc8cb2f60dadcfc7035fcec1",
+      "merchant": "home-depot",
+      "payment_id": "k-3",
+      "prev_head": "710bd132858c56491f0f7e92d803ee49dec67476f85fe904905e4bbb6b9bd2f8",
+      "seq": 5,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 12000,
+      "at": 1797806101,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "4c219b9457461be7bb58fe70d92e8520f9ecb4c194393306d1c3e08ad7d48ba5",
+      "merchant": "home-depot",
+      "payment_id": "k-3",
+      "prev_head": "30b0b1db7ff43fb33f263de6f968f6cfc1597f1fcc8cb2f60dadcfc7035fcec1",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10001,
+      "at": 1797806106,
+      "category": "hardware",
+      "currency": "CAD",
+      "head": "b93d914683d46c529429a3b778e8da037c474793c9bc93094ff365401df96de3",
+      "merchant": "canadian-tire",
+      "payment_id": "k-4",
+      "prev_head": "4c219b9457461be7bb58fe70d92e8520f9ecb4c194393306d1c3e08ad7d48ba5",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 12000,
+      "at": 1797806114,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "962d2da69f7ef564784cb6aad63cbeb24832f0535cae9ccdf0ad11b060894fbc",
+      "merchant": "home-depot",
+      "payment_id": "k-3",
+      "prev_head": "b93d914683d46c529429a3b778e8da037c474793c9bc93094ff365401df96de3",
+      "seq": 8,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 12000,
+      "at": 1797806119,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "36a40157314312ec5fc1c12eb6bdbc415f70758a07b406b27666a349f158b9c8",
+      "merchant": "home-depot",
+      "payment_id": "k-3",
+      "prev_head": "962d2da69f7ef564784cb6aad63cbeb24832f0535cae9ccdf0ad11b060894fbc",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797806123,
+      "category": "hardware",
+      "currency": "CAD",
+      "head": "16cac3a52a2dc4d37ce67fe22a0e830a55bcf91bf9ddf49bc75405bbb5f1e001",
+      "merchant": "casino",
+      "payment_id": "k-5",
+      "prev_head": "36a40157314312ec5fc1c12eb6bdbc415f70758a07b406b27666a349f158b9c8",
+      "seq": 10,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797806127,
+      "category": "crypto",
+      "currency": "CAD",
+      "head": "58651d71dd4257dcbc46a4ee0361043df7fee98c4fa201b0e154f7a78f7b4689",
+      "merchant": "home-depot",
+      "payment_id": "k-6",
+      "prev_head": "16cac3a52a2dc4d37ce67fe22a0e830a55bcf91bf9ddf49bc75405bbb5f1e001",
+      "seq": 11,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797806132,
+      "category": "timber",
+      "currency": "GBP",
+      "head": "aa0976433260c44a9ced3c8c6c6d69e8f38ec9d08a22aecba330ae1295178862",
+      "merchant": "rona",
+      "payment_id": "k-7",
+      "prev_head": "58651d71dd4257dcbc46a4ee0361043df7fee98c4fa201b0e154f7a78f7b4689",
+      "seq": 12,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797806136,
+      "category": "hardware",
+      "currency": "CAD",
+      "head": "f57088610d931c36661d04eb865eafd6e6e60a164e2b4ec4167075dfd5f033de",
+      "merchant": "sally-beauty",
+      "payment_id": "k-8",
+      "prev_head": "aa0976433260c44a9ced3c8c6c6d69e8f38ec9d08a22aecba330ae1295178862",
+      "seq": 13,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 15001,
+      "at": 1797806140,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "aac3d4a16d7ebc88f9a8b7d0d82e865aa2f28e6dce14bc180987800dfc624b43",
+      "merchant": "home-depot",
+      "payment_id": "k-9",
+      "prev_head": "f57088610d931c36661d04eb865eafd6e6e60a164e2b4ec4167075dfd5f033de",
+      "seq": 14,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 15000,
+      "at": 1797806145,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "9f22385f8e336320f55b36128026f4d26586f12254fa559f6cdc9225d754f92f",
+      "merchant": "home-depot",
+      "payment_id": "k-10",
+      "prev_head": "aac3d4a16d7ebc88f9a8b7d0d82e865aa2f28e6dce14bc180987800dfc624b43",
+      "seq": 15,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 14999,
+      "at": 1797806150,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "b34260d4ed251889d63c888f89ee1789707b967a7f2eb9f50a32a6c43a0cf427",
+      "merchant": "home-depot",
+      "payment_id": "k-10",
+      "prev_head": "9f22385f8e336320f55b36128026f4d26586f12254fa559f6cdc9225d754f92f",
+      "seq": 16,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 15000,
+      "at": 1797806154,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "9e69d48285866ccf55b75b96a55896d1a6998172307908f4fcff0c5e01642172",
+      "merchant": "home-depot",
+      "payment_id": "k-10",
+      "prev_head": "b34260d4ed251889d63c888f89ee1789707b967a7f2eb9f50a32a6c43a0cf427",
+      "seq": 17,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 4000,
+      "at": 1797806158,
+      "category": "paint",
+      "currency": "CAD",
+      "head": "fdc6791dd8d1c78a5394f0ef8a7321f37bb332b41270ec0faa6395e6fb6d24d1",
+      "merchant": "home-depot",
+      "payment_id": "k-13",
+      "prev_head": "9e69d48285866ccf55b75b96a55896d1a6998172307908f4fcff0c5e01642172",
+      "seq": 18,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1500,
+      "at": 1797806167,
+      "category": "hardware",
+      "currency": "CAD",
+      "head": "8a41d22c506e4f150c2c780e56ca29fb3a20f93a3ddb0fe2e71f892d04935c15",
+      "merchant": "canadian-tire",
+      "payment_id": "o-1",
+      "prev_head": "fdc6791dd8d1c78a5394f0ef8a7321f37bb332b41270ec0faa6395e6fb6d24d1",
+      "seq": 19,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 4000,
+      "at": 1797806171,
+      "category": "paint",
+      "currency": "CAD",
+      "head": "a3e13915a6ef466a99546017129d989a7100e92390532d7d70894653c23607a4",
+      "merchant": "home-depot",
+      "payment_id": "k-13",
+      "prev_head": "8a41d22c506e4f150c2c780e56ca29fb3a20f93a3ddb0fe2e71f892d04935c15",
+      "seq": 20,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2500,
+      "at": 1797806176,
+      "category": "paint",
+      "currency": "CAD",
+      "head": "a293d52e7cfc5efaf5b9f565eb9aaed279e0ab790be29b8e9c5dd73207278c62",
+      "merchant": "home-depot",
+      "payment_id": "k-12",
+      "prev_head": "a3e13915a6ef466a99546017129d989a7100e92390532d7d70894653c23607a4",
+      "seq": 21,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 15001,
+      "at": 1797806180,
+      "category": "tools",
+      "currency": "CAD",
+      "head": "3f31b271aebf72624d86dc25e26098904d7a3cfa172d0a2cc3ffe993518f8a38",
+      "merchant": "home-depot",
+      "payment_id": "o-2",
+      "prev_head": "a293d52e7cfc5efaf5b9f565eb9aaed279e0ab790be29b8e9c5dd73207278c62",
+      "seq": 22,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "3f31b271aebf72624d86dc25e26098904d7a3cfa172d0a2cc3ffe993518f8a38",
+      "seq": 22
+    },
+    "txn_count": 5,
+    "day": "2026-12-20",
+    "day_txn_count": 5,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 5499,
+    "policy": {
+      "allowed_categories": [
+        "timber",
+        "hardware",
+        "tools",
+        "delivery",
+        "paint"
+      ],
+      "allowed_merchants": [
+        "canadian-tire",
+        "home-depot",
+        "rona",
+        "home-hardware",
+        "post-canada"
+      ],
+      "auto_approve_cents": 3000,
+      "blocked_merchants": [
+        "casino",
+        "crypto-exchange",
+        "gift-cards"
+      ],
+      "currency": "CAD",
+      "daily_limit": 5,
+      "hold_limit_cents": 15000,
+      "monthly_limit_cents": 40000
+    },
+    "spent_cents": 34501
+  },
+  "verify": {
+    "ok": true,
+    "detail": "22 receipt(s) verified; head 3f31b271aebf7262…"
+  }
+}

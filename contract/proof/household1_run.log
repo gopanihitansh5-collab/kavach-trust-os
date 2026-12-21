@@ -1,0 +1,77 @@
+== 0. delegation for pausevault (v0.1.1) ==
+current grants (5): 390032ed → voicepay :: authorize-payment (v*) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*)
+== 1. forget (reset rehearsal state) ==
+forget: {"complete":true,"deleted":0}
+status: {"chain":{"head":"0000000000000000000000000000000000000000000000000000000000000000","seq":0},"txn_count":0,"day":"","day_txn_count":0,"has_policy":false,"month":"2026-12","monthly_remaining_cents":null,"policy":null,"spent_cents":0}
+== 2. set-policy as owner (guardian) ==
+set-policy: {"policy_set":true}
+== 3. agent: tesco / groceries / 1250 (auto-approve band) ==
+p-1 tesco groceries 1250: verdict=ALLOW reasons=["auto_approve"] payment_id=p-1
+   receipt seq=1 prev=000000000000… head=2848913205a3…
+== 4. agent: school-fees / education / 4200 (HOLD band) ==
+p-2 school-fees education 4200: verdict=HOLD reasons=["guardian_approval_required"] payment_id=p-2 hold{amount:4200,expires:1797684682}
+   receipt seq=2 prev=2848913205a3… head=69e81a8f5b66…
+== 5. agent: hard-policy blocks ==
+p-3 tesco groceries 12000: verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=p-3
+   receipt seq=3 prev=69e81a8f5b66… head=8c7b831304d5…
+p-4 bet365 groceries 900: verdict=BLOCK reasons=["merchant_blocked"] payment_id=p-4
+   receipt seq=4 prev=8c7b831304d5… head=14fc8d529a77…
+p-5 tesco gambling 900: verdict=BLOCK reasons=["category_not_allowed"] payment_id=p-5
+   receipt seq=5 prev=14fc8d529a77… head=c9440e741385…
+== 6. agent tries to self-approve p-2 (expect HOLD, approval_requires_owner) ==
+p-2 agent guardian_approved=true: verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=p-2 hold{amount:4200,expires:1797684682}
+   receipt seq=6 prev=c9440e741385… head=c74592784e73…
+== 7. owner approves p-2 (self-call, guardian_approved=true) ==
+owner approve p-2: verdict=ALLOW reasons=["guardian_approved"] payment_id=p-2
+   receipt seq=7 prev=c74592784e73… head=90366f0df95c…
+== 8. agent replays p-2 ==
+p-2 replay: verdict=BLOCK reasons=["duplicate_payment"] payment_id=p-2
+   receipt seq=8 prev=90366f0df95c… head=a333d91d8ba7…
+== 9. charge until the daily limit (5/day) is reached ==
+p-7 tesco groceries 1250: verdict=ALLOW reasons=["auto_approve"] payment_id=p-7
+   receipt seq=9 prev=a333d91d8ba7… head=a90946a4652d…
+p-8 school-fees education 4200: verdict=HOLD reasons=["guardian_approval_required"] payment_id=p-8 hold{amount:4200,expires:1797684717}
+   receipt seq=10 prev=a90946a4652d… head=2005971f437a…
+owner approve p-8: verdict=ALLOW reasons=["guardian_approved"] payment_id=p-8
+   receipt seq=11 prev=2005971f437a… head=a8876d438572…
+p-9 school-fees education 4200: verdict=HOLD reasons=["guardian_approval_required"] payment_id=p-9 hold{amount:4200,expires:1797684726}
+   receipt seq=12 prev=a8876d438572… head=d55acda8b322…
+owner approve p-9: verdict=ALLOW reasons=["guardian_approved"] payment_id=p-9
+   receipt seq=13 prev=d55acda8b322… head=1a03597cd90f…
+p-10 tesco groceries 900 (6th charge today): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=p-10
+   receipt seq=14 prev=1a03597cd90f… head=73ee9181d02c…
+== 10. set-policy with daily_limit raised to 50 ==
+set-policy: {"policy_set":true}
+p-11 school-fees education 5000: verdict=HOLD reasons=["guardian_approval_required"] payment_id=p-11 hold{amount:5000,expires:1797684743}
+   receipt seq=15 prev=73ee9181d02c… head=3aa7c618d4b6…
+owner approve p-11: verdict=ALLOW reasons=["guardian_approved"] payment_id=p-11
+   receipt seq=16 prev=3aa7c618d4b6… head=811b87303b2a…
+p-12 school-fees education 5000 (would exceed 25000/month): verdict=BLOCK reasons=["monthly_limit_exceeded"] payment_id=p-12
+   receipt seq=17 prev=811b87303b2a… head=bc0a854f0b0d…
+== 11. agent sends an invalid payment (amount 0) ==
+invalid payment refused: status=400 reason= message=invoke request failed: server returned HTTP 400
+== 12. agent tries owner-only functions (expect refusal) ==
+agent set-policy: refused — status=403 invoke request failed: server returned HTTP 403 reason=
+agent forget: refused — status=403 invoke request failed: server returned HTTP 403 reason=
+== 13. status before forget ==
+status: {"chain":{"head":"bc0a854f0b0d132e3150746ebcf32a41054ca9d4bdf2aca0e035e7709aa6490b","seq":17},"txn_count":6,"day":"2026-12-18","day_txn_count":6,"has_policy":true,"month":"2026-12","monthly_remaining_cents":4900,"policy":{"allowed_categories":["groceries","transport","education","bills"],"allowed_merchants":["tesco","sainsburys","tfl","school-fees","thames-water"],"auto_approve_cents":1500,"blocked_merchants":["bet365","casino"],"currency":"GBP","daily_limit":50,"hold_limit_cents":5000,"hold_ttl_secs":86400,"monthly_limit_cents":25000},"spent_cents":20100}
+== 14. receipt chain (17 receipts): VERIFIED — 17 receipt(s) verified; head bc0a854f0b0d132e…
+== 15. activity log (custom vault_op=check-payment) ==
+check-payment log entries on this tenant: 38
+ log: seq=481443 caller=agent actor…b443b566 fn=check-payment outcome=success custom={"reason":"monthly_limit_exceeded","vault_op":"check-payment","verdict":"BLOCK"}
+ log: seq=481437 caller=human actor…390032ed fn=check-payment outcome=success custom={"reason":"guardian_approved","vault_op":"check-payment","verdict":"ALLOW"}
+ log: seq=481427 caller=agent actor…b443b566 fn=check-payment outcome=success custom={"reason":"guardian_approval_required","vault_op":"check-payment","verdict":"HOLD"}
+ log: seq=481408 caller=agent actor…b443b566 fn=check-payment outcome=success custom={"reason":"daily_limit_reached","vault_op":"check-payment","verdict":"BLOCK"}
+ log: seq=481402 caller=human actor…390032ed fn=check-payment outcome=success custom={"reason":"guardian_approved","vault_op":"check-payment","verdict":"ALLOW"}
+== 16. forget as owner ==
+forget: {"complete":true,"deleted":9}
+== 17. status after forget ==
+status: {"chain":{"head":"0000000000000000000000000000000000000000000000000000000000000000","seq":0},"txn_count":0,"day":"","day_txn_count":0,"has_policy":false,"month":"2026-12","monthly_remaining_cents":null,"policy":null,"spent_cents":0}
+== 18. agent check after forget ==
+p-99 tesco groceries 500 (no policy): verdict=BLOCK reasons=["no_policy"] payment_id=p-99
+== 19. re-provision for the app step ==
+set-policy: {"policy_set":true}
+status: {"chain":{"head":"0000000000000000000000000000000000000000000000000000000000000000","seq":0},"txn_count":0,"day":"","day_txn_count":0,"has_policy":true,"month":"2026-12","monthly_remaining_cents":25000,"policy":{"allowed_categories":["groceries","transport","education","bills"],"allowed_merchants":["tesco","sainsburys","tfl","school-fees","thames-water"],"auto_approve_cents":1500,"blocked_merchants":["bet365","casino"],"currency":"GBP","daily_limit":5,"hold_limit_cents":5000,"hold_ttl_secs":86400,"monthly_limit_cents":25000},"spent_cents":0}
+== 20. tenant balance ==
+tenant balance available: 9989747.478551
+EXPECTATIONS: ALL OK

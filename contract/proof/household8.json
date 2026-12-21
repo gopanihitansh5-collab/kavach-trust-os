@@ -1,0 +1,291 @@
+{
+  "at": "2026-12-19T19:17:03.203Z",
+  "agent10Did": "did:t3n:8ab5207492f5f1427bcaf0ea578986a0c2ad0952",
+  "agent10Name": "Kavach Guard \u2014 Builder",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "GBP",
+    "auto_approve_cents": 5000,
+    "hold_limit_cents": 50000,
+    "monthly_limit_cents": 100000,
+    "allowed_categories": [
+      "building-materials",
+      "tools",
+      "trades",
+      "delivery"
+    ],
+    "allowed_merchants": [
+      "wickes",
+      "screwfix",
+      "toolstation",
+      "selco",
+      "city-plumbing",
+      "b-and-q"
+    ],
+    "blocked_merchants": [
+      "crypto-exchange",
+      "gift-cards"
+    ],
+    "daily_limit": 4,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "builder": {
+      "credits": 7000,
+      "seq": 38389,
+      "topup_credits": 4000,
+      "topup_seq": 38411
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 4500,
+      "at": 1797707684,
+      "category": "building-materials",
+      "currency": "GBP",
+      "head": "1943c5cbb7272d873425eb6cc2d053a8d09f71850b34099f43e985ada2e9b490",
+      "merchant": "wickes",
+      "payment_id": "r-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 18500,
+      "at": 1797707688,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "c0295c81428882df3c38db6b64461dc832c4de1bc4a2df762e19112fc1ac165c",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "1943c5cbb7272d873425eb6cc2d053a8d09f71850b34099f43e985ada2e9b490",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 18500,
+      "at": 1797707692,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "ac4b1514f501e4f93ffe49d60ddf5f1902b42f78b12ea3c2a48331e8d0c8aef2",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "c0295c81428882df3c38db6b64461dc832c4de1bc4a2df762e19112fc1ac165c",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 19000,
+      "at": 1797707697,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "17b40944080b14dde22901e9c9364d74671957e5c84f179b19198ce71ddbd5bd",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "ac4b1514f501e4f93ffe49d60ddf5f1902b42f78b12ea3c2a48331e8d0c8aef2",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10000,
+      "at": 1797707701,
+      "category": "building-materials",
+      "currency": "GBP",
+      "head": "5ac0eae6ab3c8e738d696e45b00adc8f5b4567f5d57588c0a52b6103d196d4a4",
+      "merchant": "crypto-exchange",
+      "payment_id": "r-3",
+      "prev_head": "17b40944080b14dde22901e9c9364d74671957e5c84f179b19198ce71ddbd5bd",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 8000,
+      "at": 1797707706,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "64d14ea0a2850026baeaa7cd1ad9550016a5a2973cadfe0b44ca0f3e80be8ff8",
+      "merchant": "argos",
+      "payment_id": "r-4",
+      "prev_head": "5ac0eae6ab3c8e738d696e45b00adc8f5b4567f5d57588c0a52b6103d196d4a4",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 6000,
+      "at": 1797707710,
+      "category": "holiday",
+      "currency": "GBP",
+      "head": "7c2f366d68ac58ece09b346fa1a039bb10a4b64f02c6299fb2000ebc91ba5d73",
+      "merchant": "wickes",
+      "payment_id": "r-5",
+      "prev_head": "64d14ea0a2850026baeaa7cd1ad9550016a5a2973cadfe0b44ca0f3e80be8ff8",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 65000,
+      "at": 1797707714,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "9421576d29ffbf352c2e168395aee50f009251174969ccadd985d69f8beef9c6",
+      "merchant": "screwfix",
+      "payment_id": "r-6",
+      "prev_head": "7c2f366d68ac58ece09b346fa1a039bb10a4b64f02c6299fb2000ebc91ba5d73",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 18500,
+      "at": 1797707758,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "d2e7e009bd6d1d2f240ea4e5ed20936e6b53eebba460a0bc5e5e74a598cdc96d",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "9421576d29ffbf352c2e168395aee50f009251174969ccadd985d69f8beef9c6",
+      "seq": 9,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 18500,
+      "at": 1797707763,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "739ca3ad4ff64955c70916e3d256196ee74f0e7dc3958bad3aa810492ef6e18d",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "d2e7e009bd6d1d2f240ea4e5ed20936e6b53eebba460a0bc5e5e74a598cdc96d",
+      "seq": 10,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 18500,
+      "at": 1797707767,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "e55fa6f08cd61a6cb37d7d8cb96b9aa09143fbe97a2913d9d56751a84d2759cb",
+      "merchant": "screwfix",
+      "payment_id": "r-2",
+      "prev_head": "739ca3ad4ff64955c70916e3d256196ee74f0e7dc3958bad3aa810492ef6e18d",
+      "seq": 11,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 46800,
+      "at": 1797707772,
+      "category": "trades",
+      "currency": "GBP",
+      "head": "3cc42935dd6bdabfc45a257d86f9179d96717a5d60da027bff67f0c1ab7a8ea8",
+      "merchant": "city-plumbing",
+      "payment_id": "hold-1",
+      "prev_head": "e55fa6f08cd61a6cb37d7d8cb96b9aa09143fbe97a2913d9d56751a84d2759cb",
+      "seq": 12,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 46800,
+      "at": 1797707776,
+      "category": "trades",
+      "currency": "GBP",
+      "head": "04ba3edd75f36a70cf342f344fd6e05dd3efe1eadbab300f5fc69a15ead6558c",
+      "merchant": "city-plumbing",
+      "payment_id": "hold-1",
+      "prev_head": "3cc42935dd6bdabfc45a257d86f9179d96717a5d60da027bff67f0c1ab7a8ea8",
+      "seq": 13,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 22000,
+      "at": 1797707781,
+      "category": "delivery",
+      "currency": "GBP",
+      "head": "f837671dca6a489d94eedbccf288aab7a9d41d5a8b99138b9cb2a582afd75cb7",
+      "merchant": "selco",
+      "payment_id": "r-8",
+      "prev_head": "04ba3edd75f36a70cf342f344fd6e05dd3efe1eadbab300f5fc69a15ead6558c",
+      "seq": 14,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 22000,
+      "at": 1797707785,
+      "category": "delivery",
+      "currency": "GBP",
+      "head": "c12525bc5ea0ccbcb80ea6ac8414cf61b85293d4f1af409fc94746a6e5f2618e",
+      "merchant": "selco",
+      "payment_id": "r-8",
+      "prev_head": "f837671dca6a489d94eedbccf288aab7a9d41d5a8b99138b9cb2a582afd75cb7",
+      "seq": 15,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797707790,
+      "category": "building-materials",
+      "currency": "GBP",
+      "head": "35438d2dadf61325d3f0f35d15b7af80a5609056941da2c25a20f865425497b7",
+      "merchant": "wickes",
+      "payment_id": "r-9",
+      "prev_head": "c12525bc5ea0ccbcb80ea6ac8414cf61b85293d4f1af409fc94746a6e5f2618e",
+      "seq": 16,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 9500,
+      "at": 1797707795,
+      "category": "tools",
+      "currency": "GBP",
+      "head": "0c8a58c77220dbcb83d3717ba49569ce3f2257addf278dd81f18d9db9f67878c",
+      "merchant": "toolstation",
+      "payment_id": "r-10",
+      "prev_head": "35438d2dadf61325d3f0f35d15b7af80a5609056941da2c25a20f865425497b7",
+      "seq": 17,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "0c8a58c77220dbcb83d3717ba49569ce3f2257addf278dd81f18d9db9f67878c",
+      "seq": 17
+    },
+    "txn_count": 4,
+    "day": "2026-12-19",
+    "day_txn_count": 4,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 8200,
+    "policy": {
+      "allowed_categories": [
+        "building-materials",
+        "tools",
+        "trades",
+        "delivery"
+      ],
+      "allowed_merchants": [
+        "wickes",
+        "screwfix",
+        "toolstation",
+        "selco",
+        "city-plumbing",
+        "b-and-q"
+      ],
+      "auto_approve_cents": 5000,
+      "blocked_merchants": [
+        "crypto-exchange",
+        "gift-cards"
+      ],
+      "currency": "GBP",
+      "daily_limit": 4,
+      "hold_limit_cents": 50000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 100000
+    },
+    "spent_cents": 91800
+  },
+  "verify": {
+    "ok": true,
+    "detail": "17 receipt(s) verified; head 0c8a58c77220dbcb\u2026"
+  }
+}

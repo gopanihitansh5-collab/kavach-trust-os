@@ -1,0 +1,337 @@
+{
+  "at": "2026-12-20T11:50:36.711Z",
+  "agent14Did": "did:t3n:6238c6c64729ed0277f35ef2b8de91874a6228e6",
+  "agent14Name": "Kavach Guard — Anya",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "AUD",
+    "auto_approve_cents": 2000,
+    "hold_limit_cents": 20000,
+    "monthly_limit_cents": 50000,
+    "allowed_categories": [
+      "rent",
+      "groceries",
+      "transport",
+      "utilities",
+      "food"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards"
+    ],
+    "daily_limit": 10,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "anya": {
+      "credits": 5000,
+      "seq": 40396
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 2000,
+      "at": 1797767289,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "27770e8994683b9eadbc1e7ad8c2bd9d606504cf666ea68c6be8d45c6dd0b01c",
+      "merchant": "woolworths",
+      "payment_id": "a-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 2001,
+      "at": 1797767293,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "48ed4d151686149101feeee883c7ee8d8fb6c8c8cf220909d9e0851d858cca00",
+      "merchant": "woolworths",
+      "payment_id": "a-2",
+      "prev_head": "27770e8994683b9eadbc1e7ad8c2bd9d606504cf666ea68c6be8d45c6dd0b01c",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 2001,
+      "at": 1797767298,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "0bd7f9e758f306b72b642321cf335d0d7a266df8f0ae65cf71dcc9945372feeb",
+      "merchant": "woolworths",
+      "payment_id": "a-2",
+      "prev_head": "48ed4d151686149101feeee883c7ee8d8fb6c8c8cf220909d9e0851d858cca00",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 2001,
+      "at": 1797767302,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "624070efe56d853c33422f1aab09e984f3e89ea8b81c711fd32deb3faddf5830",
+      "merchant": "woolworths",
+      "payment_id": "a-2",
+      "prev_head": "0bd7f9e758f306b72b642321cf335d0d7a266df8f0ae65cf71dcc9945372feeb",
+      "seq": 4,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1500,
+      "at": 1797767306,
+      "category": "transport",
+      "currency": "AUD",
+      "head": "0c3ef46245273b3159a0add2a26b0fe143392b28919a43d99da5fb65d4a7c7aa",
+      "merchant": "opal-card",
+      "payment_id": "a-3",
+      "prev_head": "624070efe56d853c33422f1aab09e984f3e89ea8b81c711fd32deb3faddf5830",
+      "seq": 5,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 3000,
+      "at": 1797767311,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "d36edeeb9b153789ee9db75e50485a1d1b6a98a8e7050d1e9e818ccaa0a704aa",
+      "merchant": "casino",
+      "payment_id": "a-4",
+      "prev_head": "0c3ef46245273b3159a0add2a26b0fe143392b28919a43d99da5fb65d4a7c7aa",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 3000,
+      "at": 1797767315,
+      "category": "crypto",
+      "currency": "AUD",
+      "head": "97f3cb21684e4213da5958d7fda346635420fbf043d676341b7c2db775b71927",
+      "merchant": "woolworths",
+      "payment_id": "a-5",
+      "prev_head": "d36edeeb9b153789ee9db75e50485a1d1b6a98a8e7050d1e9e818ccaa0a704aa",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797767320,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "a1e2e4e9e8a4bb8c1bb2067b7eb4cdd00c27554bb0d242e2602166cecc95efe6",
+      "merchant": "woolworths",
+      "payment_id": "a-6",
+      "prev_head": "97f3cb21684e4213da5958d7fda346635420fbf043d676341b7c2db775b71927",
+      "seq": 8,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 20001,
+      "at": 1797767324,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "c44376ab8040383abcf0c3e40cba8bd4e8a74cc2d2391585ef7d69f7cb25832c",
+      "merchant": "woolworths",
+      "payment_id": "a-7",
+      "prev_head": "a1e2e4e9e8a4bb8c1bb2067b7eb4cdd00c27554bb0d242e2602166cecc95efe6",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797767328,
+      "category": "rent",
+      "currency": "GBP",
+      "head": "7dd261566c898a5f311bf03ca7b7dca1c088c8a0c5cb22e1939883329902d701",
+      "merchant": "woolworths",
+      "payment_id": "a-8",
+      "prev_head": "c44376ab8040383abcf0c3e40cba8bd4e8a74cc2d2391585ef7d69f7cb25832c",
+      "seq": 10,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 19999,
+      "at": 1797767333,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "c1323b3edf1b0b00b3655ccbdfa2d652027e806b4a4bfd729ac8be076704af7e",
+      "merchant": "woolworths",
+      "payment_id": "a-6",
+      "prev_head": "7dd261566c898a5f311bf03ca7b7dca1c088c8a0c5cb22e1939883329902d701",
+      "seq": 11,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797767388,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "82ff8eb7da0257401ba9dfa0dd98500faada4ab33af43120c060aebd6f5f14bd",
+      "merchant": "woolworths",
+      "payment_id": "a-6",
+      "prev_head": "c1323b3edf1b0b00b3655ccbdfa2d652027e806b4a4bfd729ac8be076704af7e",
+      "seq": 12,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797767392,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "e29d0d3ee3a5da1fee224dbe756cd1d25469967dd4b53a475b7c2549bb3baf2f",
+      "merchant": "woolworths",
+      "payment_id": "a-6",
+      "prev_head": "82ff8eb7da0257401ba9dfa0dd98500faada4ab33af43120c060aebd6f5f14bd",
+      "seq": 13,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797767396,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "87c01950952a4bd900bffa43ce1e50969bda5e0335e2ecd227e1df9a325c0761",
+      "merchant": "woolworths",
+      "payment_id": "a-6",
+      "prev_head": "e29d0d3ee3a5da1fee224dbe756cd1d25469967dd4b53a475b7c2549bb3baf2f",
+      "seq": 14,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 8000,
+      "at": 1797767401,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "9f2d5c174d96f8e6a3d4ee01caf632963afa09333d544f6af90b5a94d0afb678",
+      "merchant": "woolworths",
+      "payment_id": "a-9",
+      "prev_head": "87c01950952a4bd900bffa43ce1e50969bda5e0335e2ecd227e1df9a325c0761",
+      "seq": 15,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 8000,
+      "at": 1797767405,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "c35cc5fa55e3c3770af02774d7f34197a15d45fb2573023d42ff4a451eee7fb5",
+      "merchant": "woolworths",
+      "payment_id": "a-9",
+      "prev_head": "9f2d5c174d96f8e6a3d4ee01caf632963afa09333d544f6af90b5a94d0afb678",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797767410,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "2feb98336635c0f6f071cecd225f824c7a4016c1f3e46d782b53326bf116c3e7",
+      "merchant": "woolworths",
+      "payment_id": "hold-1",
+      "prev_head": "c35cc5fa55e3c3770af02774d7f34197a15d45fb2573023d42ff4a451eee7fb5",
+      "seq": 17,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797767414,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "73af21528a6221d5c8e92f454f449a92dfd89bf6794f27699cbd3c3cbae15ff8",
+      "merchant": "woolworths",
+      "payment_id": "hold-1",
+      "prev_head": "2feb98336635c0f6f071cecd225f824c7a4016c1f3e46d782b53326bf116c3e7",
+      "seq": 18,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 9499,
+      "at": 1797767419,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "77707b754cb3225478aeb1608b2f1fcf8c0bd227b21b1429ccf12450d4158eac",
+      "merchant": "woolworths",
+      "payment_id": "a-12",
+      "prev_head": "73af21528a6221d5c8e92f454f449a92dfd89bf6794f27699cbd3c3cbae15ff8",
+      "seq": 19,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 9499,
+      "at": 1797767423,
+      "category": "rent",
+      "currency": "AUD",
+      "head": "ea385f800371e109460a42c2829094da689cda41803a6de8710f138eb3c8919b",
+      "merchant": "woolworths",
+      "payment_id": "a-12",
+      "prev_head": "77707b754cb3225478aeb1608b2f1fcf8c0bd227b21b1429ccf12450d4158eac",
+      "seq": 20,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797767427,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "07b5935b68468a7cf8760cb90c0fa511eef2f6a7def744ea7d9f8bd52b0e920a",
+      "merchant": "woolworths",
+      "payment_id": "a-14",
+      "prev_head": "ea385f800371e109460a42c2829094da689cda41803a6de8710f138eb3c8919b",
+      "seq": 21,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 100,
+      "at": 1797767432,
+      "category": "groceries",
+      "currency": "AUD",
+      "head": "067ca36b7329207c6ca7dcb7e7e1c7643e925622664d1c741e5b5a3475b2356d",
+      "merchant": "woolworths",
+      "payment_id": "a-15",
+      "prev_head": "07b5935b68468a7cf8760cb90c0fa511eef2f6a7def744ea7d9f8bd52b0e920a",
+      "seq": 22,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "067ca36b7329207c6ca7dcb7e7e1c7643e925622664d1c741e5b5a3475b2356d",
+      "seq": 22
+    },
+    "txn_count": 8,
+    "day": "2026-12-20",
+    "day_txn_count": 8,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 0,
+    "policy": {
+      "allowed_categories": [
+        "rent",
+        "groceries",
+        "transport",
+        "utilities",
+        "food"
+      ],
+      "auto_approve_cents": 2000,
+      "blocked_merchants": [
+        "casino",
+        "crypto-exchange",
+        "gift-cards"
+      ],
+      "currency": "AUD",
+      "daily_limit": 10,
+      "hold_limit_cents": 20000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 50000
+    },
+    "spent_cents": 50000
+  },
+  "verify": {
+    "ok": true,
+    "detail": "22 receipt(s) verified; head 067ca36b7329207c…"
+  }
+}

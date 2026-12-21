@@ -1,0 +1,377 @@
+{
+  "at": "2026-12-20T08:07:40.079Z",
+  "agent13Did": "did:t3n:839b60239fda1d3e6cd2f8b28bbd91bc95ac126b",
+  "agent13Name": "Kavach Guard — Sam",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "USD",
+    "auto_approve_cents": 2500,
+    "hold_limit_cents": 25000,
+    "monthly_limit_cents": 60000,
+    "allowed_categories": [
+      "tuition",
+      "books",
+      "food",
+      "transport",
+      "housing"
+    ],
+    "allowed_merchants": [
+      "university",
+      "bookstore",
+      "canteen",
+      "metro",
+      "hostel",
+      "pharmacy"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "betting"
+    ],
+    "daily_limit": 5,
+    "hold_ttl_secs": 60
+  },
+  "tight_policy": {
+    "currency": "USD",
+    "auto_approve_cents": 1000,
+    "hold_limit_cents": 25000,
+    "monthly_limit_cents": 60000,
+    "allowed_categories": [
+      "tuition",
+      "books",
+      "food",
+      "transport",
+      "housing"
+    ],
+    "allowed_merchants": [
+      "university",
+      "bookstore",
+      "canteen",
+      "metro",
+      "hostel",
+      "pharmacy"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "betting"
+    ],
+    "daily_limit": 5,
+    "hold_ttl_secs": 60
+  },
+  "loose_policy": {
+    "currency": "USD",
+    "auto_approve_cents": 4000,
+    "hold_limit_cents": 25000,
+    "monthly_limit_cents": 60000,
+    "allowed_categories": [
+      "tuition",
+      "books",
+      "food",
+      "transport",
+      "housing"
+    ],
+    "allowed_merchants": [
+      "university",
+      "bookstore",
+      "canteen",
+      "metro",
+      "hostel",
+      "pharmacy"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "betting"
+    ],
+    "daily_limit": 5,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "sam": {
+      "credits": 5500,
+      "seq": 39898
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 1200,
+      "at": 1797753934,
+      "category": "food",
+      "currency": "USD",
+      "head": "390cd523d6aabdd084482e40b979f3b39c440469e8faef478b0d22952d09b4c1",
+      "merchant": "canteen",
+      "payment_id": "s-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797753939,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "6e42b98d750fc1cddf459914eb36d193e195acd4b75701c1427204e100b01007",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "390cd523d6aabdd084482e40b979f3b39c440469e8faef478b0d22952d09b4c1",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797753943,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "f923cba223bba5ba19a923c0a8c47cd45deafc2b896e2ea146f677cebabed7da",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "6e42b98d750fc1cddf459914eb36d193e195acd4b75701c1427204e100b01007",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 25000,
+      "at": 1797753948,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "23829b7612364db89077e8c341f573eb9beb5c1e4b1d8ffff3c2ca352fc4015f",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "f923cba223bba5ba19a923c0a8c47cd45deafc2b896e2ea146f677cebabed7da",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 3000,
+      "at": 1797753952,
+      "category": "food",
+      "currency": "USD",
+      "head": "fcbdf5e498d043f68a8c6e3037dce1d2b3459d3630a097e9ef7bbdeac8c9279d",
+      "merchant": "casino",
+      "payment_id": "s-3",
+      "prev_head": "23829b7612364db89077e8c341f573eb9beb5c1e4b1d8ffff3c2ca352fc4015f",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 4000,
+      "at": 1797753956,
+      "category": "transport",
+      "currency": "USD",
+      "head": "0963b8801ac5f4536a86488b418f254f5c48c7f8673beace17af80d74d2c3b78",
+      "merchant": "stubhub",
+      "payment_id": "s-4",
+      "prev_head": "fcbdf5e498d043f68a8c6e3037dce1d2b3459d3630a097e9ef7bbdeac8c9279d",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 4000,
+      "at": 1797753961,
+      "category": "electronics",
+      "currency": "USD",
+      "head": "f8b4089b0c1607c21b9ed0b66194d07046335bdbf4522535a6baa3dc66946a48",
+      "merchant": "bookstore",
+      "payment_id": "s-5",
+      "prev_head": "0963b8801ac5f4536a86488b418f254f5c48c7f8673beace17af80d74d2c3b78",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 30000,
+      "at": 1797753965,
+      "category": "housing",
+      "currency": "USD",
+      "head": "214a2ecfaf24f8805ba54a2ad103ef9a981c48023eede87e0df8837b268118c6",
+      "merchant": "hostel",
+      "payment_id": "s-6",
+      "prev_head": "f8b4089b0c1607c21b9ed0b66194d07046335bdbf4522535a6baa3dc66946a48",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 8000,
+      "at": 1797753969,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "09f645a320c5bf7ca65527c4e2d8346b731b6f9073cc4d9608e94df4db55772b",
+      "merchant": "metro",
+      "payment_id": "s-7",
+      "prev_head": "214a2ecfaf24f8805ba54a2ad103ef9a981c48023eede87e0df8837b268118c6",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797754007,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "db238b348f75dbeeedd20b034b58aa7188c0c8bf4462e05991d7f939e3135b85",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "09f645a320c5bf7ca65527c4e2d8346b731b6f9073cc4d9608e94df4db55772b",
+      "seq": 10,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797754012,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "bc4956cfaa5f6e6382f8bdc064f0c153b5957cf938432c598b9c88b09ab3bd83",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "db238b348f75dbeeedd20b034b58aa7188c0c8bf4462e05991d7f939e3135b85",
+      "seq": 11,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797754016,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "22c13084d48697499e567d3c81a725d1d364e8c9bf72a5d77028f66f2e010cf1",
+      "merchant": "university",
+      "payment_id": "s-2",
+      "prev_head": "bc4956cfaa5f6e6382f8bdc064f0c153b5957cf938432c598b9c88b09ab3bd83",
+      "seq": 12,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797754020,
+      "category": "housing",
+      "currency": "USD",
+      "head": "4e6fbdb6c90f28499613c9e449f6c1344f3d65ee85abefdc37786da282c8b58a",
+      "merchant": "hostel",
+      "payment_id": "hold-1",
+      "prev_head": "22c13084d48697499e567d3c81a725d1d364e8c9bf72a5d77028f66f2e010cf1",
+      "seq": 13,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 20000,
+      "at": 1797754025,
+      "category": "housing",
+      "currency": "USD",
+      "head": "6d1f390efcd08d0e85cb4184786cef4ae0bac8db6637c6a5548d3b0c5953b3aa",
+      "merchant": "hostel",
+      "payment_id": "hold-1",
+      "prev_head": "4e6fbdb6c90f28499613c9e449f6c1344f3d65ee85abefdc37786da282c8b58a",
+      "seq": 14,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1800,
+      "at": 1797754034,
+      "category": "food",
+      "currency": "USD",
+      "head": "b13a99bd952916c089fcab964bd66b1ee27f8a38fc678eaf449f301d48717077",
+      "merchant": "canteen",
+      "payment_id": "s-8",
+      "prev_head": "6d1f390efcd08d0e85cb4184786cef4ae0bac8db6637c6a5548d3b0c5953b3aa",
+      "seq": 15,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1800,
+      "at": 1797754042,
+      "category": "food",
+      "currency": "USD",
+      "head": "aa2fb00681049f27147b2d68815822266443080b0d068edde240335321a40ea5",
+      "merchant": "canteen",
+      "payment_id": "s-9",
+      "prev_head": "b13a99bd952916c089fcab964bd66b1ee27f8a38fc678eaf449f301d48717077",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1500,
+      "at": 1797754046,
+      "category": "food",
+      "currency": "USD",
+      "head": "16d85d5032052b2a594bfcb81a95ddb9c2363129ba3edf03744f3558a8a4a828",
+      "merchant": "pharmacy",
+      "payment_id": "s-10",
+      "prev_head": "aa2fb00681049f27147b2d68815822266443080b0d068edde240335321a40ea5",
+      "seq": 17,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797754051,
+      "category": "food",
+      "currency": "USD",
+      "head": "26d3b1bbbc65426abf92c704356a82d0948e861ff3093ceaaa65cdec1f8ef907",
+      "merchant": "canteen",
+      "payment_id": "s-11",
+      "prev_head": "16d85d5032052b2a594bfcb81a95ddb9c2363129ba3edf03744f3558a8a4a828",
+      "seq": 18,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 24000,
+      "at": 1797754055,
+      "category": "tuition",
+      "currency": "USD",
+      "head": "f5822e5b9835e5bedd5b902f1d2ee2ad7f564641197a172a0db3c3e0bf19bfff",
+      "merchant": "university",
+      "payment_id": "s-12",
+      "prev_head": "26d3b1bbbc65426abf92c704356a82d0948e861ff3093ceaaa65cdec1f8ef907",
+      "seq": 19,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "f5822e5b9835e5bedd5b902f1d2ee2ad7f564641197a172a0db3c3e0bf19bfff",
+      "seq": 19
+    },
+    "txn_count": 5,
+    "day": "2026-12-20",
+    "day_txn_count": 5,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 11500,
+    "policy": {
+      "allowed_categories": [
+        "tuition",
+        "books",
+        "food",
+        "transport",
+        "housing"
+      ],
+      "allowed_merchants": [
+        "university",
+        "bookstore",
+        "canteen",
+        "metro",
+        "hostel",
+        "pharmacy"
+      ],
+      "auto_approve_cents": 4000,
+      "blocked_merchants": [
+        "casino",
+        "crypto-exchange",
+        "gift-cards",
+        "betting"
+      ],
+      "currency": "USD",
+      "daily_limit": 5,
+      "hold_limit_cents": 25000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 60000
+    },
+    "spent_cents": 48500
+  },
+  "verify": {
+    "ok": true,
+    "detail": "19 receipt(s) verified; head f5822e5b9835e5be…"
+  }
+}

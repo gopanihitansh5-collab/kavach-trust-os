@@ -28,7 +28,7 @@ const BUILT = [
   ['Our own paying agents', 'Working', 'Three agents with their own rules. The payments are simulated'],
   ['Message check', 'Working', 'Runs on the device, in English and Hindi'],
   ['Family rules', 'Working', 'Limits, approvals and receipts, kept in the browser'],
-  ['Rules sealed on Terminal 3', 'Test network', 'The contract is deployed. The website does not call it yet'],
+  ['Rules sealed on Terminal 3', 'Test network', 'With an agent key set, the server asks the contract before an agent may pay. /api/vault/check shows if it is on'],
 ];
 const OPEN = [
   ['Live search in real time (Exa)', 'On risky payments, the Graph Analyst searches the web in real time with Exa for fresh scam reports and adds what it finds to the evidence file. Fixed policy still makes the call: searched text cannot move thresholds or release a payment.'],

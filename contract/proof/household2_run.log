@@ -1,0 +1,29 @@
+== Step 10 — household 2 agent DID (Kavach Guard — Amma) ==
+time: 2026-12-18T13:30:17.096Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+reusing agent: did:t3n:7782ef2dba37ae207788ec3543c7f797831dfc07
+already funded 3000 credits (seq 34868)
+grant already present: check-payment
+delegation grants (6): 390032ed → voicepay :: authorize-payment (v*) | 831dfc07 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*)
+
+== reset vault (owner forget + set-policy) ==
+forget: {"complete":true,"deleted":6}
+set-policy: {"policy_set":true}
+
+== checks as household 2 (Kavach Guard — Amma) ==
+h2-1 tesco groceries 1250: verdict=ALLOW reasons=["auto_approve"] payment_id=h2-1
+   receipt seq=1 prev=000000000000… head=6ede8bf76c48…
+h2-2 school-fees education 4200: verdict=HOLD reasons=["guardian_approval_required"] payment_id=h2-2
+   receipt seq=2 prev=6ede8bf76c48… head=74ff98860ada…
+h2-3 bet365 groceries 900: verdict=BLOCK reasons=["merchant_blocked"] payment_id=h2-3
+   receipt seq=3 prev=74ff98860ada… head=36e7804c0422…
+h2-4 tesco groceries 12000: verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=h2-4
+   receipt seq=4 prev=36e7804c0422… head=6af463d3dd70…
+h2-5 h2-2 replay with guardian_approved=true: verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=h2-2
+   receipt seq=5 prev=6af463d3dd70… head=f28e00b6f95b…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"f28e00b6f95b7cf294a86efbf8b99432a020875abcbce149f9aae13480d888fb","seq":5},"txn_count":1,"day":"2026-12-18","day_txn_count":1,"has_policy":true,"month":"2026-12","monthly_remaining_cents":23750,"policy":{"allowed_categories":["groceries","transport","education","bills"],"allowed_merchants":["tesco","sainsburys","tfl","school-fees","thames-water"],"auto_approve_cents":1500,"blocked_merchants":["bet365","casino"],"currency":"GBP","daily_limit":5,"hold_limit_cents":5000,"hold_ttl_secs":86400,"monthly_limit_cents":25000},"spent_cents":1250}
+receipt chain (5 receipts): VERIFIED — 5 receipt(s) verified; head f28e00b6f95b7cf2…
+local head: f28e00b6f95b7cf294a86efbf8b99432a020875abcbce149f9aae13480d888fb
+tenant balance available: 9980414.070963
+HOUSEHOLD2: ALL OK

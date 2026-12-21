@@ -1,0 +1,9 @@
+{
+  "currency": "INR",
+  "auto_approve_cents": 200000,
+  "hold_limit_cents": 2000000,
+  "monthly_limit_cents": 100000000,
+  "allowed_categories": ["groceries", "food", "bills", "services", "family", "agent-payment"],
+  "blocked_merchants": ["gift-cards", "crypto-exchange", "casino"],
+  "hold_ttl_secs": 3600
+}

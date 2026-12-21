@@ -1,0 +1,360 @@
+{
+  "at": "2026-12-20T03:54:55.314Z",
+  "agent12Did": "did:t3n:d9313dd667674515d5bca98f0029c061b56f4893",
+  "agent12Name": "Kavach Guard — Léa",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "EUR",
+    "auto_approve_cents": 3000,
+    "hold_limit_cents": 30000,
+    "monthly_limit_cents": 120000,
+    "allowed_categories": [
+      "transport",
+      "lodging",
+      "food",
+      "groceries",
+      "sightseeing"
+    ],
+    "allowed_merchants": [
+      "sncf",
+      "ryanair",
+      "booking",
+      "airbnb",
+      "cafe",
+      "carrefour"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "atm-cash"
+    ],
+    "daily_limit": 5,
+    "hold_ttl_secs": 60
+  },
+  "tight_policy": {
+    "currency": "EUR",
+    "auto_approve_cents": 1000,
+    "hold_limit_cents": 30000,
+    "monthly_limit_cents": 120000,
+    "allowed_categories": [
+      "transport",
+      "lodging",
+      "food",
+      "groceries",
+      "sightseeing"
+    ],
+    "allowed_merchants": [
+      "sncf",
+      "ryanair",
+      "booking",
+      "airbnb",
+      "cafe",
+      "carrefour"
+    ],
+    "blocked_merchants": [
+      "casino",
+      "crypto-exchange",
+      "gift-cards",
+      "atm-cash"
+    ],
+    "daily_limit": 5,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "lea": {
+      "credits": 5500,
+      "seq": 39473
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 1800,
+      "at": 1797738769,
+      "category": "food",
+      "currency": "EUR",
+      "head": "820412131a7858b4c3d459c1c678581ea018e29fe40406345d47aa6b57da2be4",
+      "merchant": "cafe",
+      "payment_id": "e-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738774,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "32b187675325e53a3d67b22c759406f9a6aee70b31f3fdcd05fdd4236a13ba4d",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "820412131a7858b4c3d459c1c678581ea018e29fe40406345d47aa6b57da2be4",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738778,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "ade5d3af6c19fbdd96b3529325a1d34c864f2125d9e8f962673b32b6fcd8ef63",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "32b187675325e53a3d67b22c759406f9a6aee70b31f3fdcd05fdd4236a13ba4d",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 30000,
+      "at": 1797738782,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "e1e141301e07d752f8b59fa00098bf7f0d859686de7ccb84d32c954d1d7b0bb5",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "ade5d3af6c19fbdd96b3529325a1d34c864f2125d9e8f962673b32b6fcd8ef63",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797738787,
+      "category": "food",
+      "currency": "EUR",
+      "head": "2030654fe6d67328000dc8c8bec73174a9ecaff2cce1dc9f64a3a5f9ececa4a0",
+      "merchant": "casino",
+      "payment_id": "e-3",
+      "prev_head": "e1e141301e07d752f8b59fa00098bf7f0d859686de7ccb84d32c954d1d7b0bb5",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 4000,
+      "at": 1797738791,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "620d8ffe05969b69287d0243d92492b6f6ff0a9cb05ef30e80c5d0363f779be4",
+      "merchant": "flixbus",
+      "payment_id": "e-4",
+      "prev_head": "2030654fe6d67328000dc8c8bec73174a9ecaff2cce1dc9f64a3a5f9ececa4a0",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 15000,
+      "at": 1797738795,
+      "category": "souvenirs",
+      "currency": "EUR",
+      "head": "0cb25b880bb78537100b784cce4684ff60ce4f8a244eab4dae50e9a8b7ded164",
+      "merchant": "booking",
+      "payment_id": "e-5",
+      "prev_head": "620d8ffe05969b69287d0243d92492b6f6ff0a9cb05ef30e80c5d0363f779be4",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 35000,
+      "at": 1797738799,
+      "category": "lodging",
+      "currency": "EUR",
+      "head": "e302b6d4e830f8428e88c921c8431224f1fe7b284f881242f090d1d6c9114af9",
+      "merchant": "airbnb",
+      "payment_id": "e-6",
+      "prev_head": "0cb25b880bb78537100b784cce4684ff60ce4f8a244eab4dae50e9a8b7ded164",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 10000,
+      "at": 1797738804,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "194e850543d6b7704f9e0eeaf230696fe9524d617c0118ee7f41fe6db1690913",
+      "merchant": "sncf",
+      "payment_id": "e-7",
+      "prev_head": "e302b6d4e830f8428e88c921c8431224f1fe7b284f881242f090d1d6c9114af9",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738841,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "7b42892e2f8e1f65151da8072a59db0357d8443c0d2ff809fa7c05076582b654",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "194e850543d6b7704f9e0eeaf230696fe9524d617c0118ee7f41fe6db1690913",
+      "seq": 10,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738846,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "9474047911ff6899b55ebcbfd1456f80d89186a823452b4988754ef8cb3264f4",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "7b42892e2f8e1f65151da8072a59db0357d8443c0d2ff809fa7c05076582b654",
+      "seq": 11,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738851,
+      "category": "transport",
+      "currency": "EUR",
+      "head": "6a30e2f0ec9097fe920726dbf41baf3374f7b49dd221d5d732df95f48b4b622b",
+      "merchant": "sncf",
+      "payment_id": "e-2",
+      "prev_head": "9474047911ff6899b55ebcbfd1456f80d89186a823452b4988754ef8cb3264f4",
+      "seq": 12,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738855,
+      "category": "lodging",
+      "currency": "EUR",
+      "head": "7ea0618799b8a2884de4923e465a00e5c717c5df748c670bcdb650ece060a2e9",
+      "merchant": "booking",
+      "payment_id": "hold-1",
+      "prev_head": "6a30e2f0ec9097fe920726dbf41baf3374f7b49dd221d5d732df95f48b4b622b",
+      "seq": 13,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 29500,
+      "at": 1797738859,
+      "category": "lodging",
+      "currency": "EUR",
+      "head": "7a446019f897dd5427fff3ecec2d046601f821b143ec42919de7ac108da1ee4c",
+      "merchant": "booking",
+      "payment_id": "hold-1",
+      "prev_head": "7ea0618799b8a2884de4923e465a00e5c717c5df748c670bcdb650ece060a2e9",
+      "seq": 14,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1800,
+      "at": 1797738868,
+      "category": "food",
+      "currency": "EUR",
+      "head": "cecef9912279c9d637494f7ddd52c31ba255791d1ff7aeaca22b9a299ac251fd",
+      "merchant": "cafe",
+      "payment_id": "e-8",
+      "prev_head": "7a446019f897dd5427fff3ecec2d046601f821b143ec42919de7ac108da1ee4c",
+      "seq": 15,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1800,
+      "at": 1797738872,
+      "category": "food",
+      "currency": "EUR",
+      "head": "02c6f905fbadfc6d6ca086a40b19d00c080d5216a7df89436c487b9ccee54611",
+      "merchant": "cafe",
+      "payment_id": "e-8",
+      "prev_head": "cecef9912279c9d637494f7ddd52c31ba255791d1ff7aeaca22b9a299ac251fd",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 29000,
+      "at": 1797738877,
+      "category": "groceries",
+      "currency": "EUR",
+      "head": "86c7891320c7643644b942772cac07cb5c6b3689825727ef3b4ed83246c9298a",
+      "merchant": "carrefour",
+      "payment_id": "e-9",
+      "prev_head": "02c6f905fbadfc6d6ca086a40b19d00c080d5216a7df89436c487b9ccee54611",
+      "seq": 17,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 29000,
+      "at": 1797738881,
+      "category": "groceries",
+      "currency": "EUR",
+      "head": "d15596f58ff889099743570fe138d833a9293d7ec7358a92b15ccb01f524dd0c",
+      "merchant": "carrefour",
+      "payment_id": "e-9",
+      "prev_head": "86c7891320c7643644b942772cac07cb5c6b3689825727ef3b4ed83246c9298a",
+      "seq": 18,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797738886,
+      "category": "food",
+      "currency": "EUR",
+      "head": "42b44618af3903630df98f256d132b1a76dbe4e644670d849f6f9bc58d10c478",
+      "merchant": "cafe",
+      "payment_id": "e-10",
+      "prev_head": "d15596f58ff889099743570fe138d833a9293d7ec7358a92b15ccb01f524dd0c",
+      "seq": 19,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 30000,
+      "at": 1797738890,
+      "category": "lodging",
+      "currency": "EUR",
+      "head": "054eba6631d4457f5b58ba3947f49c094694a16bd27aa5187dcf628acb7dccc9",
+      "merchant": "airbnb",
+      "payment_id": "e-11",
+      "prev_head": "42b44618af3903630df98f256d132b1a76dbe4e644670d849f6f9bc58d10c478",
+      "seq": 20,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "054eba6631d4457f5b58ba3947f49c094694a16bd27aa5187dcf628acb7dccc9",
+      "seq": 20
+    },
+    "txn_count": 5,
+    "day": "2026-12-20",
+    "day_txn_count": 5,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 28400,
+    "policy": {
+      "allowed_categories": [
+        "transport",
+        "lodging",
+        "food",
+        "groceries",
+        "sightseeing"
+      ],
+      "allowed_merchants": [
+        "sncf",
+        "ryanair",
+        "booking",
+        "airbnb",
+        "cafe",
+        "carrefour"
+      ],
+      "auto_approve_cents": 1000,
+      "blocked_merchants": [
+        "casino",
+        "crypto-exchange",
+        "gift-cards",
+        "atm-cash"
+      ],
+      "currency": "EUR",
+      "daily_limit": 5,
+      "hold_limit_cents": 30000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 120000
+    },
+    "spent_cents": 91600
+  },
+  "verify": {
+    "ok": true,
+    "detail": "20 receipt(s) verified; head 054eba6631d4457f…"
+  }
+}
