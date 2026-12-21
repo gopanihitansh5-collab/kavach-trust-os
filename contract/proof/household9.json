@@ -1,0 +1,307 @@
+{
+  "at": "2026-12-20T00:03:29.668Z",
+  "agent11Did": "did:t3n:1ee5f349ed3312681cc4ed644300c1b4163f1ccd",
+  "agent11Name": "Kavach Guard — Papa",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "INR",
+    "auto_approve_cents": 50000,
+    "hold_limit_cents": 500000,
+    "monthly_limit_cents": 1500000,
+    "allowed_categories": [
+      "groceries",
+      "bills",
+      "education",
+      "transport",
+      "food"
+    ],
+    "allowed_merchants": [
+      "bigbasket",
+      "jio",
+      "lic",
+      "school-fees",
+      "irctc",
+      "swiggy"
+    ],
+    "blocked_merchants": [
+      "zerodha",
+      "dream11",
+      "crypto-exchange",
+      "gift-cards"
+    ],
+    "daily_limit": 4,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "papa": {
+      "credits": 4500,
+      "seq": 39014
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 45000,
+      "at": 1797724898,
+      "category": "groceries",
+      "currency": "INR",
+      "head": "c215d16e45f17e76ede37fbb865167cc79193e762ee38cbe7b53d15620de99a2",
+      "merchant": "bigbasket",
+      "payment_id": "p-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 185000,
+      "at": 1797724903,
+      "category": "bills",
+      "currency": "INR",
+      "head": "fdd727e0a07fe5e0060f9064839eeadc72880aae7915fbc69a90177abbead129",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "c215d16e45f17e76ede37fbb865167cc79193e762ee38cbe7b53d15620de99a2",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 185000,
+      "at": 1797724907,
+      "category": "bills",
+      "currency": "INR",
+      "head": "67fadead7fe40f49893d6aacbff68571f5bcef060972d24bb6cd81b2bee6fc1e",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "fdd727e0a07fe5e0060f9064839eeadc72880aae7915fbc69a90177abbead129",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 190000,
+      "at": 1797724911,
+      "category": "bills",
+      "currency": "INR",
+      "head": "11b1b83775a6c60e39ac180c7b3db9d55bccd9f96791977872561a2c7d5772a1",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "67fadead7fe40f49893d6aacbff68571f5bcef060972d24bb6cd81b2bee6fc1e",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 200000,
+      "at": 1797724915,
+      "category": "food",
+      "currency": "INR",
+      "head": "b9971b417b9e4a3a218a5759b7dc51986ffc53e9f67901b66bad20683541419f",
+      "merchant": "dream11",
+      "payment_id": "p-3",
+      "prev_head": "11b1b83775a6c60e39ac180c7b3db9d55bccd9f96791977872561a2c7d5772a1",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 30000,
+      "at": 1797724920,
+      "category": "transport",
+      "currency": "INR",
+      "head": "bff9d6eff5f1ae82163c5457ab7c4f94a867ab82db45fe1cda8819632eaaefcb",
+      "merchant": "ola",
+      "payment_id": "p-4",
+      "prev_head": "b9971b417b9e4a3a218a5759b7dc51986ffc53e9f67901b66bad20683541419f",
+      "seq": 6,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 60000,
+      "at": 1797724924,
+      "category": "travel",
+      "currency": "INR",
+      "head": "30d87bc24180d9095953aa2abb20982679b478eaa6f77d3ec9e244d57259a9fd",
+      "merchant": "jio",
+      "payment_id": "p-5",
+      "prev_head": "bff9d6eff5f1ae82163c5457ab7c4f94a867ab82db45fe1cda8819632eaaefcb",
+      "seq": 7,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 600000,
+      "at": 1797724929,
+      "category": "bills",
+      "currency": "INR",
+      "head": "ee74c78c788af4dca834fcd7f8e7c716ebab03468b9527aeeeacb36fc12c979e",
+      "merchant": "lic",
+      "payment_id": "p-6",
+      "prev_head": "30d87bc24180d9095953aa2abb20982679b478eaa6f77d3ec9e244d57259a9fd",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 1200,
+      "at": 1797724933,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "ca1f36cc0f36b0adeb9a281852dc58dcfa9dbe44bf193d70e83a460084826c29",
+      "merchant": "irctc",
+      "payment_id": "p-7",
+      "prev_head": "ee74c78c788af4dca834fcd7f8e7c716ebab03468b9527aeeeacb36fc12c979e",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 185000,
+      "at": 1797724971,
+      "category": "bills",
+      "currency": "INR",
+      "head": "b9775abdcfd561923c2ec7d679137fc1f9188a920b468fe6e376b0831b48e594",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "ca1f36cc0f36b0adeb9a281852dc58dcfa9dbe44bf193d70e83a460084826c29",
+      "seq": 10,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 185000,
+      "at": 1797724975,
+      "category": "bills",
+      "currency": "INR",
+      "head": "db4fcb7b534fea7811618d25994f9759cefe0fa7a887bcaf2083794e573a2de9",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "b9775abdcfd561923c2ec7d679137fc1f9188a920b468fe6e376b0831b48e594",
+      "seq": 11,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 185000,
+      "at": 1797724979,
+      "category": "bills",
+      "currency": "INR",
+      "head": "e12423a148b40687ce8f092653e66bc0c673b4c0c9dd9c1ab6d8a16f4857cedb",
+      "merchant": "lic",
+      "payment_id": "p-2",
+      "prev_head": "db4fcb7b534fea7811618d25994f9759cefe0fa7a887bcaf2083794e573a2de9",
+      "seq": 12,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 450000,
+      "at": 1797724983,
+      "category": "education",
+      "currency": "INR",
+      "head": "81ad9300158caddf1ca0390b855d2d8b0760f04a369b45b77e81279b2f14e6bd",
+      "merchant": "school-fees",
+      "payment_id": "hold-1",
+      "prev_head": "e12423a148b40687ce8f092653e66bc0c673b4c0c9dd9c1ab6d8a16f4857cedb",
+      "seq": 13,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 450000,
+      "at": 1797724988,
+      "category": "education",
+      "currency": "INR",
+      "head": "68c13b13a1f0f559764beb5928a8db42ba6f8a74cbb97b5fcb6d4e7b2719ac33",
+      "merchant": "school-fees",
+      "payment_id": "hold-1",
+      "prev_head": "81ad9300158caddf1ca0390b855d2d8b0760f04a369b45b77e81279b2f14e6bd",
+      "seq": 14,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 480000,
+      "at": 1797724992,
+      "category": "food",
+      "currency": "INR",
+      "head": "8b0a8a61d68bad4ded7cca3d638bbbe3ead7b9cf781b1cf267eb95fa651ee4dc",
+      "merchant": "swiggy",
+      "payment_id": "p-8",
+      "prev_head": "68c13b13a1f0f559764beb5928a8db42ba6f8a74cbb97b5fcb6d4e7b2719ac33",
+      "seq": 15,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 480000,
+      "at": 1797724996,
+      "category": "food",
+      "currency": "INR",
+      "head": "bbfd68ec755c2937920ceb4e6d650eb052d3ff4408494c7d0361a9687bb8bb77",
+      "merchant": "swiggy",
+      "payment_id": "p-8",
+      "prev_head": "8b0a8a61d68bad4ded7cca3d638bbbe3ead7b9cf781b1cf267eb95fa651ee4dc",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 40000,
+      "at": 1797725000,
+      "category": "groceries",
+      "currency": "INR",
+      "head": "74ab2ff486f50e76be796a9969a5fa6f095f7b51c3e771a9192ef68f5340b328",
+      "merchant": "bigbasket",
+      "payment_id": "p-9",
+      "prev_head": "bbfd68ec755c2937920ceb4e6d650eb052d3ff4408494c7d0361a9687bb8bb77",
+      "seq": 17,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 400000,
+      "at": 1797725005,
+      "category": "transport",
+      "currency": "INR",
+      "head": "aa874db00694622bdf7ddc7435502b71b99fad318944b9d45ef33c70586739d7",
+      "merchant": "irctc",
+      "payment_id": "p-10",
+      "prev_head": "74ab2ff486f50e76be796a9969a5fa6f095f7b51c3e771a9192ef68f5340b328",
+      "seq": 18,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "aa874db00694622bdf7ddc7435502b71b99fad318944b9d45ef33c70586739d7",
+      "seq": 18
+    },
+    "txn_count": 4,
+    "day": "2026-12-20",
+    "day_txn_count": 4,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 340000,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "bills",
+        "education",
+        "transport",
+        "food"
+      ],
+      "allowed_merchants": [
+        "bigbasket",
+        "jio",
+        "lic",
+        "school-fees",
+        "irctc",
+        "swiggy"
+      ],
+      "auto_approve_cents": 50000,
+      "blocked_merchants": [
+        "zerodha",
+        "dream11",
+        "crypto-exchange",
+        "gift-cards"
+      ],
+      "currency": "INR",
+      "daily_limit": 4,
+      "hold_limit_cents": 500000,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 1500000
+    },
+    "spent_cents": 1160000
+  },
+  "verify": {
+    "ok": true,
+    "detail": "18 receipt(s) verified; head aa874db00694622b…"
+  }
+}

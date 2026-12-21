@@ -1,0 +1,78 @@
+== Step 22 — household 13: Kiran's workshop pot, one agent (Kavach Guard — Kiran), first CAD policy, first live DEFAULT hold TTL (86,400 s), first live hold-limit tightening that invalidates a pending hold, first live daily-cap boundary pair + owner-boundary proofs ==
+time: 2026-12-20T22:34:25.410Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+reusing agent: did:t3n:d8e09ab9026e2440bd0e48b45793ca8f808e007b (Kavach Guard — Kiran)
+tenant balance before: 9898793.004173
+already funded 5000 credits to kiran (seq 41794)
+tenant balance after funding: 9898793.004173
+retired all 1 grant row(s) of household 6's agent (Mum, …fcdb5265) to free a delegatee slot (cap: 10 unique delegatees)
+granted: Kiran → check-payment v0.1.1 on pausevault
+delegation grants (11): 163f1ccd → pausevault :: check-payment (v0.1.1) | dcb39d0b → pausevault :: check-payment (v0.1.1) | 1173c73b → pausevault :: check-payment (v0.1.1) | 4a6228e6 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 95ac126b → pausevault :: check-payment (v0.1.1) | c2ad0952 → pausevault :: check-payment (v0.1.1) | 81efe403 → pausevault :: check-payment (v0.1.1) | 808e007b → pausevault :: check-payment (v0.1.1) | b56f4893 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_workshop_cad.json — NO hold_ttl_secs key) ==
+policy: {"currency":"CAD","auto_approve_cents":3000,"hold_limit_cents":15000,"monthly_limit_cents":40000,"allowed_categories":["timber","hardware","tools","delivery","paint"],"allowed_merchants":["canadian-tire","home-depot","rona","home-hardware","post-canada"],"blocked_merchants":["casino","crypto-exchange","gift-cards"],"daily_limit":5}
+policy (tight): {"currency":"CAD","auto_approve_cents":3000,"hold_limit_cents":10000,"monthly_limit_cents":40000,"allowed_categories":["timber","hardware","tools","delivery","paint"],"allowed_merchants":["canadian-tire","home-depot","rona","home-hardware","post-canada"],"blocked_merchants":["casino","crypto-exchange","gift-cards"],"daily_limit":5}
+forget: {"complete":true,"deleted":11}
+set-policy: {"policy_set":true}
+
+== checks as household 13 (Kiran, C$400 workshop pot, CAD, allowlist, default 86,400 s hold TTL, daily limit 5) ==
+kiran k-1 canadian-tire hardware 3000 (== auto line: ALLOW): verdict=ALLOW reasons=["auto_approve"] payment_id=k-1
+   receipt seq=1 prev=000000000000… head=538688fe140a…
+kiran k-2 home-depot timber 3001 (auto + 1 cent; DEFAULT hold TTL): verdict=HOLD reasons=["guardian_approval_required"] payment_id=k-2
+   receipt seq=2 prev=538688fe140a… head=7bfd1e2cdec1…
+   default TTL check: hold.expires_at 1797892479 − receipt.at 1797806079 = 86400 s (expected 86400)
+kiran k-2 guardian_approved=true (agent cannot self-approve): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=k-2
+   receipt seq=3 prev=7bfd1e2cdec1… head=44e8171ea3cc…
+owner approve k-2 home-depot timber 3001: verdict=ALLOW reasons=["guardian_approved"] payment_id=k-2
+   receipt seq=4 prev=44e8171ea3cc… head=710bd132858c…
+kiran k-3 home-depot tools 12000 (C$120 in the hold band): verdict=HOLD reasons=["guardian_approval_required"] payment_id=k-3
+   receipt seq=5 prev=710bd132858c… head=30b0b1db7ff4…
+
+== mid-run set-policy TIGHTEN: hold_limit C$150 → C$100 (no forget; k-3's C$120 hold is still pending) ==
+set-policy (tight): {"policy_set":true}
+owner approve k-3 home-depot tools 12000 (after tightening to C$100: BLOCK): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=k-3
+   receipt seq=6 prev=30b0b1db7ff4… head=4c219b945746…
+kiran k-4 canadian-tire hardware 10001 (above the tightened C$100.00 limit): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=k-4
+   receipt seq=7 prev=4c219b945746… head=b93d914683d4…
+
+== mid-run set-policy RESTORE: hold_limit C$100 → C$150 (no forget; k-3's hold survived the block) ==
+set-policy (restore): {"policy_set":true}
+owner approve k-3 home-depot tools 12000 (same pending hold, restored limit: ALLOW): verdict=ALLOW reasons=["guardian_approved"] payment_id=k-3
+   receipt seq=8 prev=b93d914683d4… head=962d2da69f7e…
+kiran k-3 replay after approval (duplicate): verdict=BLOCK reasons=["duplicate_payment"] payment_id=k-3
+   receipt seq=9 prev=962d2da69f7e… head=36a401573143…
+kiran k-5 casino hardware 2000 (blocked merchant): verdict=BLOCK reasons=["merchant_blocked"] payment_id=k-5
+   receipt seq=10 prev=36a401573143… head=16cac3a52a2d…
+kiran k-6 home-depot crypto 2000 (category not allowed): verdict=BLOCK reasons=["category_not_allowed"] payment_id=k-6
+   receipt seq=11 prev=16cac3a52a2d… head=58651d71dd42…
+kiran k-7 rona timber 2000 GBP (currency mismatch): verdict=BLOCK reasons=["currency_mismatch"] payment_id=k-7
+   receipt seq=12 prev=58651d71dd42… head=aa0976433260…
+kiran k-8 sally-beauty hardware 2000 (not on the allowlist): verdict=BLOCK reasons=["merchant_not_allowed"] payment_id=k-8
+   receipt seq=13 prev=aa0976433260… head=f57088610d93…
+kiran k-9 home-depot tools 15001 (hold line + 1 cent: BLOCK): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=k-9
+   receipt seq=14 prev=f57088610d93… head=aac3d4a16d7e…
+kiran k-10 home-depot tools 15000 (== hold line: HOLD): verdict=HOLD reasons=["guardian_approval_required"] payment_id=k-10
+   receipt seq=15 prev=aac3d4a16d7e… head=9f22385f8e33…
+owner approve k-10 amount 14999 (hold mismatch): verdict=BLOCK reasons=["hold_mismatch"] payment_id=k-10
+   receipt seq=16 prev=9f22385f8e33… head=b34260d4ed25…
+owner approve k-10 home-depot tools 15000: verdict=ALLOW reasons=["guardian_approved"] payment_id=k-10
+   receipt seq=17 prev=b34260d4ed25… head=9e69d4828586…
+kiran k-13 home-depot paint 4000 (HOLD; day count stays 4): verdict=HOLD reasons=["guardian_approval_required"] payment_id=k-13
+   receipt seq=18 prev=9e69d4828586… head=fdc6791dd8d1…
+status mid-run (before the 5th charge): spent=33001 txn_count=4 day_txn_count=4 chain.seq=18
+owner o-1 canadian-tire hardware 1500 (owner's own auto-band payment): verdict=ALLOW reasons=["auto_approve"] payment_id=o-1
+   receipt seq=19 prev=fdc6791dd8d1… head=8a41d22c506e…
+owner approve k-13 home-depot paint 4000 (day cap full: BLOCK): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=k-13
+   receipt seq=20 prev=8a41d22c506e… head=a3e13915a6ef…
+kiran k-12 home-depot paint 2500 (day cap full: BLOCK): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=k-12
+   receipt seq=21 prev=a3e13915a6ef… head=a293d52e7cfc…
+owner o-2 home-depot tools 15001 (owner above the ceiling: BLOCK): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=o-2
+   receipt seq=22 prev=a293d52e7cfc… head=3f31b271aebf…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"3f31b271aebf72624d86dc25e26098904d7a3cfa172d0a2cc3ffe993518f8a38","seq":22},"txn_count":5,"day":"2026-12-20","day_txn_count":5,"has_policy":true,"month":"2026-12","monthly_remaining_cents":5499,"policy":{"allowed_categories":["timber","hardware","tools","delivery","paint"],"allowed_merchants":["canadian-tire","home-depot","rona","home-hardware","post-canada"],"auto_approve_cents":3000,"blocked_merchants":["casino","crypto-exchange","gift-cards"],"currency":"CAD","daily_limit":5,"hold_limit_cents":15000,"monthly_limit_cents":40000},"spent_cents":34501}
+receipt chain (22 receipts): VERIFIED — 22 receipt(s) verified; head 3f31b271aebf7262…
+verdict tally: ALLOW 5 / HOLD 5 / BLOCK 12
+default hold TTL observed: 86400 s (expected 86400)
+local head: 3f31b271aebf72624d86dc25e26098904d7a3cfa172d0a2cc3ffe993518f8a38
+tenant balance available: 9894508.26402
+HOUSEHOLD13: ALL OK

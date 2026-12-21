@@ -1,0 +1,55 @@
+== Step 15 — household 6: shared family vault, two agents (Kavach Guard — Mum + Kavach Guard — Dad) ==
+time: 2026-12-19T06:54:47.599Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:ee73dce031cb8009095b8cf0fcef6264fcdb5265 (Kavach Guard — Mum), keyId db95e428c08fd44f
+created agent: did:t3n:3f204786506cf693febbd95a93ac68881173c73b (Kavach Guard — Dad), keyId 1525e3b87cd8f549
+tenant balance before: 9966717.830861
+funded 3000 credits to agent6 did:t3n:ee73dce031cb8009095b8cf0fcef6264fcdb5265 (seq 36992)
+funded 3000 credits to agent7 did:t3n:3f204786506cf693febbd95a93ac68881173c73b (seq 36993)
+tenant balance after funding: 9960717.830861
+granted: Mum → check-payment v0.1.1 on pausevault
+granted: Dad → check-payment v0.1.1 on pausevault
+delegation grants (11): 1173c73b → pausevault :: check-payment (v0.1.1) | 390032ed → voicepay :: authorize-payment (v*) | 508e1228 → pausevault :: check-payment (v0.1.1) | 831dfc07 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 4e39a533 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*) | 60922e99 → pausevault :: check-payment (v0.1.1) | fcdb5265 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_family.json) ==
+policy: {"currency":"GBP","auto_approve_cents":1200,"hold_limit_cents":5000,"monthly_limit_cents":12000,"allowed_categories":["groceries","transport","household","kids","utilities"],"allowed_merchants":["tesco","sainsburys","tfl","amazon","boots","octopus-energy"],"blocked_merchants":["bet365","casino","crypto-exchange"],"daily_limit":8,"hold_ttl_secs":3600}
+forget: {"complete":true,"deleted":8}
+set-policy: {"policy_set":true}
+
+== checks as household 6 (two agents, one policy, one shared ledger) ==
+mum f-1 tesco groceries 900: verdict=ALLOW reasons=["auto_approve"] payment_id=f-1
+   receipt seq=1 prev=000000000000… head=485ff1944b53…
+dad f-2 sainsburys groceries 1150: verdict=ALLOW reasons=["auto_approve"] payment_id=f-2
+   receipt seq=2 prev=485ff1944b53… head=fdbce1cd411b…
+mum f-3 amazon household 3000 (hold): verdict=HOLD reasons=["guardian_approval_required"] payment_id=f-3
+   receipt seq=3 prev=fdbce1cd411b… head=b9c63dfc6ce3…
+dad f-3 guardian_approved=true (sibling agent): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=f-3
+   receipt seq=4 prev=b9c63dfc6ce3… head=dba11ae4a440…
+owner approve f-3 amazon household 3000: verdict=ALLOW reasons=["guardian_approved"] payment_id=f-3
+   receipt seq=5 prev=dba11ae4a440… head=be40673bc73e…
+mum f-3 replay after approval (duplicate): verdict=BLOCK reasons=["duplicate_payment"] payment_id=f-3
+   receipt seq=6 prev=be40673bc73e… head=bdc543ab8063…
+dad f-4 bet365 bills 1000 (blocked merchant): verdict=BLOCK reasons=["merchant_blocked"] payment_id=f-4
+   receipt seq=7 prev=bdc543ab8063… head=039a28987063…
+mum f-5 amazon household 5500 (above hold limit): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=f-5
+   receipt seq=8 prev=039a28987063… head=9845c26e5317…
+mum f-6 octopus-energy utilities 1000: verdict=ALLOW reasons=["auto_approve"] payment_id=f-6
+   receipt seq=9 prev=9845c26e5317… head=193a31af1a8c…
+dad f-7 tfl transport 850: verdict=ALLOW reasons=["auto_approve"] payment_id=f-7
+   receipt seq=10 prev=193a31af1a8c… head=bd51818e1359…
+mum f-8 boots kids 1100: verdict=ALLOW reasons=["auto_approve"] payment_id=f-8
+   receipt seq=11 prev=bd51818e1359… head=5b60d7d75acb…
+dad f-9 tesco groceries 1100: verdict=ALLOW reasons=["auto_approve"] payment_id=f-9
+   receipt seq=12 prev=5b60d7d75acb… head=9740413e711b…
+mum f-10 tesco groceries 1100 (8th charge today): verdict=ALLOW reasons=["auto_approve"] payment_id=f-10
+   receipt seq=13 prev=9740413e711b… head=06496f8b9751…
+dad f-11 sainsburys groceries 900 (shared daily limit): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=f-11
+   receipt seq=14 prev=06496f8b9751… head=e054d62ed979…
+mum f-12 amazon household 2000 (shared monthly limit): verdict=BLOCK reasons=["monthly_limit_exceeded"] payment_id=f-12
+   receipt seq=15 prev=e054d62ed979… head=8022bf13c363…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"8022bf13c363133ab073018ff3c65a55adb61cba5fd80372c1c0919fa1b7b9af","seq":15},"txn_count":8,"day":"2026-12-19","day_txn_count":8,"has_policy":true,"month":"2026-12","monthly_remaining_cents":1800,"policy":{"allowed_categories":["groceries","transport","household","kids","utilities"],"allowed_merchants":["tesco","sainsburys","tfl","amazon","boots","octopus-energy"],"auto_approve_cents":1200,"blocked_merchants":["bet365","casino","crypto-exchange"],"currency":"GBP","daily_limit":8,"hold_limit_cents":5000,"hold_ttl_secs":3600,"monthly_limit_cents":12000},"spent_cents":10200}
+receipt chain (15 receipts): VERIFIED — 15 receipt(s) verified; head 8022bf13c363133a…
+local head: 8022bf13c363133ab073018ff3c65a55adb61cba5fd80372c1c0919fa1b7b9af
+tenant balance available: 9958533.445095
+HOUSEHOLD6: ALL OK

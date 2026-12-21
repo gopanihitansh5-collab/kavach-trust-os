@@ -1,0 +1,40 @@
+== Step 12 — household 3 agent DID (Kavach Guard — Rohan, teen allowance) ==
+time: 2026-12-18T20:26:43.416Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:ec13a5f04fb1d59a478dac8c66c6076560922e99 (Kavach Guard — Rohan), keyId 7840ad12bb4936f1
+tenant balance before: 9980193.697265
+funded 3500 credits (seq 35654)
+tenant balance after funding: 9976693.697265
+granted: check-payment v0.1.1 on pausevault
+delegation grants (7): 390032ed → voicepay :: authorize-payment (v*) | 831dfc07 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*) | 60922e99 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_teen.json) ==
+policy: {"currency":"GBP","auto_approve_cents":500,"hold_limit_cents":1500,"monthly_limit_cents":4000,"allowed_categories":["groceries","transport","education"],"allowed_merchants":["tesco","sainsburys","tfl","school-fees","canteen"],"blocked_merchants":["bet365","casino","vape-shop"],"daily_limit":3,"hold_ttl_secs":86400}
+forget: {"complete":true,"deleted":5}
+set-policy: {"policy_set":true}
+
+== checks as household 3 (Kavach Guard — Rohan, teen allowance) ==
+h3-1 tfl transport 350: verdict=ALLOW reasons=["auto_approve"] payment_id=h3-1
+   receipt seq=1 prev=000000000000… head=0bf829471e2a…
+h3-2 school-fees education 1200: verdict=HOLD reasons=["guardian_approval_required"] payment_id=h3-2
+   receipt seq=2 prev=0bf829471e2a… head=478629dc33a1…
+h3-3 vape-shop groceries 600: verdict=BLOCK reasons=["merchant_blocked"] payment_id=h3-3
+   receipt seq=3 prev=478629dc33a1… head=f92dc36f2386…
+h3-4 tesco groceries 1600: verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=h3-4
+   receipt seq=4 prev=f92dc36f2386… head=63695b43f4c4…
+h3-5 tesco entertainment 300: verdict=BLOCK reasons=["category_not_allowed"] payment_id=h3-5
+   receipt seq=5 prev=63695b43f4c4… head=ec9861930af0…
+h3-6 h3-2 replay with guardian_approved=true: verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=h3-2
+   receipt seq=6 prev=ec9861930af0… head=161243737f28…
+h3-7 tesco groceries 400: verdict=ALLOW reasons=["auto_approve"] payment_id=h3-7
+   receipt seq=7 prev=161243737f28… head=92bceb9747ba…
+h3-8 sainsburys groceries 400: verdict=ALLOW reasons=["auto_approve"] payment_id=h3-8
+   receipt seq=8 prev=92bceb9747ba… head=85b9faae006b…
+h3-9 tfl transport 400: verdict=BLOCK reasons=["daily_limit_reached"] payment_id=h3-9
+   receipt seq=9 prev=85b9faae006b… head=8bd94d45a44c…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"8bd94d45a44c613b7a3fd238f66f758a9e7d9083527302954981b2d842d55960","seq":9},"txn_count":3,"day":"2026-12-18","day_txn_count":3,"has_policy":true,"month":"2026-12","monthly_remaining_cents":2850,"policy":{"allowed_categories":["groceries","transport","education"],"allowed_merchants":["tesco","sainsburys","tfl","school-fees","canteen"],"auto_approve_cents":500,"blocked_merchants":["bet365","casino","vape-shop"],"currency":"GBP","daily_limit":3,"hold_limit_cents":1500,"hold_ttl_secs":86400,"monthly_limit_cents":4000},"spent_cents":1150}
+receipt chain (9 receipts): VERIFIED — 9 receipt(s) verified; head 8bd94d45a44c613b…
+local head: 8bd94d45a44c613b7a3fd238f66f758a9e7d9083527302954981b2d842d55960
+tenant balance available: 9975801.948118
+HOUSEHOLD3: ALL OK

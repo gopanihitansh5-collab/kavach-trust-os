@@ -1,0 +1,105 @@
+== Step 23 — household 14: Yuki's Tokyo allowance, one agent (Kavach Guard — Yuki), first JPY policy, first live policy with NO daily_limit (8 same-day charges ALLOW), first live invalid-policy rejection at set-policy, first 60 s MIN hold TTL boundary + exact monthly-cap boundary ==
+time: 2026-12-21T02:24:44.112Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:a1928a7ca392c1aff5f887048ff1acef15db4180 (Kavach Guard — Yuki), keyId e7c0ed074e343a82
+tenant balance before: 9894508.26402
+funded 7000 credits to yuki did:t3n:a1928a7ca392c1aff5f887048ff1acef15db4180 (seq 42190)
+tenant balance after funding: 9887508.26402
+retired all 1 grant row(s) of household 7's co-agent (Carer, …81efe403) to free a delegatee slot (cap: 10 unique delegatees)
+granted: Yuki → check-payment v0.1.1 on pausevault
+delegation grants (11): 163f1ccd → pausevault :: check-payment (v0.1.1) | dcb39d0b → pausevault :: check-payment (v0.1.1) | 1173c73b → pausevault :: check-payment (v0.1.1) | 4a6228e6 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 95ac126b → pausevault :: check-payment (v0.1.1) | c2ad0952 → pausevault :: check-payment (v0.1.1) | 15db4180 → pausevault :: check-payment (v0.1.1) | 808e007b → pausevault :: check-payment (v0.1.1) | b56f4893 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget) ==
+policy: {"currency":"JPY","auto_approve_cents":1000,"hold_limit_cents":10000,"monthly_limit_cents":30000,"allowed_categories":["groceries","transport","books","electronics","food"],"allowed_merchants":["seven-eleven","lawson","family-mart","jr-east","kinokuniya"],"blocked_merchants":["casino","crypto-exchange","gift-cards","pachinko"],"hold_ttl_secs":60}
+forget: {"complete":true,"deleted":9}
+
+== invalid policies at set-policy (expect six HTTP 400 refusals; nothing stored) ==
+invalid policy [auto_approve_cents above hold_limit_cents] refused: status=no-status message=RPC Error: contract error: invalid policy: auto_approve_cents must not exceed hold_limit_cents [71c48a52-cb0a-40cc-91b8-5b75c031394a]
+invalid policy [hold_ttl_secs 30 below the 60 s minimum] refused: status=no-status message=RPC Error: contract error: invalid policy: hold_ttl_secs must be between 60 and 604800 [212c5847-28f8-4162-8f37-6502f5667803]
+invalid policy [unknown key daily_limits (deny_unknown_fields)] refused: status=no-status message=RPC Error: contract error: invalid policy: not a policy document (line 1, column 362) [32f507f9-a46f-4b8f-98e9-989c63e73355]
+invalid policy [daily_limit 0 (below the 1..1000 range)] refused: status=no-status message=RPC Error: contract error: invalid policy: daily_limit must be between 1 and 1000 [bf7acf6f-b49e-4ddf-b553-5637d8940f99]
+invalid policy [duplicate category] refused: status=no-status message=RPC Error: contract error: invalid policy: allowed_categories must not repeat a category [13b613ff-01d2-4a74-84f7-0ee8e48895d9]
+invalid policy [uppercase merchant slug] refused: status=no-status message=RPC Error: contract error: invalid policy: each merchant must be a lowercase slug such as tesco [52606875-4469-420c-86ba-32e9cbc504fb]
+
+== no-policy probe after the six refused set-policy calls (expect BLOCK no_policy, no receipt) ==
+yuki pre-1 lawson groceries 500 (vault must still be empty): verdict=BLOCK reasons=["no_policy"] payment_id=pre-1
+   no receipt (["no_policy"] path) — the refused set-policy calls stored nothing
+no-policy probe: verdict=BLOCK reasons=["no_policy"] receipt=null
+
+== install the JPY policy (no daily_limit key; hold_ttl_secs 60 = minimum) ==
+set-policy: {"policy_set":true}
+
+== invalid payment inputs (expect HTTP 400 refusals; no receipts, no ledger movement) ==
+invalid payment [amount_cents 0] refused: status=400 message=invoke request failed: server returned HTTP 400
+invalid payment [uppercase merchant slug] refused: status=400 message=invoke request failed: server returned HTTP 400
+
+== checks as household 14 (Yuki, ¥30,000 Tokyo allowance, JPY, allowlist, NO daily_limit, hold_ttl_secs 60 = minimum) ==
+yuki y-1 seven-eleven groceries 1000 (== auto line: ALLOW): verdict=ALLOW reasons=["auto_approve"] payment_id=y-1
+   receipt seq=1 prev=000000000000… head=99190ad2762d…
+  [yuki check-payment] rate-limited; waiting 62s (attempt 1/3)
+yuki y-2 lawson groceries 1001 (auto + 1 yen; 60 s MIN hold TTL): verdict=HOLD reasons=["guardian_approval_required"] payment_id=y-2
+   receipt seq=2 prev=99190ad2762d… head=49e5d45a9775…
+   min hold TTL check: hold.expires_at 1797820051 − receipt.at 1797819991 = 60 s (expected 60)
+yuki y-2 guardian_approved=true (agent cannot self-approve): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=y-2
+   receipt seq=3 prev=49e5d45a9775… head=b77095ab7691…
+
+== waiting 63 s for the 60 s hold TTL to expire (hold_expired renewal at the minimum TTL) ==
+owner owner approve y-2 lawson groceries 1001 (after the 60 s TTL: HOLD hold_expired, renewed): verdict=HOLD reasons=["guardian_approval_required","hold_expired"] payment_id=y-2
+   receipt seq=4 prev=b77095ab7691… head=309d17679a81…
+   renewed hold TTL check: hold.expires_at 1797820123 − receipt.at 1797820063 = 60 s (expected 60)
+owner owner approve y-2 lawson groceries 1001 (fresh 60 s window: ALLOW): verdict=ALLOW reasons=["guardian_approved"] payment_id=y-2
+   receipt seq=5 prev=309d17679a81… head=b841c1207829…
+yuki y-2 replay after approval (duplicate): verdict=BLOCK reasons=["duplicate_payment"] payment_id=y-2
+   receipt seq=6 prev=b841c1207829… head=e1a222edd09e…
+yuki y-3 casino groceries 500 (blocked merchant): verdict=BLOCK reasons=["merchant_blocked"] payment_id=y-3
+   receipt seq=7 prev=e1a222edd09e… head=f5457c6fc99c…
+yuki y-4 seven-eleven crypto 500 (category not allowed): verdict=BLOCK reasons=["category_not_allowed"] payment_id=y-4
+   receipt seq=8 prev=f5457c6fc99c… head=952418f020a1…
+yuki y-5 lawson groceries 500 GBP (currency mismatch): verdict=BLOCK reasons=["currency_mismatch"] payment_id=y-5
+   receipt seq=9 prev=952418f020a1… head=bfb4ea608fcc…
+yuki y-6 famima groceries 500 (not on the allowlist): verdict=BLOCK reasons=["merchant_not_allowed"] payment_id=y-6
+   receipt seq=10 prev=bfb4ea608fcc… head=8425c935ab3b…
+yuki y-7 seven-eleven electronics 10001 (hold line + 1 yen: BLOCK): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=y-7
+   receipt seq=11 prev=8425c935ab3b… head=273fecb017b7…
+yuki y-8 kinokuniya books 10000 (== hold line: HOLD): verdict=HOLD reasons=["guardian_approval_required"] payment_id=y-8
+   receipt seq=12 prev=273fecb017b7… head=84971b4ffbda…
+owner approve y-8 amount 9999 (hold mismatch): verdict=BLOCK reasons=["hold_mismatch"] payment_id=y-8
+   receipt seq=13 prev=84971b4ffbda… head=988fc5e25883…
+owner approve y-8 kinokuniya books 10000: verdict=ALLOW reasons=["guardian_approved"] payment_id=y-8
+   receipt seq=14 prev=988fc5e25883… head=ca0e45a5858f…
+yuki y-9 jr-east transport 800 (4th charge today): verdict=ALLOW reasons=["auto_approve"] payment_id=y-9
+   receipt seq=15 prev=ca0e45a5858f… head=c50b14824147…
+yuki y-10 seven-eleven food 900 (5th charge today): verdict=ALLOW reasons=["auto_approve"] payment_id=y-10
+   receipt seq=16 prev=c50b14824147… head=d5bb67726704…
+yuki y-11 lawson food 700 (6th charge today — NO daily limit): verdict=ALLOW reasons=["auto_approve"] payment_id=y-11
+   receipt seq=17 prev=d5bb67726704… head=1187659fc6c5…
+yuki y-12 jr-east transport 600 (7th charge today — NO daily limit): verdict=ALLOW reasons=["auto_approve"] payment_id=y-12
+   receipt seq=18 prev=1187659fc6c5… head=5be6e3bede3a…
+owner o-1 family-mart groceries 500 (guardian's own payment: ALLOW): verdict=ALLOW reasons=["auto_approve"] payment_id=o-1
+   receipt seq=19 prev=5be6e3bede3a… head=613bf9323d77…
+yuki invoice (no payment_id) lawson books 9000 (auto-minted hold id): verdict=HOLD reasons=["guardian_approval_required"] payment_id=hold-1
+   receipt seq=20 prev=613bf9323d77… head=5bf2c3fba00e…
+yuki hold-1 guardian_approved=true (agent cannot self-approve): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=hold-1
+   receipt seq=21 prev=5bf2c3fba00e… head=70fc12887724…
+owner approve hold-1 lawson books 9000: verdict=ALLOW reasons=["guardian_approved"] payment_id=hold-1
+   receipt seq=22 prev=70fc12887724… head=0fa2474080fd…
+status mid-run: spent=24501 txn_count=9 day_txn_count=9 monthly_remaining=5499 chain.seq=22
+yuki y-14 jr-east transport 5500 (monthly remaining + 1 yen: BLOCK): verdict=BLOCK reasons=["monthly_limit_exceeded"] payment_id=y-14
+   receipt seq=23 prev=0fa2474080fd… head=b5d05299ec22…
+yuki y-15 lawson groceries 5499 (== monthly remaining: HOLD): verdict=HOLD reasons=["guardian_approval_required"] payment_id=y-15
+   receipt seq=24 prev=b5d05299ec22… head=5fbcf90b2cfa…
+owner approve y-15 lawson groceries 5499 (spent == ¥30,000 exactly: ALLOW): verdict=ALLOW reasons=["guardian_approved"] payment_id=y-15
+   receipt seq=25 prev=5fbcf90b2cfa… head=0f6ca5ba8051…
+yuki y-16 seven-eleven groceries 1 (cap + 1 yen: BLOCK): verdict=BLOCK reasons=["monthly_limit_exceeded"] payment_id=y-16
+   receipt seq=26 prev=0f6ca5ba8051… head=01598bddcc1b…
+owner o-2 seven-eleven electronics 10001 (guardian above the ceiling: BLOCK): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=o-2
+   receipt seq=27 prev=01598bddcc1b… head=04dcfab138d1…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"04dcfab138d198470fd1a4352fd4d3048ccb41dfc438b4cc359385b256fa6ee5","seq":27},"txn_count":10,"day":"2026-12-21","day_txn_count":10,"has_policy":true,"month":"2026-12","monthly_remaining_cents":0,"policy":{"allowed_categories":["groceries","transport","books","electronics","food"],"allowed_merchants":["seven-eleven","lawson","family-mart","jr-east","kinokuniya"],"auto_approve_cents":1000,"blocked_merchants":["casino","crypto-exchange","gift-cards","pachinko"],"currency":"JPY","hold_limit_cents":10000,"hold_ttl_secs":60,"monthly_limit_cents":30000},"spent_cents":30000}
+status.policy (JSON — no daily_limit key): {"allowed_categories":["groceries","transport","books","electronics","food"],"allowed_merchants":["seven-eleven","lawson","family-mart","jr-east","kinokuniya"],"auto_approve_cents":1000,"blocked_merchants":["casino","crypto-exchange","gift-cards","pachinko"],"currency":"JPY","hold_limit_cents":10000,"hold_ttl_secs":60,"monthly_limit_cents":30000}
+receipt chain (27 receipts): VERIFIED — 27 receipt(s) verified; head 04dcfab138d19847…
+verdict tally: ALLOW 10 / HOLD 7 / BLOCK 10
+min hold TTL observed: 60 s · renewed hold TTL observed: 60 s (expected 60 s each)
+local head: 04dcfab138d198470fd1a4352fd4d3048ccb41dfc438b4cc359385b256fa6ee5
+tenant balance available: 9883243.57876
+HOUSEHOLD14: ALL OK

@@ -1,0 +1,311 @@
+{
+  "at": "2026-12-19T15:14:19.057Z",
+  "agent8Did": "did:t3n:2501f4c6977de6bdc7754a342a44bb9ddcb39d0b",
+  "agent8Name": "Kavach Guard — Nani",
+  "agent9Did": "did:t3n:c273dd4cde2d9d7e33354ba0df334f7d81efe403",
+  "agent9Name": "Kavach Guard — Carer",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "policy": {
+    "currency": "GBP",
+    "auto_approve_cents": 1000,
+    "hold_limit_cents": 4500,
+    "monthly_limit_cents": 9000,
+    "allowed_categories": [
+      "groceries",
+      "pharmacy",
+      "transport",
+      "care",
+      "utilities"
+    ],
+    "allowed_merchants": [
+      "tesco",
+      "boots",
+      "pharmacy2u",
+      "tfl",
+      "helping-hands",
+      "octopus-energy"
+    ],
+    "blocked_merchants": [
+      "gift-cards",
+      "crypto-exchange",
+      "bet365"
+    ],
+    "daily_limit": 6,
+    "hold_ttl_secs": 60
+  },
+  "funding": {
+    "nani": {
+      "credits": 3000,
+      "seq": 37965
+    },
+    "carer": {
+      "credits": 3000,
+      "seq": 37966
+    }
+  },
+  "receipts": [
+    {
+      "amount_cents": 850,
+      "at": 1797693139,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "7ece9ee78693b618d70ee6e7d30d72031cf18e1b1d5d2f985e528934a1fc47e7",
+      "merchant": "tesco",
+      "payment_id": "n-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1200,
+      "at": 1797693143,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "c845c432fa7128d202c5b840c6bdb14b9f182a8f8fb86d28a29eca77aa2a4bc4",
+      "merchant": "pharmacy2u",
+      "payment_id": "hold-1",
+      "prev_head": "7ece9ee78693b618d70ee6e7d30d72031cf18e1b1d5d2f985e528934a1fc47e7",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1200,
+      "at": 1797693148,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "fcc39ef048f23afa9355bf51ce03f8e450cc4cd51396dfce332a8fe3ffa1eb29",
+      "merchant": "pharmacy2u",
+      "payment_id": "hold-1",
+      "prev_head": "c845c432fa7128d202c5b840c6bdb14b9f182a8f8fb86d28a29eca77aa2a4bc4",
+      "seq": 3,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 1200,
+      "at": 1797693152,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "dff321877e634e4bc4ecaa7d550a61b5f181d6155a215f74101b728c47788e3e",
+      "merchant": "pharmacy2u",
+      "payment_id": "hold-1",
+      "prev_head": "fcc39ef048f23afa9355bf51ce03f8e450cc4cd51396dfce332a8fe3ffa1eb29",
+      "seq": 4,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1200,
+      "at": 1797693156,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "c743fdb2f4d9b829cea0ba084ab8b07eb6959a723500de6b2020758cfad10a2d",
+      "merchant": "pharmacy2u",
+      "payment_id": "hold-1",
+      "prev_head": "dff321877e634e4bc4ecaa7d550a61b5f181d6155a215f74101b728c47788e3e",
+      "seq": 5,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 950,
+      "at": 1797693160,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "32236218b7c2437318d1e55d0c62f3aa0bfe606f4cbc143f9e2055cecfc1c611",
+      "merchant": "tesco",
+      "payment_id": "n-3",
+      "prev_head": "c743fdb2f4d9b829cea0ba084ab8b07eb6959a723500de6b2020758cfad10a2d",
+      "seq": 6,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 3200,
+      "at": 1797693165,
+      "category": "care",
+      "currency": "GBP",
+      "head": "8015695395175bc9e955bbb2b899e47f19f0161c48885b8cc235e018822d5292",
+      "merchant": "helping-hands",
+      "payment_id": "n-4",
+      "prev_head": "32236218b7c2437318d1e55d0c62f3aa0bfe606f4cbc143f9e2055cecfc1c611",
+      "seq": 7,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 3300,
+      "at": 1797693169,
+      "category": "care",
+      "currency": "GBP",
+      "head": "d93877b36a3bc697a78b59f95a2759423157d0a27b14cb6c07a8f851cd5a6124",
+      "merchant": "helping-hands",
+      "payment_id": "n-4",
+      "prev_head": "8015695395175bc9e955bbb2b899e47f19f0161c48885b8cc235e018822d5292",
+      "seq": 8,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 1000,
+      "at": 1797693173,
+      "category": "care",
+      "currency": "GBP",
+      "head": "016c45d26f330c2c92f503c1eb2b961c6a20a626e80155d81bc762bfd20f9eb7",
+      "merchant": "gift-cards",
+      "payment_id": "n-5",
+      "prev_head": "d93877b36a3bc697a78b59f95a2759423157d0a27b14cb6c07a8f851cd5a6124",
+      "seq": 9,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 1500,
+      "at": 1797693177,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "0fdcee15cbb3b3ec21498c277b9ed9e1046c9fdb6b3a9520cbe4f6e866985caa",
+      "merchant": "amazon",
+      "payment_id": "n-6",
+      "prev_head": "016c45d26f330c2c92f503c1eb2b961c6a20a626e80155d81bc762bfd20f9eb7",
+      "seq": 10,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797693182,
+      "category": "cosmetics",
+      "currency": "GBP",
+      "head": "c4b6683859dadf419788b7211a1a9a27818111b7de03cefb3fbeb17f652f786a",
+      "merchant": "boots",
+      "payment_id": "n-7",
+      "prev_head": "0fdcee15cbb3b3ec21498c277b9ed9e1046c9fdb6b3a9520cbe4f6e866985caa",
+      "seq": 11,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 5000,
+      "at": 1797693186,
+      "category": "care",
+      "currency": "GBP",
+      "head": "67060a5318ebfee6015c0b06ecc4e3fbdfd859ccf240fad3faa839c87441211a",
+      "merchant": "helping-hands",
+      "payment_id": "n-8",
+      "prev_head": "c4b6683859dadf419788b7211a1a9a27818111b7de03cefb3fbeb17f652f786a",
+      "seq": 12,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 3200,
+      "at": 1797693233,
+      "category": "care",
+      "currency": "GBP",
+      "head": "473ad29ddc31402e592e3b6788a64bc7a88d23dc19eb03c0cee515c8418e57e2",
+      "merchant": "helping-hands",
+      "payment_id": "n-4",
+      "prev_head": "67060a5318ebfee6015c0b06ecc4e3fbdfd859ccf240fad3faa839c87441211a",
+      "seq": 13,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 3200,
+      "at": 1797693237,
+      "category": "care",
+      "currency": "GBP",
+      "head": "8ac7954860a74adc7a41d747d8079f6437fec3c939df5aa4b40052c4a5efc274",
+      "merchant": "helping-hands",
+      "payment_id": "n-4",
+      "prev_head": "473ad29ddc31402e592e3b6788a64bc7a88d23dc19eb03c0cee515c8418e57e2",
+      "seq": 14,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 700,
+      "at": 1797693241,
+      "category": "transport",
+      "currency": "GBP",
+      "head": "b9de2646faa404f3920134f04f17631215c980d827206a988b64b0747211e5d3",
+      "merchant": "tfl",
+      "payment_id": "n-9",
+      "prev_head": "8ac7954860a74adc7a41d747d8079f6437fec3c939df5aa4b40052c4a5efc274",
+      "seq": 15,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 1000,
+      "at": 1797693246,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "5e2758474a6eedcf28db3def77ab988519817ba56f5f6c0d21b332e1d3d56528",
+      "merchant": "boots",
+      "payment_id": "n-10",
+      "prev_head": "b9de2646faa404f3920134f04f17631215c980d827206a988b64b0747211e5d3",
+      "seq": 16,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797693250,
+      "category": "utilities",
+      "currency": "GBP",
+      "head": "ad4a3a1b0759fc3599673a3c32b88d5a46834241e150c9ad1d31ed97aa838459",
+      "merchant": "octopus-energy",
+      "payment_id": "n-11",
+      "prev_head": "5e2758474a6eedcf28db3def77ab988519817ba56f5f6c0d21b332e1d3d56528",
+      "seq": 17,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 2000,
+      "at": 1797693254,
+      "category": "pharmacy",
+      "currency": "GBP",
+      "head": "bc54b978b4e2da714ae49b520549706b73e8e052156667f8e93fe98b5986d312",
+      "merchant": "boots",
+      "payment_id": "n-12",
+      "prev_head": "ad4a3a1b0759fc3599673a3c32b88d5a46834241e150c9ad1d31ed97aa838459",
+      "seq": 18,
+      "verdict": "BLOCK"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "bc54b978b4e2da714ae49b520549706b73e8e052156667f8e93fe98b5986d312",
+      "seq": 18
+    },
+    "txn_count": 6,
+    "day": "2026-12-19",
+    "day_txn_count": 6,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 1100,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "pharmacy",
+        "transport",
+        "care",
+        "utilities"
+      ],
+      "allowed_merchants": [
+        "tesco",
+        "boots",
+        "pharmacy2u",
+        "tfl",
+        "helping-hands",
+        "octopus-energy"
+      ],
+      "auto_approve_cents": 1000,
+      "blocked_merchants": [
+        "gift-cards",
+        "crypto-exchange",
+        "bet365"
+      ],
+      "currency": "GBP",
+      "daily_limit": 6,
+      "hold_limit_cents": 4500,
+      "hold_ttl_secs": 60,
+      "monthly_limit_cents": 9000
+    },
+    "spent_cents": 7900
+  },
+  "verify": {
+    "ok": true,
+    "detail": "18 receipt(s) verified; head bc54b978b4e2da71…"
+  }
+}

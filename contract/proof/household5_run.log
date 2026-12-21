@@ -1,0 +1,46 @@
+== Step 14 — household 5 agent DID (Kavach Guard — Grandad, elder scam-shield) ==
+time: 2026-12-19T03:08:55.910Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:8e80c680944d7e674bf6bb9994982d524e39a533 (Kavach Guard — Grandad), keyId 05123fa040143e9e
+tenant balance before: 9971289.991035
+funded 3500 credits (seq 36544)
+tenant balance after funding: 9967789.991035
+granted: check-payment v0.1.1 on pausevault
+delegation grants (9): 390032ed → voicepay :: authorize-payment (v*) | 508e1228 → pausevault :: check-payment (v0.1.1) | 831dfc07 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 4e39a533 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*) | 60922e99 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_senior.json) ==
+policy: {"currency":"GBP","auto_approve_cents":800,"hold_limit_cents":5000,"monthly_limit_cents":20000,"allowed_categories":["groceries","transport","health","bills"],"allowed_merchants":["tesco","sainsburys","boots","post-office","tfl","british-gas"],"blocked_merchants":["gift-cards","tech-support","prize-draw","crypto-exchange"],"daily_limit":4,"hold_ttl_secs":86400}
+forget: {"complete":true,"deleted":7}
+set-policy: {"policy_set":true}
+
+== checks as household 5 (Kavach Guard — Grandad, elder scam-shield) ==
+h5-1 tesco groceries 650: verdict=ALLOW reasons=["auto_approve"] payment_id=h5-1
+   receipt seq=1 prev=000000000000… head=6ce4570f5b9c…
+h5-2 boots health 1450 (hold): verdict=HOLD reasons=["guardian_approval_required"] payment_id=h5-2
+   receipt seq=2 prev=6ce4570f5b9c… head=37e64871ae2b…
+h5-2 guardian_approved=true (agent): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=h5-2
+   receipt seq=3 prev=37e64871ae2b… head=47c63853bfca…
+h5-3 gift-cards bills 2000 (blocked): verdict=BLOCK reasons=["merchant_blocked"] payment_id=h5-3
+   receipt seq=4 prev=47c63853bfca… head=12cb52894864…
+h5-4 tech-support bills 3000 (blocked): verdict=BLOCK reasons=["merchant_blocked"] payment_id=h5-4
+   receipt seq=5 prev=12cb52894864… head=01d2c43e1197…
+h5-5 cornershop groceries 400 (not allowed): verdict=BLOCK reasons=["merchant_not_allowed"] payment_id=h5-5
+   receipt seq=6 prev=01d2c43e1197… head=fe39d46fbd8b…
+h5-6 tesco lottery 700 (category): verdict=BLOCK reasons=["category_not_allowed"] payment_id=h5-6
+   receipt seq=7 prev=fe39d46fbd8b… head=06fdf804368a…
+h5-7 tesco groceries 6000 (above hold limit): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=h5-7
+   receipt seq=8 prev=06fdf804368a… head=976e2f137d5a…
+h5-8 post-office bills 750: verdict=ALLOW reasons=["auto_approve"] payment_id=h5-8
+   receipt seq=9 prev=976e2f137d5a… head=7b0f8734220d…
+h5-9 tfl transport 450: verdict=ALLOW reasons=["auto_approve"] payment_id=h5-9
+   receipt seq=10 prev=7b0f8734220d… head=6b791ffca361…
+h5-10 sainsburys groceries 700: verdict=ALLOW reasons=["auto_approve"] payment_id=h5-10
+   receipt seq=11 prev=6b791ffca361… head=41c9e11fd712…
+h5-11 tesco groceries 500 (daily limit): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=h5-11
+   receipt seq=12 prev=41c9e11fd712… head=aac247a08b81…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"aac247a08b81ba7b063ec0a464516a1e5f4a5fb76d3dd483d3b0f3d190a2d528","seq":12},"txn_count":4,"day":"2026-12-19","day_txn_count":4,"has_policy":true,"month":"2026-12","monthly_remaining_cents":17450,"policy":{"allowed_categories":["groceries","transport","health","bills"],"allowed_merchants":["tesco","sainsburys","boots","post-office","tfl","british-gas"],"auto_approve_cents":800,"blocked_merchants":["gift-cards","tech-support","prize-draw","crypto-exchange"],"currency":"GBP","daily_limit":4,"hold_limit_cents":5000,"hold_ttl_secs":86400,"monthly_limit_cents":20000},"spent_cents":2550}
+receipt chain (12 receipts): VERIFIED — 12 receipt(s) verified; head aac247a08b81ba7b…
+local head: aac247a08b81ba7b063ec0a464516a1e5f4a5fb76d3dd483d3b0f3d190a2d528
+tenant balance available: 9966717.830861
+HOUSEHOLD5: ALL OK

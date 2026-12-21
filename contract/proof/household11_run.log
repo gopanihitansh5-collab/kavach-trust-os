@@ -1,0 +1,69 @@
+== Step 20 — household 11: Sam's campus pot, one agent (Kavach Guard — Sam), USD policy + first live set-policy loosening ==
+time: 2026-12-20T08:05:23.773Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:839b60239fda1d3e6cd2f8b28bbd91bc95ac126b (Kavach Guard — Sam), keyId d9eca8b992044175
+tenant balance before: 9921292.566317
+funded 5500 credits to sam did:t3n:839b60239fda1d3e6cd2f8b28bbd91bc95ac126b (seq 39898)
+tenant balance after funding: 9915792.566317
+retired 1 household-4 (Priya) grant row(s) to free a delegatee slot (cap: 10)
+granted: Sam → check-payment v0.1.1 on pausevault
+delegation grants (11): 163f1ccd → pausevault :: check-payment (v0.1.1) | dcb39d0b → pausevault :: check-payment (v0.1.1) | 1173c73b → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 95ac126b → pausevault :: check-payment (v0.1.1) | c2ad0952 → pausevault :: check-payment (v0.1.1) | 4e39a533 → pausevault :: check-payment (v0.1.1) | 81efe403 → pausevault :: check-payment (v0.1.1) | b56f4893 → pausevault :: check-payment (v0.1.1) | fcdb5265 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_campus_usd.json) ==
+policy: {"currency":"USD","auto_approve_cents":2500,"hold_limit_cents":25000,"monthly_limit_cents":60000,"allowed_categories":["tuition","books","food","transport","housing"],"allowed_merchants":["university","bookstore","canteen","metro","hostel","pharmacy"],"blocked_merchants":["casino","crypto-exchange","gift-cards","betting"],"daily_limit":5,"hold_ttl_secs":60}
+forget: {"complete":true,"deleted":8}
+set-policy: {"policy_set":true}
+
+== checks as household 11 (Sam, $600 campus pot, USD, 60 s hold TTL) ==
+sam s-1 canteen food 1200 ($12 auto): verdict=ALLOW reasons=["auto_approve"] payment_id=s-1
+   receipt seq=1 prev=000000000000… head=390cd523d6aa…
+sam s-2 university tuition 24000 (hold, 60 s TTL): verdict=HOLD reasons=["guardian_approval_required"] payment_id=s-2
+   receipt seq=2 prev=390cd523d6aa… head=6e42b98d750f…
+sam s-2 guardian_approved=true (agent): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=s-2
+   receipt seq=3 prev=6e42b98d750f… head=f923cba223bb…
+sam s-2 amount 25000 (hold mismatch): verdict=BLOCK reasons=["hold_mismatch"] payment_id=s-2
+   receipt seq=4 prev=f923cba223bb… head=23829b761236…
+sam s-3 casino food 3000 (blocked casino): verdict=BLOCK reasons=["merchant_blocked"] payment_id=s-3
+   receipt seq=5 prev=23829b761236… head=fcbdf5e498d0…
+sam s-4 stubhub transport 4000 (not on allowlist): verdict=BLOCK reasons=["merchant_not_allowed"] payment_id=s-4
+   receipt seq=6 prev=fcbdf5e498d0… head=0963b8801ac5…
+sam s-5 bookstore electronics 4000 (category not allowed): verdict=BLOCK reasons=["category_not_allowed"] payment_id=s-5
+   receipt seq=7 prev=0963b8801ac5… head=f8b4089b0c16…
+sam s-6 hostel housing 30000 (above hold limit): verdict=BLOCK reasons=["amount_above_hold_limit"] payment_id=s-6
+   receipt seq=8 prev=f8b4089b0c16… head=214a2ecfaf24…
+sam s-7 metro transport 8000 GBP (currency mismatch): verdict=BLOCK reasons=["currency_mismatch"] payment_id=s-7
+   receipt seq=9 prev=214a2ecfaf24… head=09f645a320c5…
+
+waiting 34s for the s-2 hold TTL (60 s) to expire…
+owner approve s-2 after TTL (expired hold): verdict=HOLD reasons=["guardian_approval_required","hold_expired"] payment_id=s-2
+   receipt seq=10 prev=09f645a320c5… head=db238b348f75…
+owner approve s-2 university tuition 24000: verdict=ALLOW reasons=["guardian_approved"] payment_id=s-2
+   receipt seq=11 prev=db238b348f75… head=bc4956cfaa5f…
+sam s-2 replay after approval (duplicate): verdict=BLOCK reasons=["duplicate_payment"] payment_id=s-2
+   receipt seq=12 prev=bc4956cfaa5f… head=22c13084d486…
+sam hostel housing 20000 (no payment_id -> minted hold): verdict=HOLD reasons=["guardian_approval_required"] payment_id=hold-1
+   receipt seq=13 prev=22c13084d486… head=4e6fbdb6c90f…
+owner approve hold-1 hostel housing 20000: verdict=ALLOW reasons=["guardian_approved"] payment_id=hold-1
+   receipt seq=14 prev=4e6fbdb6c90f… head=6d1f390efcd0…
+
+== owner set-policy TIGHT (auto_approve_cents 2500 → 1000; no reset) ==
+set-policy (tight): {"policy_set":true}
+sam s-8 canteen food 1800 (after tightening: HOLD): verdict=HOLD reasons=["guardian_approval_required"] payment_id=s-8
+   receipt seq=15 prev=6d1f390efcd0… head=b13a99bd9529…
+
+== owner set-policy LOOSE (auto_approve_cents 1000 → 4000; no reset) — FIRST LIVE LOOSENING ==
+set-policy (loose): {"policy_set":true}
+sam s-9 canteen food 1800 (after loosening: ALLOW): verdict=ALLOW reasons=["auto_approve"] payment_id=s-9
+   receipt seq=16 prev=b13a99bd9529… head=aa2fb0068104…
+sam s-10 pharmacy food 1500 ($15 auto, day cap fills): verdict=ALLOW reasons=["auto_approve"] payment_id=s-10
+   receipt seq=17 prev=aa2fb0068104… head=16d85d503205…
+sam s-11 canteen food 900 (daily limit reached): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=s-11
+   receipt seq=18 prev=16d85d503205… head=26d3b1bbbc65…
+sam s-12 university tuition 24000 (monthly limit exceeded): verdict=BLOCK reasons=["monthly_limit_exceeded"] payment_id=s-12
+   receipt seq=19 prev=26d3b1bbbc65… head=f5822e5b9835…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"f5822e5b9835e5bedd5b902f1d2ee2ad7f564641197a172a0db3c3e0bf19bfff","seq":19},"txn_count":5,"day":"2026-12-20","day_txn_count":5,"has_policy":true,"month":"2026-12","monthly_remaining_cents":11500,"policy":{"allowed_categories":["tuition","books","food","transport","housing"],"allowed_merchants":["university","bookstore","canteen","metro","hostel","pharmacy"],"auto_approve_cents":4000,"blocked_merchants":["casino","crypto-exchange","gift-cards","betting"],"currency":"USD","daily_limit":5,"hold_limit_cents":25000,"hold_ttl_secs":60,"monthly_limit_cents":60000},"spent_cents":48500}
+receipt chain (19 receipts): VERIFIED — 19 receipt(s) verified; head f5822e5b9835e5be…
+local head: f5822e5b9835e5bedd5b902f1d2ee2ad7f564641197a172a0db3c3e0bf19bfff
+tenant balance available: 9913159.142041
+HOUSEHOLD11: ALL OK

@@ -1,0 +1,46 @@
+== Step 13 — household 4 agent DID (Kavach Guard — Priya, student budget, 60 s hold TTL) ==
+time: 2026-12-18T23:48:31.511Z  contract: z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault v0.1.1
+created agent: did:t3n:71182db34847ecaf1da59a464a49d6cb508e1228 (Kavach Guard — Priya), keyId 913727e6deb7be2a
+tenant balance before: 9975801.948118
+funded 3500 credits (seq 36063)
+tenant balance after funding: 9972301.948118
+granted: check-payment v0.1.1 on pausevault
+delegation grants (8): 390032ed → voicepay :: authorize-payment (v*) | 508e1228 → pausevault :: check-payment (v0.1.1) | 831dfc07 → pausevault :: check-payment (v0.1.1) | b443b566 → voicepay :: authorize-payment (v0.2.0) | b443b566 → pausevault :: check-payment (v0.1.1) | 087eadc5 → user/contracts :: get-profile (v*) | 087eadc5 → user/contracts :: get-profile-fields-name-only (v*) | 60922e99 → pausevault :: check-payment (v0.1.1)
+
+== reset vault (owner forget + set-policy policy_student.json) ==
+policy: {"currency":"GBP","auto_approve_cents":1000,"hold_limit_cents":4000,"monthly_limit_cents":12000,"allowed_categories":["groceries","transport","education","bills"],"allowed_merchants":["tesco","sainsburys","tfl","uni-canteen","campus-bookshop","national-rail"],"blocked_merchants":["bet365","casino","crypto-exchange"],"daily_limit":3,"hold_ttl_secs":60}
+forget: {"complete":true,"deleted":7}
+set-policy: {"policy_set":true}
+
+== checks as household 4 (Kavach Guard — Priya, student budget) ==
+h4-1 tfl transport 450: verdict=ALLOW reasons=["auto_approve"] payment_id=h4-1
+   receipt seq=1 prev=000000000000… head=2a6dab832326…
+h4-2 tesco groceries 900: verdict=ALLOW reasons=["auto_approve"] payment_id=h4-2
+   receipt seq=2 prev=2a6dab832326… head=66e74e4cdd26…
+h4-3 campus-bookshop education 2500 (hold): verdict=HOLD reasons=["guardian_approval_required"] payment_id=h4-3
+   receipt seq=3 prev=66e74e4cdd26… head=8781e5f84171…
+h4-3 amount 2400 (hold mismatch): verdict=BLOCK reasons=["hold_mismatch"] payment_id=h4-3
+   receipt seq=4 prev=8781e5f84171… head=2cf51c862550…
+h4-3 guardian_approved=true (agent): verdict=HOLD reasons=["guardian_approval_required","approval_requires_owner"] payment_id=h4-3
+   receipt seq=5 prev=2cf51c862550… head=02ae371f99a1…
+h4-4 amazon groceries 500 (not allowed): verdict=BLOCK reasons=["merchant_not_allowed"] payment_id=h4-4
+   receipt seq=6 prev=02ae371f99a1… head=a04100e3ffb5…
+h4-5 tesco groceries 500 EUR (currency mismatch): verdict=BLOCK reasons=["currency_mismatch"] payment_id=h4-5
+   receipt seq=7 prev=a04100e3ffb5… head=1fdcdd9782da…
+h4-6 crypto-exchange education 500 (blocked): verdict=BLOCK reasons=["merchant_blocked"] payment_id=h4-6
+   receipt seq=8 prev=1fdcdd9782da… head=399f93167a76…
+
+waiting 47s for the h4-3 hold TTL (60 s) to expire…
+h4-3 replay after TTL (hold expired): verdict=HOLD reasons=["guardian_approval_required","hold_expired"] payment_id=h4-3
+   receipt seq=9 prev=399f93167a76… head=6dd16eb60e6b…
+h4-7 sainsburys groceries 800: verdict=ALLOW reasons=["auto_approve"] payment_id=h4-7
+   receipt seq=10 prev=6dd16eb60e6b… head=e24206e8ff30…
+h4-8 tfl transport 400 (daily limit): verdict=BLOCK reasons=["daily_limit_reached"] payment_id=h4-8
+   receipt seq=11 prev=e24206e8ff30… head=1d6fba9600d7…
+
+== status (owner) + chain verification ==
+status: {"chain":{"head":"1d6fba9600d7008806c6f8fb0748370c7d490369cc3aebe35b900da5c84da692","seq":11},"txn_count":3,"day":"2026-12-18","day_txn_count":3,"has_policy":true,"month":"2026-12","monthly_remaining_cents":9850,"policy":{"allowed_categories":["groceries","transport","education","bills"],"allowed_merchants":["tesco","sainsburys","tfl","uni-canteen","campus-bookshop","national-rail"],"auto_approve_cents":1000,"blocked_merchants":["bet365","casino","crypto-exchange"],"currency":"GBP","daily_limit":3,"hold_limit_cents":4000,"hold_ttl_secs":60,"monthly_limit_cents":12000},"spent_cents":2150}
+receipt chain (11 receipts): VERIFIED — 11 receipt(s) verified; head 1d6fba9600d70088…
+local head: 1d6fba9600d7008806c6f8fb0748370c7d490369cc3aebe35b900da5c84da692
+tenant balance available: 9971289.991035
+HOUSEHOLD4: ALL OK

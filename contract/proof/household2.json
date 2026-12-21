@@ -1,0 +1,116 @@
+{
+  "at": "2026-12-18T13:30:47.782Z",
+  "agent2Did": "did:t3n:7782ef2dba37ae207788ec3543c7f797831dfc07",
+  "agent2Name": "Kavach Guard — Amma",
+  "org": "did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5",
+  "contract": "z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault",
+  "version": "0.1.1",
+  "funding": {
+    "credits": 3000,
+    "seq": 34868
+  },
+  "receipts": [
+    {
+      "amount_cents": 1250,
+      "at": 1797600625,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "6ede8bf76c4825bba5091868182f1754ffe0e7e78956497abbd3a80fdf061445",
+      "merchant": "tesco",
+      "payment_id": "h2-1",
+      "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+      "seq": 1,
+      "verdict": "ALLOW"
+    },
+    {
+      "amount_cents": 4200,
+      "at": 1797600630,
+      "category": "education",
+      "currency": "GBP",
+      "head": "74ff98860ada3923af14eb0356a44a7f15209836481568d89de443a657b702c1",
+      "merchant": "school-fees",
+      "payment_id": "h2-2",
+      "prev_head": "6ede8bf76c4825bba5091868182f1754ffe0e7e78956497abbd3a80fdf061445",
+      "seq": 2,
+      "verdict": "HOLD"
+    },
+    {
+      "amount_cents": 900,
+      "at": 1797600634,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "36e7804c0422da3c44498fdf4abae1db1fd547bbe3347be9eb86744696c03e1e",
+      "merchant": "bet365",
+      "payment_id": "h2-3",
+      "prev_head": "74ff98860ada3923af14eb0356a44a7f15209836481568d89de443a657b702c1",
+      "seq": 3,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 12000,
+      "at": 1797600639,
+      "category": "groceries",
+      "currency": "GBP",
+      "head": "6af463d3dd701e5b3e0441c74eadd34b171eab5da527d0fc82bdf2a026ccecaf",
+      "merchant": "tesco",
+      "payment_id": "h2-4",
+      "prev_head": "36e7804c0422da3c44498fdf4abae1db1fd547bbe3347be9eb86744696c03e1e",
+      "seq": 4,
+      "verdict": "BLOCK"
+    },
+    {
+      "amount_cents": 4200,
+      "at": 1797600643,
+      "category": "education",
+      "currency": "GBP",
+      "head": "f28e00b6f95b7cf294a86efbf8b99432a020875abcbce149f9aae13480d888fb",
+      "merchant": "school-fees",
+      "payment_id": "h2-2",
+      "prev_head": "6af463d3dd701e5b3e0441c74eadd34b171eab5da527d0fc82bdf2a026ccecaf",
+      "seq": 5,
+      "verdict": "HOLD"
+    }
+  ],
+  "status": {
+    "chain": {
+      "head": "f28e00b6f95b7cf294a86efbf8b99432a020875abcbce149f9aae13480d888fb",
+      "seq": 5
+    },
+    "txn_count": 1,
+    "day": "2026-12-18",
+    "day_txn_count": 1,
+    "has_policy": true,
+    "month": "2026-12",
+    "monthly_remaining_cents": 23750,
+    "policy": {
+      "allowed_categories": [
+        "groceries",
+        "transport",
+        "education",
+        "bills"
+      ],
+      "allowed_merchants": [
+        "tesco",
+        "sainsburys",
+        "tfl",
+        "school-fees",
+        "thames-water"
+      ],
+      "auto_approve_cents": 1500,
+      "blocked_merchants": [
+        "bet365",
+        "casino"
+      ],
+      "currency": "GBP",
+      "daily_limit": 5,
+      "hold_limit_cents": 5000,
+      "hold_ttl_secs": 86400,
+      "monthly_limit_cents": 25000
+    },
+    "spent_cents": 1250
+  },
+  "verify": {
+    "ok": true,
+    "detail": "5 receipt(s) verified; head f28e00b6f95b7cf2…"
+  }
+}
