@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, auth, graph, http, patterns, planner, privacy, receipt, signals, trust
+from . import agents, auth, buyer_agents, graph, http, patterns, planner, privacy, receipt, signals, trust
 from .agent import LIVE_CALL_DISCOUNT, MAX_NEGATIVE_LOG_ODDS, CheckAgent, agent
 from .config import ROOT, settings
 from .decision import BLOCK, HOLD, RELEASE
@@ -157,6 +157,10 @@ class AssessRequest(BaseModel):
     note: str = ""
     lang: str = "en"
     context: Context = Field(default_factory=Context)
+
+
+class AgentTaskRequest(BaseModel):
+    task: str = Field(min_length=1, max_length=buyer_agents.MAX_TASK)
 
 
 class StartRequest(BaseModel):
@@ -486,7 +490,7 @@ async def scenarios() -> dict[str, Any]:
     return {"user": USER, "scenarios": SCENARIOS}
 
 
-async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tuple[dict[str, Any], dict[str, Any]]:
+async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True, client: str = "seed") -> tuple[dict[str, Any], dict[str, Any]]:
     started = time.perf_counter()
     payee = payee_profile(req.payee_vpa, req.payee_name)
     ctx = req.context.model_dump()
@@ -545,7 +549,7 @@ async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tup
         data={
             "risk_score": scored["risk_score"], "band": scored["band"], "action": action,
             "payee": req.payee_vpa, "amount": req.amount, "latency_ms": latency_ms,
-            "checks_enabled": checks_on,
+            "checks_enabled": checks_on, "client": client,
             "case_id": case_id, "typology": playbook.get("id"), "trust_level": trust_info["beneficiary"]["trust_level"],
         },
     )
@@ -576,9 +580,21 @@ async def _assess_impl(req: AssessRequest, *, count_metrics: bool = True) -> tup
 
 
 @app.post("/api/payments/assess")
-async def assess(req: AssessRequest) -> dict[str, Any]:
-    body, _ = await _assess_impl(req)
+async def assess(req: AssessRequest, request: Request) -> dict[str, Any]:
+    body, _ = await _assess_impl(req, client=buyer_agents.client_label(request.headers.get("x-kavach-client")))
     return body
+
+
+@app.get("/api/agents")
+async def buyer_agent_roster() -> dict[str, Any]:
+    """Our own buyer agents, and who has been asking for checks."""
+    return {"agents": buyer_agents.ROSTER, "usage": buyer_agents.usage(await asyncio.to_thread(audit.events, 500))}
+
+
+@app.post("/api/agents/read-task")
+async def read_agent_task(req: AgentTaskRequest) -> dict[str, Any]:
+    """Turn a task into payments to check.  Reads only: nothing is assessed or paid here."""
+    return await buyer_agents.read_task(req.task)
 
 
 @app.post("/api/checks/start")

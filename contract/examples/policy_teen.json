@@ -1,0 +1,11 @@
+{
+  "currency": "GBP",
+  "auto_approve_cents": 500,
+  "hold_limit_cents": 1500,
+  "monthly_limit_cents": 4000,
+  "allowed_categories": ["groceries", "transport", "education"],
+  "allowed_merchants": ["tesco", "sainsburys", "tfl", "school-fees", "canteen"],
+  "blocked_merchants": ["bet365", "casino", "vape-shop"],
+  "daily_limit": 3,
+  "hold_ttl_secs": 86400
+}

@@ -1,0 +1,33 @@
+.vt-mode { display: flex; gap: 10px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--accent-tint); color: var(--text); }
+.vt-mode svg { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--accent); }
+.vt-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+.vt-grid h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.vt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: end; }
+.vt-pay { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0 12px; }
+.vt-grid .k-input { height: 44px; }
+.vt-kinds { margin: 0 0 14px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vt-kinds legend { margin-bottom: 6px; padding: 0; font-size: 13.5px; font-weight: 550; }
+.vt-kinds label { cursor: pointer; }
+.vt-kinds input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vt-kinds span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--fill); color: var(--text-2); }
+.vt-kinds span::first-letter { text-transform: uppercase; }
+.vt-kinds input:checked + span { background: var(--accent-tint); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.vt-kinds input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+.vt-actions { display: flex; align-items: center; gap: 12px; color: var(--green); }
+.vt-grid form .v3-btn, .vt-list .v3-btn { min-height: 44px; }
+.vt-bad { margin: 0 0 12px; color: var(--red); }
+.vt-hint { margin-left: 12px; color: var(--text-2); }
+.vt-grid .k-verdict p { margin: 2px 0 0; }
+.vt-list { list-style: none; margin: 0; padding: 0; }
+.vt-list li { display: flex; align-items: center; gap: 8px; padding: 11px 0; border-top: 1px solid var(--hair); }
+.vt-list li:first-child { border-top: 0; padding-top: 0; }
+.vt-list li > div { flex: 1; min-width: 0; }
+.vt-list strong { display: block; font-weight: 600; }
+.vt-list em { font-style: normal; font-size: 13px; color: var(--text-2); }
+.vt-erase { margin-top: 14px; }
+@media (max-width: 1000px) { .vt-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .vt-pay { grid-template-columns: 1fr 1fr; }
+  .vt-pay label:first-child { grid-column: 1 / -1; }
+  .vt-list li { flex-wrap: wrap; }
+}

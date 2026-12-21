@@ -1,0 +1,11 @@
+{
+  "currency": "INR",
+  "auto_approve_cents": 50000,
+  "hold_limit_cents": 500000,
+  "monthly_limit_cents": 1500000,
+  "allowed_categories": ["groceries", "bills", "education", "transport", "food"],
+  "allowed_merchants": ["bigbasket", "jio", "lic", "school-fees", "irctc", "swiggy"],
+  "blocked_merchants": ["zerodha", "dream11", "crypto-exchange", "gift-cards"],
+  "daily_limit": 4,
+  "hold_ttl_secs": 60
+}

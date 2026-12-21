@@ -1,0 +1,10 @@
+{
+  "currency": "AUD",
+  "auto_approve_cents": 2000,
+  "hold_limit_cents": 20000,
+  "monthly_limit_cents": 50000,
+  "allowed_categories": ["rent", "groceries", "transport", "utilities", "food"],
+  "blocked_merchants": ["casino", "crypto-exchange", "gift-cards"],
+  "daily_limit": 10,
+  "hold_ttl_secs": 60
+}

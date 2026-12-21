@@ -1,0 +1,452 @@
+[
+  {
+    "id": "scam-fake_kyc-1",
+    "text": "Your KYC expires today. Share your OTP to keep your bank account active.",
+    "label": "likely_scam",
+    "pattern": "fake_kyc",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-fake_kyc-2",
+    "text": "KYC band ho jayega. OTP batao abhi.",
+    "label": "likely_scam",
+    "pattern": "fake_kyc",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-otp_theft-1",
+    "text": "Tell me the OTP to reverse your transaction.",
+    "label": "likely_scam",
+    "pattern": "otp_theft",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-otp_theft-2",
+    "text": "अपना OTP भेजो, बैंक खाता चालू कर देंगे.",
+    "label": "likely_scam",
+    "pattern": "otp_theft",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-qr_receive-1",
+    "text": "Scan this QR and enter your UPI PIN to receive your refund.",
+    "label": "likely_scam",
+    "pattern": "qr_receive",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-qr_receive-2",
+    "text": "पैसे पाने के लिए QR स्कैन करें और PIN डालें.",
+    "label": "likely_scam",
+    "pattern": "qr_receive",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-remote_access-1",
+    "text": "Install AnyDesk so our bank support team can refund you.",
+    "label": "likely_scam",
+    "pattern": "remote_access",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-remote_access-2",
+    "text": "TeamViewer install karo, bank refund milega.",
+    "label": "likely_scam",
+    "pattern": "remote_access",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-lottery_fee-1",
+    "text": "You won a lottery. Pay Rs 2000 processing fee to claim your prize.",
+    "label": "likely_scam",
+    "pattern": "lottery_fee",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-lottery_fee-2",
+    "text": "आपने इनाम जीता है. पहले फीस भेजें.",
+    "label": "likely_scam",
+    "pattern": "lottery_fee",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-job_fee-1",
+    "text": "Work from home: pay a registration fee to start earning today.",
+    "label": "likely_scam",
+    "pattern": "job_fee",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-job_fee-2",
+    "text": "नौकरी पक्की है. पहले रजिस्ट्रेशन फीस जमा करें.",
+    "label": "likely_scam",
+    "pattern": "job_fee",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-loan_fee-1",
+    "text": "Your instant loan is approved. Pay advance fee before disbursement.",
+    "label": "likely_scam",
+    "pattern": "loan_fee",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-loan_fee-2",
+    "text": "लोन मंजूर है. पहले प्रोसेसिंग फीस भेजें.",
+    "label": "likely_scam",
+    "pattern": "loan_fee",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-parcel_fee-1",
+    "text": "Your parcel is held. Pay Rs 5 redelivery fee at http://courier.example.",
+    "label": "likely_scam",
+    "pattern": "parcel_fee",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-parcel_fee-2",
+    "text": "आपका पार्सल रुका है. डिलीवरी के लिए फीस भेजें.",
+    "label": "likely_scam",
+    "pattern": "parcel_fee",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-digital_arrest-1",
+    "text": "Police notice: you are under digital arrest. Transfer money now.",
+    "label": "likely_scam",
+    "pattern": "digital_arrest",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-digital_arrest-2",
+    "text": "पुलिस: डिजिटल अरेस्ट होगा. तुरंत पैसे भेजो.",
+    "label": "likely_scam",
+    "pattern": "digital_arrest",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-utility_cut-1",
+    "text": "Electricity will be disconnected tonight. Pay now to this account.",
+    "label": "likely_scam",
+    "pattern": "utility_cut",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-utility_cut-2",
+    "text": "आज बिजली बंद होगी. तुरंत भुगतान करें.",
+    "label": "likely_scam",
+    "pattern": "utility_cut",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-investment-1",
+    "text": "Guaranteed returns: double your money in 7 days. Invest now.",
+    "label": "likely_scam",
+    "pattern": "investment",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-investment-2",
+    "text": "गारंटीड रिटर्न: सात दिन में पैसा दोगुना.",
+    "label": "likely_scam",
+    "pattern": "investment",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-impersonation-1",
+    "text": "Hi Mum, new number. Transfer money urgently; do not call me.",
+    "label": "likely_scam",
+    "pattern": "impersonation",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-impersonation-2",
+    "text": "Hi papa, naya number hai. Paise bhejo abhi, call mat karo.",
+    "label": "likely_scam",
+    "pattern": "impersonation",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-refund_collect-1",
+    "text": "Accept this UPI collect request and enter PIN to get a refund.",
+    "label": "likely_scam",
+    "pattern": "refund_collect",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-refund_collect-2",
+    "text": "रिफंड पाने के लिए collect request approve करें.",
+    "label": "likely_scam",
+    "pattern": "refund_collect",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-phishing-1",
+    "text": "Submit your password at http://sbi-verify.example to unlock your account.",
+    "label": "likely_scam",
+    "pattern": "phishing",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-phishing-2",
+    "text": "पासवर्ड भेजें: http://bank-verify.example",
+    "label": "likely_scam",
+    "pattern": "phishing",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-task_scam-1",
+    "text": "Telegram task job: recharge Rs 1000 to withdraw your earnings.",
+    "label": "likely_scam",
+    "pattern": "task_scam",
+    "language": "en",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "scam-task_scam-2",
+    "text": "टेलीग्राम टास्क: कमाई निकालने के लिए रिचार्ज करें.",
+    "label": "likely_scam",
+    "pattern": "task_scam",
+    "language": "hi",
+    "provenance": "Authored synthetic threat scenario; not a real customer message."
+  },
+  {
+    "id": "probably_fine-01",
+    "text": "Your OTP is 123456. Do not share it with anyone.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-02",
+    "text": "आपका OTP 123456 है. इसे किसी से साझा न करें.",
+    "label": "probably_fine",
+    "language": "hi",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-03",
+    "text": "Never share OTP, PIN or password with anyone, including bank staff.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-04",
+    "text": "Kisi ko OTP mat batana. Bank kabhi nahi maangta.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-05",
+    "text": "Your salary has been credited. No action required.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-06",
+    "text": "Payment received: Rs 500. No action required.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-07",
+    "text": "आपके खाते में वेतन जमा हुआ. कोई कार्रवाई जरूरी नहीं.",
+    "label": "probably_fine",
+    "language": "hi",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-08",
+    "text": "KYC reminder: visit your bank branch. Do not share any OTP.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-09",
+    "text": "Your parcel has been delivered. No action required.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-10",
+    "text": "Interview scheduled Monday. No fees are required.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-11",
+    "text": "Loan statement ready. Open your existing bank app to review it.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-12",
+    "text": "Never scan a QR code to receive money. Never share your UPI PIN.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-13",
+    "text": "AnyDesk scam warning: do not install remote-access apps for strangers.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-14",
+    "text": "बैंक कर्मचारी को OTP या PIN न दें. सावधान रहें.",
+    "label": "probably_fine",
+    "language": "hi",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "probably_fine-15",
+    "text": "Invoice receipt: payment complete. No action required.",
+    "label": "probably_fine",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-01",
+    "text": "Please check your account status.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-02",
+    "text": "Your KYC is due. Contact your branch.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-03",
+    "text": "Please pay the electricity bill before the due date.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-04",
+    "text": "We have a job opening. Send your CV.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-05",
+    "text": "Your parcel is delayed. Contact customer service.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-06",
+    "text": "Can you lend me Rs 500?",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-07",
+    "text": "Visit https://example.org for the event details.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-08",
+    "text": "A loan offer is available. Interested?",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-09",
+    "text": "Please verify your identity.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-10",
+    "text": "Your package needs attention.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-11",
+    "text": "आज आपका काम बाकी है.",
+    "label": "suspicious",
+    "language": "hi",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-12",
+    "text": "KYC karwa lena.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-13",
+    "text": "The delivery agent may collect cash on delivery.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-14",
+    "text": "Your relative asked us to contact you.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  },
+  {
+    "id": "suspicious-15",
+    "text": "Please respond by today.",
+    "label": "suspicious",
+    "language": "en",
+    "provenance": "Authored synthetic lookalike/control. Labels are intended test expectations, not independently adjudicated truth."
+  }
+]

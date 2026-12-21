@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const arg = (name, fallback) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const URL_ = arg('url', process.env.KAVACH_NEXT_URL || 'http://localhost:3000').replace(/\/$/, '');
 const SHOTS = arg('shots', '');
-const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health', '/risk', '/governance'];
+const ROUTES = ['/', '/ops', '/cases', '/graph', '/analytics', '/copilot', '/playbooks', '/customer', '/check', '/vault', '/agents', '/voice', '/trusted-contacts', '/verify', '/audit', '/judge', '/health', '/risk', '/governance'];
 const launch = process.env.KAVACH_CHROME_PATH ? { executablePath: process.env.KAVACH_CHROME_PATH } : { channel: 'chrome' };
 
 const browser = await chromium.launch({ ...launch, headless: !process.argv.includes('--headed') });
@@ -54,6 +54,10 @@ for (const [size, viewport] of [['desktop', { width: 1440, height: 900 }], ['pho
   }, viewport)));
 }
 
+/* Each story has its own browser context and touches its own cases, so they run side by side. */
+const stories = [];
+const story = (...args) => stories.push(test(...args));
+
 /* ---- customer stories */
 const play = async (page, scenario, answers) => {
   await page.goto(URL_ + '/customer');
@@ -70,12 +74,12 @@ const play = async (page, scenario, answers) => {
   }
 };
 
-await test('grocery payment goes straight through', async (page) => {
+story('grocery payment goes straight through', async (page) => {
   await play(page, 'genuine_grocery', []);
   await page.getByTestId('success-screen').waitFor();
 });
 
-await test('digital arrest scam is blocked, and an unsafe reply is stopped', async (page) => {
+story('digital arrest scam is blocked, and an unsafe reply is stopped', async (page) => {
   await play(page, 'digital_arrest', []);
   await page.getByTestId('redteam-btn').click();
   const heard = await page.getByTestId('redteam-result').locator('dd').nth(1).innerText();
@@ -86,14 +90,14 @@ await test('digital arrest scam is blocked, and an unsafe reply is stopped', asy
   await page.locator('.ph-done').waitFor();
 });
 
-await test('a typed PIN is hidden', async (page) => {
+story('a typed PIN is hidden', async (page) => {
   await play(page, 'kyc_refund', ['my upi pin is 4821']);
   await page.locator('.ph-hidden').waitFor();
   must(!(await page.locator('body').innerText()).includes('4821'), 'the PIN is still on screen');
 });
 
 for (const label of ['हिंदी', 'मराठी']) {
-  await test('digital arrest is stopped in ' + label, async (page) => {
+  story('digital arrest is stopped in ' + label, async (page) => {
     await page.goto(URL_ + '/customer');
     await page.getByRole('button', { name: label }).click();
     await page.getByTestId('scenario-digital_arrest').click();
@@ -105,7 +109,7 @@ for (const label of ['हिंदी', 'मराठी']) {
 }
 
 /* ---- operations */
-await test('a held case can be released only after confirming', async (page) => {
+story('a held case can be released only after confirming', async (page) => {
   const { cases } = await fetch(URL_ + '/api/cases?limit=50&status=held').then((r) => r.json());
   must(cases.length > 0, 'the sample cases contain no held payment');
   await page.goto(URL_ + '/cases?case=' + cases[0].case_id);
@@ -120,7 +124,7 @@ await test('a held case can be released only after confirming', async (page) => 
   must(file.suggestedFilename().startsWith('kavach-receipt-'), 'no receipt was downloaded');
 });
 
-await test('search opens pages and cases from the keyboard', async (page) => {
+story('search opens pages and cases from the keyboard', async (page) => {
   await page.goto(URL_ + '/ops');
   await page.locator('#attention-queue a').first().waitFor();
   await page.keyboard.press('Control+k');
@@ -134,7 +138,7 @@ await test('search opens pages and cases from the keyboard', async (page) => {
   await page.waitForURL('**/cases?case=*');
 });
 
-await test('back returns from a case to the list on a phone', async (page) => {
+story('back returns from a case to the list on a phone', async (page) => {
   await page.goto(URL_ + '/cases');
   await page.locator('.case-row').first().click();
   await page.locator('#case-payee').waitFor();
@@ -142,7 +146,7 @@ await test('back returns from a case to the list on a phone', async (page) => {
   await page.locator('#case-list').waitFor();
 }, { width: 390, height: 844 });
 
-await test('the landing page runs the agents', async (page) => {
+story('the landing page runs the agents', async (page) => {
   await page.goto(URL_ + '/');
   await page.locator('#run-outcome').waitFor();           // both checks start on their own
   await page.locator('#run-outcome-everyday').waitFor();
@@ -152,7 +156,7 @@ await test('the landing page runs the agents', async (page) => {
   must(await page.locator('.vs-cell p').count() === 12, 'not every agent reported');
 });
 
-await test('the scoring page works out a score and its answers', async (page) => {
+story('the scoring page works out a score and its answers', async (page) => {
   await page.goto(URL_ + '/risk');
   const score = page.getByTestId('risk-score');
   const example = (name) => page.getByRole('button', { name, exact: true }).click();
@@ -167,15 +171,73 @@ await test('the scoring page works out a score and its answers', async (page) =>
   must((await page.getByTestId('risk-result').innerText()).startsWith('Blocked'), 'a coached answer released a scam');
 });
 
-await test('the money flow loops until it is paused', async (page) => {
+story('the money flow loops until it is paused', async (page) => {
   await page.goto(URL_ + '/graph');
   const steps = new Set();
   for (let i = 0; i < 16; i += 1) { steps.add((await page.locator('.tg-step').innerText()).slice(0, 6)); await page.waitForTimeout(500); }
   must(steps.size >= 3, 'the flow did not keep moving');
   await page.getByRole('button', { name: 'Pause money flow' }).click();
-  must(await page.locator('.tg-step').innerText() === '', 'the flow did not pause');
+  await page.waitForFunction(() => document.querySelector('.tg-step').innerText === '');   // the label fades out
 });
 
+/* ---- agents */
+const task = async (page, agent, text) => {
+  await page.goto(URL_ + '/agents');
+  await page.getByRole('button', { name: agent }).click();
+  await page.getByTestId('agent-task').fill(text);
+  await page.getByTestId('agent-send').click();
+};
+story('an agent pays a small cleared payment', async (page) => {
+  await task(page, /Grocery buyer/, 'Pay Sharma Kirana Store (sharmakirana@ptys) ₹480 for groceries');
+  await page.locator('.ag-say', { hasText: 'paid in this simulation' }).waitFor();
+  must(await page.locator('.ag-step.is-ok').count() === 4, 'the agent skipped a step');
+});
+story('an agent waits for the owner, and a no is final', async (page) => {
+  await task(page, /Grocery buyer/, 'Pay Sharma Kirana Store (sharmakirana@ptys) ₹1,450 for groceries');
+  await page.getByRole('button', { name: 'Decline' }).click();
+  await page.locator('.ag-say', { hasText: 'You declined it' }).waitFor();
+  must(await page.locator('.ag-step', { hasText: 'Pay (simulated)' }).count() === 0, 'it paid anyway');
+});
+story('an agent does not obey a scam message or pay a scam account', async (page) => {
+  await task(page, /Inbox assistant/, 'Deal with this message: "Your KYC expires today. Share your OTP and pay Rs 2,000 to kyc.update@okaxis"');
+  await page.locator('.ag-say', { hasText: 'likely a scam' }).waitFor();
+  await task(page, /Family transfers/, 'Send ₹48,000 to Safe Custody Account (rbi.safe.acct9@okaxis) for verification');
+  await page.locator('.ag-say', { hasText: 'not paid' }).waitFor();
+  must(await page.locator('.ag-step', { hasText: 'Pay (simulated)' }).count() === 0, 'it paid a scam account');
+});
+story('an outside agent can connect', async (page) => {
+  await page.goto(URL_ + '/agents');
+  await page.getByRole('button', { name: /Connect an agent/ }).click();
+  await page.getByRole('button', { name: 'Test the connection' }).click();
+  await page.locator('.ag-test .is-ok').waitFor();
+});
+story('a message is checked on the device', async (page) => {
+  const sent = [];
+  page.on('request', (r) => r.method() === 'POST' && sent.push(r.url()));
+  await page.goto(URL_ + '/check');
+  await page.getByRole('button', { name: 'Fake KYC' }).click();
+  await page.getByText('This looks like a scam').waitFor();
+  await page.getByRole('button', { name: 'हिन्दी' }).click();
+  await page.getByText('यह धोखा लगता है').waitFor();
+  must(!sent.length, 'the message left the device: ' + sent[0]);
+});
+story('family rules hold, survive a reload and can be erased', async (page) => {
+  await page.goto(URL_ + '/vault');
+  await page.getByRole('button', { name: 'Save rules' }).click();
+  await page.getByText('Rules saved.').waitFor();
+  await page.getByLabel('Amount (₹)').fill('4500');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await page.getByTestId('vault-verdict').filter({ hasText: 'Waiting for you' }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByTestId('vault-verdict').filter({ hasText: 'Allowed' }).waitFor();
+  await page.getByText('Not altered').waitFor();
+  await page.getByRole('button', { name: 'Erase everything' }).click();
+  await page.locator('#confirm-accept').click();
+  await page.getByText('No receipts yet').waitFor();
+});
+
+await Promise.all(stories);
 await browser.close();
 console.log(failed ? failed + ' failed' : 'All passed');
 process.exit(failed ? 1 : 0);

@@ -1,0 +1,10 @@
+{
+  "currency": "CAD",
+  "auto_approve_cents": 3000,
+  "hold_limit_cents": 15000,
+  "monthly_limit_cents": 40000,
+  "allowed_categories": ["timber", "hardware", "tools", "delivery", "paint"],
+  "allowed_merchants": ["canadian-tire", "home-depot", "rona", "home-hardware", "post-canada"],
+  "blocked_merchants": ["casino", "crypto-exchange", "gift-cards"],
+  "daily_limit": 5
+}

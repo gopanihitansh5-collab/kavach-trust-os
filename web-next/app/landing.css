@@ -169,3 +169,33 @@ svg.lp-mini-graph.lp-mini-graph { width: 290px; height: 200px; } .lp-mini-graph 
 }
 .lp[data-paused] *, .lp[data-paused] { animation-play-state: paused !important; }
 .lp[data-paused] .will-rise { opacity: 1 !important; animation: none !important; } .lp[data-paused] .will-rise * { animation-name: none !important; }
+
+/* The family example and what sealed rules change */
+.lp-case-top { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+.lp-case-top > * { min-width: 0; }
+.lp-case-top h2 { margin-bottom: 16px; }
+.lp-case-top > div > p { margin: 0 0 24px; font-size: 16.5px; line-height: 1.6; color: var(--text-2); }
+.lp-day { list-style: none; margin: 0; padding: 6px 24px; border-radius: 16px; background: #f2f5f8; }
+.lp-day li { display: flex; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid var(--hair); }
+.lp-day li:first-child { border-top: 0; }
+.lp-day li > div { flex: 1; min-width: 0; }
+.lp-day strong { font-size: 16px; }
+.lp-day p { margin: 2px 0 0; color: var(--text-2); }
+.lp-t3 { margin-top: clamp(36px, 5vw, 56px); }
+.lp-t3 h3 { margin: 0 0 12px; font-size: 21px; font-weight: 650; }
+.lp-t3 table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+.lp-t3 th, .lp-t3 td { padding: 14px 20px 14px 0; border-top: 1px solid var(--hair); text-align: left; vertical-align: top; }
+.lp-t3 thead th, .lp-t3 thead td { border-top: 0; color: var(--text-2); font-weight: 550; }
+.lp-t3 tbody th { width: 22%; font-weight: 650; }
+.lp-t3 tbody td { width: 39%; color: var(--text-2); }
+.lp-t3 tbody td:last-child { color: var(--text); }
+.lp-t3 > p { margin: 18px 0 0; max-width: 78ch; font-size: 14px; color: var(--text-2); }
+@media (max-width: 900px) { .lp-case-top { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .lp-day { padding: 4px 18px; }
+  .lp-t3 thead { display: none; }
+  .lp-t3 tbody tr { display: block; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .lp-t3 tbody th, .lp-t3 tbody td { display: block; width: auto; padding: 0; border: 0; }
+  .lp-t3 tbody td { margin-top: 6px; }
+  .lp-t3 tbody td::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+}

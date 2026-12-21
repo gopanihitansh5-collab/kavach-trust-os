@@ -1,0 +1,11 @@
+{
+  "currency": "EUR",
+  "auto_approve_cents": 1000,
+  "hold_limit_cents": 30000,
+  "monthly_limit_cents": 120000,
+  "allowed_categories": ["transport", "lodging", "food", "groceries", "sightseeing"],
+  "allowed_merchants": ["sncf", "ryanair", "booking", "airbnb", "cafe", "carrefour"],
+  "blocked_merchants": ["casino", "crypto-exchange", "gift-cards", "atm-cash"],
+  "daily_limit": 5,
+  "hold_ttl_secs": 60
+}

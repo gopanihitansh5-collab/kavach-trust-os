@@ -5,6 +5,7 @@ import Motion from '@/components/landing/Motion';
 import PaymentFlow from '@/components/landing/PaymentFlow';
 import HowItWorks from '@/components/landing/HowItWorks';
 import TypedCode from '@/components/landing/TypedCode';
+import FamilyCase from '@/components/landing/FamilyCase';
 import Slider from '@/components/Slider';
 import BusinessCase from '@/components/BusinessCase';
 import { Brand } from '@/components/Shell';
@@ -137,9 +138,12 @@ export default function Landing() {
           <h2>Ready for AI agents that pay</h2>
           <p>AI assistants are starting to make payments for people. Kavach gives them one thing to call first, over the Model Context Protocol.</p>
           <ul><li><Icon name="check" />An agent can ask for a check and read the result.</li><li><Icon name="check" />It cannot release a held payment or turn checks off.</li><li><Icon name="check" />If Kavach cannot be reached, the answer is “do not pay”.</li></ul>
+          <Link className="v3-btn v3-btn-primary" href="/agents">See the agents work</Link>
         </div>
         <TypedCode />
       </section>
+
+      <FamilyCase />
 
       <section className="lp-sec lp-wrap" id="value">
         <h2>Work out what it is worth to you</h2>

@@ -1,0 +1,987 @@
+[
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "vault_op": "set-policy"
+      },
+      "policy_set": true
+    }
+  },
+  {
+    "error": {
+      "code": "invalid_policy",
+      "message": "invalid policy: auto_approve_cents must not exceed hold_limit_cents"
+    },
+    "ok": false
+  },
+  {
+    "error": {
+      "code": "invalid_policy",
+      "message": "invalid policy: currency must be a three-letter uppercase ISO 4217 code, e.g. GBP"
+    },
+    "ok": false
+  },
+  {
+    "error": {
+      "code": "function_not_delegated",
+      "message": "function_not_delegated: agent may only call check-payment"
+    },
+    "ok": false
+  },
+  {
+    "error": {
+      "code": "function_not_delegated",
+      "message": "function_not_delegated: agent may only call check-payment"
+    },
+    "ok": false
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "auto_approve",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "p-1",
+      "reasons": [
+        "auto_approve"
+      ],
+      "receipt": {
+        "amount_cents": 1250,
+        "at": 1797600004,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "ac4771ace8147a4272682c110ab33d74d7b806a8299c43f6ed4dbfb038af866f",
+        "merchant": "tesco",
+        "payment_id": "p-1",
+        "prev_head": "0000000000000000000000000000000000000000000000000000000000000000",
+        "seq": 1,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 4200,
+        "category": "education",
+        "expires_at": 1797686408,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-2",
+      "reasons": [
+        "guardian_approval_required"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600008,
+        "category": "education",
+        "currency": "GBP",
+        "head": "6ff4209b59d90ca61c81eef02789edda99bfbdf9969d36614cd331771570f07d",
+        "merchant": "school-fees",
+        "payment_id": "p-2",
+        "prev_head": "ac4771ace8147a4272682c110ab33d74d7b806a8299c43f6ed4dbfb038af866f",
+        "seq": 2,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "amount_above_hold_limit",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-3",
+      "reasons": [
+        "amount_above_hold_limit"
+      ],
+      "receipt": {
+        "amount_cents": 12000,
+        "at": 1797600012,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "60f303b1b22d430ce551d35d72aaf781f310cf6e0bace90c3e6c2d95db758e85",
+        "merchant": "tesco",
+        "payment_id": "p-3",
+        "prev_head": "6ff4209b59d90ca61c81eef02789edda99bfbdf9969d36614cd331771570f07d",
+        "seq": 3,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "merchant_blocked",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-4",
+      "reasons": [
+        "merchant_blocked"
+      ],
+      "receipt": {
+        "amount_cents": 900,
+        "at": 1797600016,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "e2c1adf8e2c81f8daddaa1b0e724bc3774f6d5511dfadf186e552459bdb5b386",
+        "merchant": "bet365",
+        "payment_id": "p-4",
+        "prev_head": "60f303b1b22d430ce551d35d72aaf781f310cf6e0bace90c3e6c2d95db758e85",
+        "seq": 4,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "category_not_allowed",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-5",
+      "reasons": [
+        "category_not_allowed"
+      ],
+      "receipt": {
+        "amount_cents": 900,
+        "at": 1797600020,
+        "category": "gambling",
+        "currency": "GBP",
+        "head": "70aff540f2ec127d0bbca0fcaadfcfedc2332cb3b30be75570d5a108d06e28fe",
+        "merchant": "tesco",
+        "payment_id": "p-5",
+        "prev_head": "e2c1adf8e2c81f8daddaa1b0e724bc3774f6d5511dfadf186e552459bdb5b386",
+        "seq": 5,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "currency_mismatch",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-6",
+      "reasons": [
+        "currency_mismatch"
+      ],
+      "receipt": {
+        "amount_cents": 900,
+        "at": 1797600024,
+        "category": "groceries",
+        "currency": "USD",
+        "head": "29d271537da0684783cd48112fcb4099b12e4925fd50e2bfcbafc9a8f7971769",
+        "merchant": "tesco",
+        "payment_id": "p-6",
+        "prev_head": "70aff540f2ec127d0bbca0fcaadfcfedc2332cb3b30be75570d5a108d06e28fe",
+        "seq": 6,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "merchant_not_allowed",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-7",
+      "reasons": [
+        "merchant_not_allowed"
+      ],
+      "receipt": {
+        "amount_cents": 900,
+        "at": 1797600028,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "d7fa9ab56e6247ac670503d35cbb5830f976271b10c3b471cf04d679e51b05f3",
+        "merchant": "corner-shop",
+        "payment_id": "p-7",
+        "prev_head": "29d271537da0684783cd48112fcb4099b12e4925fd50e2bfcbafc9a8f7971769",
+        "seq": 7,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 4200,
+        "category": "education",
+        "expires_at": 1797686408,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-2",
+      "reasons": [
+        "guardian_approval_required",
+        "approval_requires_owner"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600032,
+        "category": "education",
+        "currency": "GBP",
+        "head": "559ce90633f7e4d7b1bbb4491c8a3b994c020a60bad8112799f15cf0fcc05b18",
+        "merchant": "school-fees",
+        "payment_id": "p-2",
+        "prev_head": "d7fa9ab56e6247ac670503d35cbb5830f976271b10c3b471cf04d679e51b05f3",
+        "seq": 8,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "hold_mismatch",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-2",
+      "reasons": [
+        "hold_mismatch"
+      ],
+      "receipt": {
+        "amount_cents": 4300,
+        "at": 1797600036,
+        "category": "education",
+        "currency": "GBP",
+        "head": "2a5afb96e3bb5d47300cd4987ca6542fb0e4181875f4e127b7db4d50249cfd0a",
+        "merchant": "school-fees",
+        "payment_id": "p-2",
+        "prev_head": "559ce90633f7e4d7b1bbb4491c8a3b994c020a60bad8112799f15cf0fcc05b18",
+        "seq": 9,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approved",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "p-2",
+      "reasons": [
+        "guardian_approved"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600040,
+        "category": "education",
+        "currency": "GBP",
+        "head": "d7c1ce96448ddb1f19efa32d9391882ae58ab3c8be3661306af7fb53898d3b24",
+        "merchant": "school-fees",
+        "payment_id": "p-2",
+        "prev_head": "2a5afb96e3bb5d47300cd4987ca6542fb0e4181875f4e127b7db4d50249cfd0a",
+        "seq": 10,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "duplicate_payment",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-2",
+      "reasons": [
+        "duplicate_payment"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600044,
+        "category": "education",
+        "currency": "GBP",
+        "head": "24730c050b364be7e493b5a13645b0a008442d2e57660c268bd36a2d61a987cf",
+        "merchant": "school-fees",
+        "payment_id": "p-2",
+        "prev_head": "d7c1ce96448ddb1f19efa32d9391882ae58ab3c8be3661306af7fb53898d3b24",
+        "seq": 11,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 4200,
+        "category": "education",
+        "expires_at": 1797686448,
+        "merchant": "school-fees"
+      },
+      "payment_id": "hold-1",
+      "reasons": [
+        "guardian_approval_required"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600048,
+        "category": "education",
+        "currency": "GBP",
+        "head": "9780a611a633f65a0bdb66a61462e925ce42c5751fa6c9c4b3f5a7ab540ef30e",
+        "merchant": "school-fees",
+        "payment_id": "hold-1",
+        "prev_head": "24730c050b364be7e493b5a13645b0a008442d2e57660c268bd36a2d61a987cf",
+        "seq": 12,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approved",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "hold-1",
+      "reasons": [
+        "guardian_approved"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797600052,
+        "category": "education",
+        "currency": "GBP",
+        "head": "8c1ce429d85b515e6e48d7818aaa03651cebe55621c9ace3ee03aeee5330c24a",
+        "merchant": "school-fees",
+        "payment_id": "hold-1",
+        "prev_head": "9780a611a633f65a0bdb66a61462e925ce42c5751fa6c9c4b3f5a7ab540ef30e",
+        "seq": 13,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "auto_approve",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": null,
+      "reasons": [
+        "auto_approve"
+      ],
+      "receipt": {
+        "amount_cents": 500,
+        "at": 1797600056,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "5d2aadef31ab8aa7c30c59c1e4af1c450586f3e15838d81b2fd93d5c1ed89895",
+        "merchant": "tesco",
+        "payment_id": "",
+        "prev_head": "8c1ce429d85b515e6e48d7818aaa03651cebe55621c9ace3ee03aeee5330c24a",
+        "seq": 14,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "auto_approve",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": null,
+      "reasons": [
+        "auto_approve"
+      ],
+      "receipt": {
+        "amount_cents": 500,
+        "at": 1797600060,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "2aff5fd89850638a486d47efa920e35efb6726d35e1046868fbf354720731442",
+        "merchant": "tesco",
+        "payment_id": "",
+        "prev_head": "5d2aadef31ab8aa7c30c59c1e4af1c450586f3e15838d81b2fd93d5c1ed89895",
+        "seq": 15,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "daily_limit_reached",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-10",
+      "reasons": [
+        "daily_limit_reached"
+      ],
+      "receipt": {
+        "amount_cents": 500,
+        "at": 1797600064,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "5bbf8e06872f61c1d7675e514dc816238dd9227f0726fa18243d7072adc1e5fa",
+        "merchant": "tesco",
+        "payment_id": "p-10",
+        "prev_head": "2aff5fd89850638a486d47efa920e35efb6726d35e1046868fbf354720731442",
+        "seq": 16,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "error": {
+      "code": "invalid_payment",
+      "message": "invalid payment: amount_cents must be between 1 and 1000000000000"
+    },
+    "ok": false
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "vault_op": "set-policy"
+      },
+      "policy_set": true
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 5000,
+        "category": "education",
+        "expires_at": 1797686476,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-12",
+      "reasons": [
+        "guardian_approval_required"
+      ],
+      "receipt": {
+        "amount_cents": 5000,
+        "at": 1797600076,
+        "category": "education",
+        "currency": "GBP",
+        "head": "28ec16864847653b190a0de42c603688e1a879dd654194a45c19473fc52e13bf",
+        "merchant": "school-fees",
+        "payment_id": "p-12",
+        "prev_head": "5bbf8e06872f61c1d7675e514dc816238dd9227f0726fa18243d7072adc1e5fa",
+        "seq": 17,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approved",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "p-12",
+      "reasons": [
+        "guardian_approved"
+      ],
+      "receipt": {
+        "amount_cents": 5000,
+        "at": 1797600080,
+        "category": "education",
+        "currency": "GBP",
+        "head": "bda82eb20e4a74b83bcc0f580d72e53406fa8cfb5d0a15936312c29b22ebdece",
+        "merchant": "school-fees",
+        "payment_id": "p-12",
+        "prev_head": "28ec16864847653b190a0de42c603688e1a879dd654194a45c19473fc52e13bf",
+        "seq": 18,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 5000,
+        "category": "education",
+        "expires_at": 1797686484,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-13",
+      "reasons": [
+        "guardian_approval_required"
+      ],
+      "receipt": {
+        "amount_cents": 5000,
+        "at": 1797600084,
+        "category": "education",
+        "currency": "GBP",
+        "head": "f5e21c873983de8f96e32081a3266c436af67c6bc85df60eddfc7c5e4bd97774",
+        "merchant": "school-fees",
+        "payment_id": "p-13",
+        "prev_head": "bda82eb20e4a74b83bcc0f580d72e53406fa8cfb5d0a15936312c29b22ebdece",
+        "seq": 19,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approved",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "p-13",
+      "reasons": [
+        "guardian_approved"
+      ],
+      "receipt": {
+        "amount_cents": 5000,
+        "at": 1797600088,
+        "category": "education",
+        "currency": "GBP",
+        "head": "c71a960faf4b86864e427b2b04361ba413d66f9eb5873431c752fc9bf2394f23",
+        "merchant": "school-fees",
+        "payment_id": "p-13",
+        "prev_head": "f5e21c873983de8f96e32081a3266c436af67c6bc85df60eddfc7c5e4bd97774",
+        "seq": 20,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "monthly_limit_exceeded",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-14",
+      "reasons": [
+        "monthly_limit_exceeded"
+      ],
+      "receipt": {
+        "amount_cents": 4400,
+        "at": 1797600092,
+        "category": "education",
+        "currency": "GBP",
+        "head": "e126c6d77716d0aa945423b803d40096e2720cf5b7c41387886a0e3d774d53d3",
+        "merchant": "school-fees",
+        "payment_id": "p-14",
+        "prev_head": "c71a960faf4b86864e427b2b04361ba413d66f9eb5873431c752fc9bf2394f23",
+        "seq": 21,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "chain": {
+        "head": "e126c6d77716d0aa945423b803d40096e2720cf5b7c41387886a0e3d774d53d3",
+        "seq": 21
+      },
+      "custom": {
+        "vault_op": "status"
+      },
+      "day": "2026-12-18",
+      "day_txn_count": 7,
+      "has_policy": true,
+      "month": "2026-12",
+      "monthly_remaining_cents": 4350,
+      "policy": {
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "education",
+          "bills"
+        ],
+        "allowed_merchants": [
+          "tesco",
+          "sainsburys",
+          "tfl",
+          "school-fees",
+          "thames-water"
+        ],
+        "auto_approve_cents": 1500,
+        "blocked_merchants": [
+          "bet365",
+          "casino"
+        ],
+        "currency": "GBP",
+        "daily_limit": 50,
+        "hold_limit_cents": 5000,
+        "hold_ttl_secs": 86400,
+        "monthly_limit_cents": 25000
+      },
+      "spent_cents": 20650,
+      "txn_count": 7
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 4200,
+        "category": "education",
+        "expires_at": 1797886400,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-15",
+      "reasons": [
+        "guardian_approval_required"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797800000,
+        "category": "education",
+        "currency": "GBP",
+        "head": "71610a7fe43855693d8a0ba6dc8e12842c884f554e7eba26cc61cceb79fa4a40",
+        "merchant": "school-fees",
+        "payment_id": "p-15",
+        "prev_head": "e126c6d77716d0aa945423b803d40096e2720cf5b7c41387886a0e3d774d53d3",
+        "seq": 22,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approval_required",
+        "vault_op": "check-payment",
+        "verdict": "HOLD"
+      },
+      "hold": {
+        "amount_cents": 4200,
+        "category": "education",
+        "expires_at": 1797976400,
+        "merchant": "school-fees"
+      },
+      "payment_id": "p-15",
+      "reasons": [
+        "guardian_approval_required",
+        "hold_expired"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797890000,
+        "category": "education",
+        "currency": "GBP",
+        "head": "04b8dd604595fa05b5f0e76aa8b49ad9eea0d77c59d2a098d01e949c7ceca34e",
+        "merchant": "school-fees",
+        "payment_id": "p-15",
+        "prev_head": "71610a7fe43855693d8a0ba6dc8e12842c884f554e7eba26cc61cceb79fa4a40",
+        "seq": 23,
+        "verdict": "HOLD"
+      },
+      "verdict": "HOLD"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "guardian_approved",
+        "vault_op": "check-payment",
+        "verdict": "ALLOW"
+      },
+      "hold": null,
+      "payment_id": "p-15",
+      "reasons": [
+        "guardian_approved"
+      ],
+      "receipt": {
+        "amount_cents": 4200,
+        "at": 1797890010,
+        "category": "education",
+        "currency": "GBP",
+        "head": "5dd93f7c055d1cc2d3764a9783e33261eaecebbb6b411f76efb545eb840181d5",
+        "merchant": "school-fees",
+        "payment_id": "p-15",
+        "prev_head": "04b8dd604595fa05b5f0e76aa8b49ad9eea0d77c59d2a098d01e949c7ceca34e",
+        "seq": 24,
+        "verdict": "ALLOW"
+      },
+      "verdict": "ALLOW"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "monthly_limit_exceeded",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-16",
+      "reasons": [
+        "monthly_limit_exceeded"
+      ],
+      "receipt": {
+        "amount_cents": 200,
+        "at": 1797890020,
+        "category": "groceries",
+        "currency": "GBP",
+        "head": "f75ea9d0322cb34ee6ff8714b963fcbc8dafe236172afca57ee64c8d2d5f0a92",
+        "merchant": "tesco",
+        "payment_id": "p-16",
+        "prev_head": "5dd93f7c055d1cc2d3764a9783e33261eaecebbb6b411f76efb545eb840181d5",
+        "seq": 25,
+        "verdict": "BLOCK"
+      },
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "chain": {
+        "head": "f75ea9d0322cb34ee6ff8714b963fcbc8dafe236172afca57ee64c8d2d5f0a92",
+        "seq": 25
+      },
+      "custom": {
+        "vault_op": "status"
+      },
+      "day": "2026-12-21",
+      "day_txn_count": 1,
+      "has_policy": true,
+      "month": "2026-12",
+      "monthly_remaining_cents": 150,
+      "policy": {
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "education",
+          "bills"
+        ],
+        "allowed_merchants": [
+          "tesco",
+          "sainsburys",
+          "tfl",
+          "school-fees",
+          "thames-water"
+        ],
+        "auto_approve_cents": 1500,
+        "blocked_merchants": [
+          "bet365",
+          "casino"
+        ],
+        "currency": "GBP",
+        "daily_limit": 50,
+        "hold_limit_cents": 5000,
+        "hold_ttl_secs": 86400,
+        "monthly_limit_cents": 25000
+      },
+      "spent_cents": 24850,
+      "txn_count": 8
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "complete": true,
+      "custom": {
+        "vault_op": "forget"
+      },
+      "deleted": 9
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "chain": {
+        "head": "0000000000000000000000000000000000000000000000000000000000000000",
+        "seq": 0
+      },
+      "custom": {
+        "vault_op": "status"
+      },
+      "day": "",
+      "day_txn_count": 0,
+      "has_policy": false,
+      "month": "2026-12",
+      "monthly_remaining_cents": null,
+      "policy": null,
+      "spent_cents": 0,
+      "txn_count": 0
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "reason": "no_policy",
+        "vault_op": "check-payment",
+        "verdict": "BLOCK"
+      },
+      "hold": null,
+      "payment_id": "p-99",
+      "reasons": [
+        "no_policy"
+      ],
+      "receipt": null,
+      "verdict": "BLOCK"
+    }
+  },
+  {
+    "error": {
+      "code": "invalid_payment",
+      "message": "invalid payment: amount_cents must be between 1 and 1000000000000"
+    },
+    "ok": false
+  },
+  {
+    "ok": true,
+    "result": {
+      "custom": {
+        "vault_op": "set-policy"
+      },
+      "policy_set": true
+    }
+  },
+  {
+    "ok": true,
+    "result": {
+      "chain": {
+        "head": "0000000000000000000000000000000000000000000000000000000000000000",
+        "seq": 0
+      },
+      "custom": {
+        "vault_op": "status"
+      },
+      "day": "",
+      "day_txn_count": 0,
+      "has_policy": true,
+      "month": "2026-12",
+      "monthly_remaining_cents": 25000,
+      "policy": {
+        "allowed_categories": [
+          "groceries",
+          "transport",
+          "education",
+          "bills"
+        ],
+        "allowed_merchants": [
+          "tesco",
+          "sainsburys",
+          "tfl",
+          "school-fees",
+          "thames-water"
+        ],
+        "auto_approve_cents": 1500,
+        "blocked_merchants": [
+          "bet365",
+          "casino"
+        ],
+        "currency": "GBP",
+        "daily_limit": 5,
+        "hold_limit_cents": 5000,
+        "hold_ttl_secs": 86400,
+        "monthly_limit_cents": 25000
+      },
+      "spent_cents": 0,
+      "txn_count": 0
+    }
+  }
+]

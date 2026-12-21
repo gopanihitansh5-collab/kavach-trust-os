@@ -9,7 +9,7 @@ export function setOperatorKey(value) {
 }
 
 export function kfetch(url, opts = {}) {
-  const headers = { ...(opts.headers || {}) };
+  const headers = { 'X-Kavach-Client': 'web', ...(opts.headers || {}) };
   const key = operatorKey();
   if (key) headers['X-Kavach-Key'] = key;
   return fetch(url, { ...opts, headers });
@@ -24,9 +24,9 @@ export function friendlyError(status, detail) {
   return typeof detail === 'string' ? detail : 'That request could not be completed.';
 }
 
-export async function call(url, { body, method, idempotencyKey, ...rest } = {}) {
+export async function call(url, { body, method, idempotencyKey, client, ...rest } = {}) {
   let r;
-  const headers = { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) };
+  const headers = { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}), ...(client ? { 'X-Kavach-Client': client } : {}) };
   try { r = await kfetch(url, { cache: 'no-store', method: method || (body ? 'POST' : 'GET'), headers, body: body ? JSON.stringify(body) : undefined, ...rest }); }
   catch { throw Object.assign(new Error(friendlyError(0)), { status: 0 }); }
   const data = await r.json().catch(() => ({}));
