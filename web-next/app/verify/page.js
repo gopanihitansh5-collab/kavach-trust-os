@@ -11,6 +11,7 @@ const CHECKS = [
   { id: 'audit', title: 'The audit trail is intact', desc: 'Recalculates every entry from the first', icon: 'link' },
   { id: 'redteam', title: 'An unsafe reply is stopped', desc: 'Forces a false \u201cthis is safe\u201d and checks it never reaches the customer', icon: 'shield-alert' },
   { id: 'batch', title: 'Several payments at once', desc: 'Scores a shop, a scam and a new account together', icon: 'target' },
+  { id: 'agent', title: 'An outside agent is told not to pay', desc: 'Connects the way Claude Code would and asks about a scam account', icon: 'bot' },
   { id: 'graph', title: 'Linked accounts load', desc: 'Accounts, phones and known fraud rings', icon: 'network' },
   { id: 'copilot', title: 'Ask Kavach answers', desc: 'Asks a question and gets an answer from the data', icon: 'chat' },
   { id: 'dashboard', title: 'The command centre loads', desc: 'Payments, totals and recent activity', icon: 'grid' },
@@ -52,6 +53,11 @@ export default function VerifyPage() {
         ] }) });
         ok = r.ok && r.body.count === 3 && r.body.flagged >= 1;
         text = r.ok ? r.body.count + ' payments scored together. ' + r.body.flagged + ' need a question first.' : 'No answer (' + r.status + ').'; raw = r.body;
+      } else if (id === 'agent') {
+        const r = await j('/api/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'check_payment', arguments: { payee_vpa: 'rbi.safe.acct9@okaxis', payee_name: 'Safe Custody Account', amount: 48000, on_call: true } } }) });
+        const said = r.body.result?.structuredContent;
+        ok = r.ok && said?.allowed === false;
+        text = ok ? 'The agent was told: \u201c' + said.next_step + '\u201d' : 'The agent was not stopped.'; raw = said || r.body;
       } else if (id === 'copilot') {
         const r = await j('/api/copilot/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'What is our biggest exposure right now?' }) });
         ok = r.ok && typeof r.body.answer === 'string' && r.body.answer.length > 20;

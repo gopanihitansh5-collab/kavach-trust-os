@@ -1,0 +1,10 @@
+{
+  "currency": "JPY",
+  "auto_approve_cents": 1000,
+  "hold_limit_cents": 10000,
+  "monthly_limit_cents": 30000,
+  "allowed_categories": ["groceries", "transport", "books", "electronics", "food"],
+  "allowed_merchants": ["seven-eleven", "lawson", "family-mart", "jr-east", "kinokuniya"],
+  "blocked_merchants": ["casino", "crypto-exchange", "gift-cards", "pachinko"],
+  "hold_ttl_secs": 60
+}

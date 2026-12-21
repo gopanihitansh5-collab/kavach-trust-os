@@ -1,0 +1,11 @@
+{
+  "currency": "GBP",
+  "auto_approve_cents": 1000,
+  "hold_limit_cents": 4500,
+  "monthly_limit_cents": 9000,
+  "allowed_categories": ["groceries", "pharmacy", "transport", "care", "utilities"],
+  "allowed_merchants": ["tesco", "boots", "pharmacy2u", "tfl", "helping-hands", "octopus-energy"],
+  "blocked_merchants": ["gift-cards", "crypto-exchange", "bet365"],
+  "daily_limit": 6,
+  "hold_ttl_secs": 60
+}

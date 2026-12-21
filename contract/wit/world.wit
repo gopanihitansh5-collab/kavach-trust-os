@@ -1,0 +1,46 @@
+/// kavach-vault — the Kavach Family Vault TEE contract.
+///
+/// A guardian (the calling member) stores a spending policy in the enclave.
+/// A payment agent they delegate to can only ask `check-payment`: the contract
+/// answers ALLOW / HOLD / BLOCK with reason codes, never the policy values.
+/// Amounts above the auto-approve line come back HOLD until the guardian
+/// themselves approves the hold (a delegated caller cannot approve its own
+/// hold). Every evaluated check advances a SHA-256 hash chain whose head lives
+/// in the enclave, and the receipt is returned to the caller for offline
+/// verification.
+///
+/// Imports: tenant-base only (who is calling, logging, the vault map). No HTTP,
+/// so nothing stored here can leave the enclave through this contract.
+package z:kavach-vault@0.1.1;
+
+world kavach-vault {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  // Uniform 3-field envelope used by every node-callable contract.
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  /// The guardian stores (or replaces) the family's payment policy.
+  /// Owner only — refused on a delegated call.
+  set-policy: func(req: generic-input) -> result<list<u8>, string>;
+
+  /// Ask the vault about one payment: ALLOW / HOLD / BLOCK plus reason codes.
+  /// Callable by the guardian and by a delegated payment agent.
+  check-payment: func(req: generic-input) -> result<list<u8>, string>;
+
+  /// Owner-only view: policy, this month's ledger, and the audit-chain head.
+  status: func(req: generic-input) -> result<list<u8>, string>;
+
+  /// The guardian deletes everything the vault holds for them (policy,
+  /// ledgers, holds, chain). Owner only — refused on a delegated call.
+  forget: func(req: generic-input) -> result<list<u8>, string>;
+}

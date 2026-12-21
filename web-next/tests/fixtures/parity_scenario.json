@@ -1,0 +1,287 @@
+{
+  "description": "Cross-language parity scenario for KavachVault 0.1.1: the Rust contract logic (contract/examples/simulate.rs) and the TypeScript mock (app/src/mockVault.ts) must produce identical replies for every step. T0 = 1797600000 = 2026-12-18 13:20:00 UTC.",
+  "steps": [
+    {
+      "call": "set-policy",
+      "caller": "owner",
+      "now": 1797600000,
+      "input": {
+        "currency": "GBP",
+        "auto_approve_cents": 1500,
+        "hold_limit_cents": 5000,
+        "monthly_limit_cents": 25000,
+        "allowed_categories": ["groceries", "transport", "education", "bills"],
+        "allowed_merchants": ["tesco", "sainsburys", "tfl", "school-fees", "thames-water"],
+        "blocked_merchants": ["bet365", "casino"],
+        "daily_limit": 5,
+        "hold_ttl_secs": 86400
+      }
+    },
+    {
+      "call": "set-policy",
+      "caller": "owner",
+      "now": 1797600001,
+      "input": {
+        "currency": "GBP",
+        "auto_approve_cents": 6000,
+        "hold_limit_cents": 5000,
+        "monthly_limit_cents": 25000,
+        "allowed_categories": ["groceries"]
+      }
+    },
+    {
+      "call": "set-policy",
+      "caller": "owner",
+      "now": 1797600002,
+      "input": {
+        "currency": "gbp",
+        "auto_approve_cents": 1500,
+        "hold_limit_cents": 5000,
+        "monthly_limit_cents": 25000,
+        "allowed_categories": ["groceries"]
+      }
+    },
+    {
+      "call": "set-policy",
+      "caller": "agent",
+      "now": 1797600003,
+      "input": { "currency": "GBP", "auto_approve_cents": 1, "hold_limit_cents": 1, "monthly_limit_cents": 1, "allowed_categories": ["a"] }
+    },
+    {
+      "call": "status",
+      "caller": "agent",
+      "now": 1797600003,
+      "input": {}
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600004,
+      "input": { "amount_cents": 1250, "currency": "GBP", "merchant": "tesco", "category": "groceries", "payment_id": "p-1" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600008,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-2" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600012,
+      "input": { "amount_cents": 12000, "currency": "GBP", "merchant": "tesco", "category": "groceries", "payment_id": "p-3" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600016,
+      "input": { "amount_cents": 900, "currency": "GBP", "merchant": "bet365", "category": "groceries", "payment_id": "p-4" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600020,
+      "input": { "amount_cents": 900, "currency": "GBP", "merchant": "tesco", "category": "gambling", "payment_id": "p-5" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600024,
+      "input": { "amount_cents": 900, "currency": "USD", "merchant": "tesco", "category": "groceries", "payment_id": "p-6" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600028,
+      "input": { "amount_cents": 900, "currency": "GBP", "merchant": "corner-shop", "category": "groceries", "payment_id": "p-7" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600032,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-2", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600036,
+      "input": { "amount_cents": 4300, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-2" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "owner",
+      "now": 1797600040,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-2", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600044,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-2" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600048,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "owner",
+      "now": 1797600052,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "hold-1", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600056,
+      "input": { "amount_cents": 500, "currency": "GBP", "merchant": "tesco", "category": "groceries" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600060,
+      "input": { "amount_cents": 500, "currency": "GBP", "merchant": "tesco", "category": "groceries" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600064,
+      "input": { "amount_cents": 500, "currency": "GBP", "merchant": "tesco", "category": "groceries", "payment_id": "p-10" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600068,
+      "input": { "amount_cents": 0, "currency": "GBP", "merchant": "tesco", "category": "groceries" }
+    },
+    {
+      "call": "set-policy",
+      "caller": "owner",
+      "now": 1797600072,
+      "input": {
+        "currency": "GBP",
+        "auto_approve_cents": 1500,
+        "hold_limit_cents": 5000,
+        "monthly_limit_cents": 25000,
+        "allowed_categories": ["groceries", "transport", "education", "bills"],
+        "allowed_merchants": ["tesco", "sainsburys", "tfl", "school-fees", "thames-water"],
+        "blocked_merchants": ["bet365", "casino"],
+        "daily_limit": 50,
+        "hold_ttl_secs": 86400
+      }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600076,
+      "input": { "amount_cents": 5000, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-12" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "owner",
+      "now": 1797600080,
+      "input": { "amount_cents": 5000, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-12", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600084,
+      "input": { "amount_cents": 5000, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-13" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "owner",
+      "now": 1797600088,
+      "input": { "amount_cents": 5000, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-13", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797600092,
+      "input": { "amount_cents": 4400, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-14" }
+    },
+    {
+      "call": "status",
+      "caller": "owner",
+      "now": 1797600096,
+      "input": {}
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797800000,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-15" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797890000,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-15" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "owner",
+      "now": 1797890010,
+      "input": { "amount_cents": 4200, "currency": "GBP", "merchant": "school-fees", "category": "education", "payment_id": "p-15", "guardian_approved": true }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797890020,
+      "input": { "amount_cents": 200, "currency": "GBP", "merchant": "tesco", "category": "groceries", "payment_id": "p-16" }
+    },
+    {
+      "call": "status",
+      "caller": "owner",
+      "now": 1797890030,
+      "input": {}
+    },
+    {
+      "call": "forget",
+      "caller": "owner",
+      "now": 1797890040,
+      "input": {}
+    },
+    {
+      "call": "status",
+      "caller": "owner",
+      "now": 1797890050,
+      "input": {}
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797890060,
+      "input": { "amount_cents": 500, "currency": "GBP", "merchant": "tesco", "category": "groceries", "payment_id": "p-99" }
+    },
+    {
+      "call": "check-payment",
+      "caller": "agent",
+      "now": 1797890070,
+      "input": { "amount_cents": 0, "currency": "GBP", "merchant": "tesco", "category": "groceries" }
+    },
+    {
+      "call": "set-policy",
+      "caller": "owner",
+      "now": 1797890080,
+      "input": {
+        "currency": "GBP",
+        "auto_approve_cents": 1500,
+        "hold_limit_cents": 5000,
+        "monthly_limit_cents": 25000,
+        "allowed_categories": ["groceries", "transport", "education", "bills"],
+        "allowed_merchants": ["tesco", "sainsburys", "tfl", "school-fees", "thames-water"],
+        "blocked_merchants": ["bet365", "casino"],
+        "daily_limit": 5,
+        "hold_ttl_secs": 86400
+      }
+    },
+    {
+      "call": "status",
+      "caller": "owner",
+      "now": 1797890090,
+      "input": {}
+    }
+  ]
+}

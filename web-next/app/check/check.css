@@ -1,0 +1,18 @@
+.ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.ck-text { display: block; width: 100%; padding: 12px 14px; border: 1px solid #8e8e96; border-radius: 12px; background: var(--card); font: inherit; font-size: 16px; resize: vertical; }
+.ck-actions { display: flex; gap: 8px; margin-top: 12px; }
+.ck-actions .v3-btn { min-height: 44px; }
+.ck-samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hair); }
+.ck-samples span { color: var(--text-2); }
+.ck-grid h2 { margin: 0; font-size: 19px; font-weight: 650; }
+.ck-grid h3 { margin: 20px 0 6px; font-size: 15px; font-weight: 650; }
+.ck-verdict { margin-top: 0; }
+.ck-verdict > svg { flex: none; width: 24px; height: 24px; }
+.ck-verdict p { margin: 4px 0 0; }
+.ck-list { margin: 0; padding-left: 18px; font-size: 15px; }
+.ck-list li + li { margin-top: 4px; }
+.ck-family { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 15px; }
+.ck-note { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--text-2); }
+.ck-note a, .ck-next a { color: var(--accent); font-weight: 550; }
+.ck-next { margin: 16px 0 0; color: var(--text-2); }
+@media (max-width: 900px) { .ck-grid { grid-template-columns: minmax(0, 1fr); } }

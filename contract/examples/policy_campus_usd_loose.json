@@ -1,0 +1,11 @@
+{
+  "currency": "USD",
+  "auto_approve_cents": 4000,
+  "hold_limit_cents": 25000,
+  "monthly_limit_cents": 60000,
+  "allowed_categories": ["tuition", "books", "food", "transport", "housing"],
+  "allowed_merchants": ["university", "bookstore", "canteen", "metro", "hostel", "pharmacy"],
+  "blocked_merchants": ["casino", "crypto-exchange", "gift-cards", "betting"],
+  "daily_limit": 5,
+  "hold_ttl_secs": 60
+}

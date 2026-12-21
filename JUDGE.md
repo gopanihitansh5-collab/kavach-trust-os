@@ -60,7 +60,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
 | Pipecat voice service | **VERIFIED, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; live session + 2 text turns returned WAV replies and ended block_and_alert (≈2.1 s/turn after warm); optional `--voice` |
 | 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | **272 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
+| Tests / CI | **MEASURED** | **286 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
 | 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
 
 ## How it meets the judging criteria
@@ -70,7 +70,7 @@ Kavach scores the payment before it leaves, asks a short adaptive question set o
 | **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
 | **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
 | **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 272 passing tests, CI, demo seed, evidence export, Trust Graph, Exa live enrichment, governance page. |
+| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 286 passing tests, CI, demo seed, evidence export, Trust Graph, Exa live enrichment, governance page. |
 | **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
 
 ## Verify it yourself
@@ -83,7 +83,7 @@ $ui = 'https://kavach-trust-os.vercel.app'
 (Invoke-RestMethod "$ui/api/audit?limit=3").chain_valid  # True
 
 # offline deterministic core (local clone)
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 272 passed, 2 skipped
+$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 286 passed, 2 skipped
 .venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
 .venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
 node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000

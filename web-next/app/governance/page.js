@@ -17,12 +17,12 @@ const CAN = [
   ['Change the risk limits from the app', [0, 0, 0, 0]],
 ];
 const CONTROLS = [
-  ['scale', 'Fixed policy decides', 'The same risk always gives the same outcome. No AI model can release, hold or block a payment.'],
+  ['scale', 'Fixed policy decides', 'The same risk always gives the same outcome. No AI model can release, hold or block a payment, and a paying agent cannot skip a check.'],
   ['chat', 'Every sentence is checked', 'Seven rules run before a customer hears anything. Kavach cannot call a risky payment safe, ask for a PIN, or pose as the police or a bank.'],
   ['lock', 'Secrets are removed', 'An OTP, PIN, CVV or card number the customer types is stripped out before anything is stored or sent to a model.'],
   ['link', 'Records show tampering', 'Each audit entry is sealed to the one before it. A receipt lets a bank check a decision without access to Kavach.'],
   ['users', 'Actions carry a name', 'With staff keys set up, the audit trail records who resolved a case or paused checks, and the pause records why.'],
-  ['shield-alert', 'Hostile text is contained', 'Instructions hidden in a payee name or note are withheld from the AI. Amounts it makes up are rejected.'],
+  ['shield-alert', 'Hostile text is contained', 'Instructions hidden in a payee name or note are withheld from the AI. A payment asked for inside a message is never followed, and made-up amounts are rejected.'],
 ];
 const RULES = [
   ['RBI proposal on delayed payments', 'April 2026, not yet final', 'Hold with a cancel window, and a trusted contact. The 24-hour wait before changing that contact is not built.', 'Partly'],

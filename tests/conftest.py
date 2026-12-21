@@ -30,6 +30,9 @@ os.environ["KAVACH_AUDIT_DB"] = os.path.join(_AUDIT_DIR, "audit.db")
 # never touches the repository's data/ directory. Operator-key auth and rate limiting
 # are exercised in dedicated subprocess tests with explicit env vars, never here.
 os.environ["KAVACH_CASES_DB"] = os.path.join(_AUDIT_DIR, "cases.db")
+# A developer's .env may point at a real database.  Tests must never write there.
+os.environ["KAVACH_DATABASE_URL"] = ""
+os.environ["KAVACH_DB_SCHEMA"] = "kavach"
 os.environ["KAVACH_OPERATOR_KEY"] = ""
 os.environ["KAVACH_RATE_LIMIT_PER_MIN"] = "0"
 os.environ.setdefault("KAVACH_LLM_TIMEOUT_S", "2")

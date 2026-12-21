@@ -24,7 +24,11 @@ const BUILT = [
   ['Audit trail and decision receipts', 'Working', 'Verifiable offline'],
   ['Roles, pause switch, safe retries', 'Working', 'Single sign-on is a ready connection point, not configured'],
   ['Voice', 'Working', 'Uses the speech service in the browser'],
-  ['Connection for paying agents (MCP)', 'Working', 'Can ask for a check, cannot override one'],
+  ['Connection for paying agents (MCP)', 'Working', 'Claude Code, Cursor and others can ask for a check, and cannot override one'],
+  ['Our own paying agents', 'Working', 'Three agents with their own rules. The payments are simulated'],
+  ['Message check', 'Working', 'Runs on the device, in English and Hindi'],
+  ['Family rules', 'Working', 'Limits, approvals and receipts, kept in the browser'],
+  ['Rules sealed on Terminal 3', 'Test network', 'The contract is deployed. The website does not call it yet'],
 ];
 const OPEN = [
   ['Live search in real time (Exa)', 'On risky payments, the Graph Analyst searches the web in real time with Exa for fresh scam reports and adds what it finds to the evidence file. Fixed policy still makes the call: searched text cannot move thresholds or release a payment.'],

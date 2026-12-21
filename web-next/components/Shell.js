@@ -37,6 +37,9 @@ function Status({ health, failed }) {
   return <Link className={'k-status ' + tone} href="/health" id="health-pill"><i aria-hidden="true" />{text}</Link>;
 }
 
+/* Every typed word must appear.  Letters scattered through a sentence are not a match. */
+const matches = (value, typed) => (typed.toLowerCase().split(/\s+/).every((word) => value.toLowerCase().includes(word)) ? 1 : 0);
+
 function Palette({ open, setOpen, health }) {
   const router = useRouter();
   const [cases, setCases] = useState([]);
@@ -53,7 +56,7 @@ function Palette({ open, setOpen, health }) {
         <Dialog.Overlay className="k-overlay" />
         <Dialog.Content className="k-palette" aria-describedby={undefined}>
           <Dialog.Title className="sr-only">Search pages, cases and actions</Dialog.Title>
-          <Command label="Search pages, cases and actions">
+          <Command label="Search pages, cases and actions" filter={matches}>
             <div className="k-palette-head"><Icon name="search" /><Command.Input placeholder="Search pages, cases and actions" /></div>
             <Command.List>
               <Command.Empty>Nothing matches. Try a payee name or a page.</Command.Empty>
