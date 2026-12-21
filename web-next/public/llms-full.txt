@@ -51,7 +51,7 @@ Without a language model key everything still works: scoring, rules and agents n
 ## 🤖 Connect your agent
 
 ```bash
-claude mcp add --transport http kavach http://localhost:3000/api/mcp
+claude mcp add --transport http kavach https://kavach-trust-os.vercel.app/api/mcp
 ```
 
 The **Agents** page has ready-made settings for Claude Code, Cursor, VS Code, Codex and plain HTTP, with a button that tests the connection.
