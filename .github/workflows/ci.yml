@@ -34,10 +34,12 @@ jobs:
     name: Python 3.14 - pytest, eval, security, HTTP smoke
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      KAVACH_AUDIT_DB: ${{ runner.temp }}/kavach-ci/audit.db
-      KAVACH_CASES_DB: ${{ runner.temp }}/kavach-ci/cases.db
     steps:
+      - name: Use throw-away databases
+        run: |
+          echo "KAVACH_AUDIT_DB=$RUNNER_TEMP/kavach-ci/audit.db" >> "$GITHUB_ENV"
+          echo "KAVACH_CASES_DB=$RUNNER_TEMP/kavach-ci/cases.db" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - name: Set up Python 3.14
@@ -132,10 +134,13 @@ jobs:
     timeout-minutes: 20
     env:
       KAVACH_OFFLINE: "1"
-      KAVACH_AUDIT_DB: ${{ runner.temp }}/audit.db
-      KAVACH_CASES_DB: ${{ runner.temp }}/cases.db
       KAVACH_CHROME_PATH: /usr/bin/google-chrome
     steps:
+      - name: Use throw-away databases
+        run: |
+          echo "KAVACH_AUDIT_DB=$RUNNER_TEMP/audit.db" >> "$GITHUB_ENV"
+          echo "KAVACH_CASES_DB=$RUNNER_TEMP/cases.db" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -169,11 +174,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      KAVACH_AUDIT_DB: ${{ runner.temp }}/kavach-e2e/audit.db
-      KAVACH_CASES_DB: ${{ runner.temp }}/kavach-e2e/cases.db
       KAVACH_CHROME_PATH: /usr/bin/google-chrome
       KAVACH_E2E_PORT: "8002"
     steps:
+      - name: Use throw-away databases
+        run: |
+          echo "KAVACH_AUDIT_DB=$RUNNER_TEMP/kavach-e2e/audit.db" >> "$GITHUB_ENV"
+          echo "KAVACH_CASES_DB=$RUNNER_TEMP/kavach-e2e/cases.db" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - name: Set up Python 3.14
