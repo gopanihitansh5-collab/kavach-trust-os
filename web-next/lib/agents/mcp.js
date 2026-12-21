@@ -3,7 +3,7 @@ import { TOOLS, callTool, problem } from './tools.js';
 
 export const VERSIONS = ['2025-06-18', '2025-03-26'];
 
-export async function handleRpc(msg, api) {
+export async function handleRpc(msg, api, sealed) {
   if (msg === null || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
     return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid request' } };
   }
@@ -27,7 +27,7 @@ export async function handleRpc(msg, api) {
   const wrong = problem(tool.inputSchema, args);
   if (wrong) return failed(wrong);
   try {
-    const out = await callTool(tool.name, args, api);
+    const out = await callTool(tool.name, args, api, sealed);
     return reply({ result: { content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: out } });
   } catch (e) {
     /* Our own errors are safe to show.  Anything else must read as "do not pay", never as silence. */

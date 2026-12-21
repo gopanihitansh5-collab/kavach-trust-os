@@ -1,7 +1,8 @@
 /* How a buyer agent works through a task.
 
    The order is fixed: read the task, check the message, check the payee, check the owner's rules,
-   ask the owner if the rules say so, pay.  Reading may use a model; the order never does, and `pay`
+   ask the owner if the rules say so, pay.  A payment the agent would make without asking must also be
+   allowed by the rules sealed on Terminal 3, when they are connected.  Reading may use a model; the order never does, and `pay`
    refuses anything that has not been cleared for exactly that payee and amount.  No money moves. */
 import { analyze } from '../shield/analyze.js';
 import { reasonText, slug } from '../vault/session.js';
@@ -9,7 +10,7 @@ import { reasonText, slug } from '../vault/session.js';
 const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
 const same = (p) => [p.payee_vpa.toLowerCase(), p.amount].join('|');
 
-export async function* runTask({ task, agentId, vault, api, askOwner, stopped = () => false }) {
+export async function* runTask({ task, agentId, vault, api, askOwner, sealed = null, stopped = () => false }) {
   const cleared = new Set();
   const outcomes = [];
   let n = 0;
@@ -87,6 +88,13 @@ export async function* runTask({ task, agentId, vault, api, askOwner, stopped = 
       if (yes) { try { final = await vault.approve(request); } catch (e) { final = { verdict: 'BLOCK', reasons: [e.message] }; } }
       yield { type: 'approval', id, label, state: !yes ? 'declined' : final.verdict === 'ALLOW' ? 'approved' : 'refused' };
       if (final?.verdict !== 'ALLOW') { refuse(label, yes ? final.reasons.map(reasonText).join('. ') : 'You declined it'); continue; }
+    } else if (sealed) {
+      const asked = yield* step('check_sealed_rules', 'Ask the sealed rules on Terminal 3', request, async () => {
+        const r = await sealed(request);
+        return { r, result: r, state: { ALLOW: 'ok', HOLD: 'warn', BLOCK: 'stop' }[r.verdict], summary: r.reasons.map(reasonText).join('. ') };
+      });
+      if (stopped()) return;
+      if (asked.failed || asked.r.verdict !== 'ALLOW') { refuse(label, asked.summary); continue; }
     }
     cleared.add(same(p));
     const paid = yield* step('pay', 'Pay (simulated)', { payee_vpa: p.payee_vpa, amount: p.amount }, async () => ({ result: pay(p), state: 'ok', summary: label }));

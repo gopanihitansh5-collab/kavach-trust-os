@@ -49,10 +49,13 @@ export default function useAgents() {
       answer(yes) { const a = answer; answer = null; a?.(yes); },
     };
     patch(id, { busy: true });
+    /* If we cannot tell whether the sealed rules are connected, ask them anyway: a failed check never pays. */
+    const { live } = await call('/api/vault/check', { live: true }).catch(() => ({ live: true }));
+    const sealed = live ? (payment) => call('/api/vault/check', { body: payment }) : null;
     for (const task of tasks) {
       if (halted) break;
       patch(id, (s) => ({ log: [...s.log, { type: 'task', id: 't' + s.log.length, text: task }] }));
-      const run = runTask({ task, agentId: id, vault: vaults.current[id], api, stopped: () => halted, askOwner: () => new Promise((done) => { answer = done; }) });
+      const run = runTask({ task, agentId: id, vault: vaults.current[id], api, sealed, stopped: () => halted, askOwner: () => new Promise((done) => { answer = done; }) });
       const at = Date.now();
       for await (const e of run) {
         const key = at + (e.id || 'say');

@@ -2,6 +2,7 @@
    agent that has been talked into something cannot talk its way past Kavach. */
 import { analyze, MAX_TEXT } from '../shield/analyze.js';
 import { MockVaultWorld } from '../vault/rules.js';
+import { slug } from '../vault/session.js';
 
 const text = (description, extra) => ({ type: 'string', ...(description && { description }), ...extra });
 const paise = (description) => ({ type: 'integer', minimum: 0, description });
@@ -58,7 +59,7 @@ export function problem(schema, value, at = 'arguments') {
   return '';
 }
 
-export async function callTool(name, args, api) {
+export async function callTool(name, args, api, sealed) {
   if (name === 'check_message') return analyze(args.text, args.language || 'en');
   if (name === 'test_rules') {
     const world = new MockVaultWorld();
@@ -68,9 +69,13 @@ export async function callTool(name, args, api) {
   }
   if (name === 'check_payment') {
     const out = await api('/api/payments/assess', { payee_vpa: args.payee_vpa, payee_name: args.payee_name, amount: args.amount, note: args.note || '', context: { on_call: !!args.on_call, screen_share: !!args.screen_share } });
-    const allowed = out.action === 'release';
+    const clear = out.action === 'release';
+    /* The payee is fine.  When the owner's sealed rules are connected, they must agree as well. */
+    const rules = clear && sealed ? await sealed({ amount_cents: Math.round(args.amount * 100), currency: 'INR', merchant: slug(args.payee_name) || slug(args.payee_vpa), category: 'agent-payment', payment_id: String(out.payment_id).toLowerCase() }) : null;
+    const allowed = clear && (!rules || rules.verdict === 'ALLOW');
     return { allowed, case_id: out.case_id, risk_score: out.risk_score, reasons: (out.reasons || []).filter((r) => r.contribution > 0).slice(0, 4).map((r) => r.label),
-      next_step: allowed ? 'Payment may go ahead.' : 'Do not pay. Ask the account holder to complete the Kavach safety check themselves.' };
+      ...(rules && { owner_rules: rules }),
+      next_step: allowed ? 'Payment may go ahead.' : rules ? 'Do not pay. The rules the account holder set do not allow this without them.' : 'Do not pay. Ask the account holder to complete the Kavach safety check themselves.' };
   }
   const path = '/api/cases/' + encodeURIComponent(args.case_id);
   if (name === 'get_receipt') return api(path + '/receipt');
