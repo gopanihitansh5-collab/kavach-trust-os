@@ -1,18 +1,24 @@
 'use client';
 /* Every browser call to the API goes through here: it adds the operator key (held for this tab
    only, never persisted) and turns failures into one error shape. */
+import { forgetSaved, getSaved } from './saved.js';
+
 const KEY = 'kavach.operatorKey';
 
 export function operatorKey() { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } }
 export function setOperatorKey(value) {
+  forgetSaved();
   try { if (value) sessionStorage.setItem(KEY, value); else sessionStorage.removeItem(KEY); } catch { /* private mode */ }
 }
 
-export function kfetch(url, opts = {}) {
+export async function kfetch(url, { live, ...opts } = {}) {
   const headers = { 'X-Kavach-Client': 'web', ...(opts.headers || {}) };
   const key = operatorKey();
   if (key) headers['X-Kavach-Key'] = key;
-  return fetch(url, { ...opts, headers });
+  const send = () => fetch(url, { ...opts, headers });
+  if ((opts.method || 'GET') !== 'GET') { const r = await send(); forgetSaved(); return r; }
+  if (key || live) return send();
+  return getSaved(url, send, () => window.dispatchEvent(new CustomEvent('kavach:data')));
 }
 
 export function friendlyError(status, detail) {
