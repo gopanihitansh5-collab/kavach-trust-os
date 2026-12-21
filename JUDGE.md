@@ -7,6 +7,20 @@
 > Public repo: https://github.com/gopanihitansh5-collab/kavach-trust-os · Author: Hitansh Gopani ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/))  
 > Prototype on synthetic data. No real user data, no Paytm affiliation, no money moves.
 
+**Demo video:** https://youtu.be/3Nh7BA4WW4E
+
+## Terminal 3
+
+The owner's spending limits are sealed in a contract on the Terminal 3 testnet: `pausevault` 0.1.1, contract ID **1315**. An agent can only ask `check-payment` and hears `ALLOW`, `HOLD` or `BLOCK`.
+
+| Claim | Check it |
+|---|---|
+| The app calls the contract, and never pays without its answer | `web-next/lib/vault/sealed.js`, `web-next/tests/sealed.test.mjs` |
+| Whether the live site is connected right now | https://kavach-trust-os.vercel.app/api/vault/check |
+| 232 checks on the network, all our own scripted tests | `contract/proof/` |
+| The receipts are intact | `node contract/proof/verify.mjs` |
+| IDs, digests and every agent identity | [README, What Terminal 3 adds](README.md#-what-terminal-3-adds) |
+
 ## Try it in 60 seconds
 
 **Live, no install, no sign-up:** open https://kavach-trust-os.vercel.app
