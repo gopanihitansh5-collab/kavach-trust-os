@@ -4,12 +4,9 @@
 
 Every payment app checks *who* is paying. Kavach checks *why*, before the money leaves. It protects a person being talked into a scam and an AI agent being talked into one, with the same check.
 
+[Live app](https://kavach-trust-os.vercel.app) · [Video](https://youtu.be/3Nh7BA4WW4E) · [Quickstart](#-quickstart) · [Connect an agent](#-connect-your-agent) · [Terminal 3](#-what-terminal-3-adds) · [Results](#-results) · [Honest limits](#-honest-limits)
 
-
-
-
-
-[Live app](https://kavach-trust-os.vercel.app) · [Quickstart](#-quickstart) · [Connect an agent](#-connect-your-agent) · [Terminal 3](#-what-terminal-3-adds) · [Results](#-results) · [Honest limits](#-honest-limits)
+**▶ [Watch the demo, 6 minutes](https://youtu.be/3Nh7BA4WW4E)**: a scam call, an agent that pays, and a real run on Terminal 3
 
 ## 🎬 A real run
 
@@ -96,8 +93,11 @@ flowchart LR
   M -->|yes| X[Do not pay]
   M -->|no| P{Payee check<br/>12 signals, trust graph}
   P -->|risky| S[Safety check<br/>with the person] --> D[Fixed policy<br/>release, hold, block]
+  P -->|clear, outside agents| T
   P -->|clear, our agents| V{Owner's rules}
-  V -->|allow| Y[Pay, simulated]
+  V -->|allow| T{Sealed rules<br/>Terminal 3}
+  T -->|allow| Y[Pay, simulated]
+  T -->|hold, block,<br/>no answer| X
   V -->|hold| O[Owner decides] --> Y
   V -->|block| X
   P --> L[(Hash-chained log)]
@@ -124,7 +124,85 @@ If an agent holds its owner's limits in its prompt, anyone who can talk to it ca
 | **A bad agent** | Change every password it had | Withdraw that agent's permission |
 | **Proof** | The app's own log | A linked receipt for each evaluated check |
 
-It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 1315). A check by an agent costs 300 credits. The web app runs the same rules in the browser, called practice mode, and a test replays 40 recorded contract answers to show they agree.
+### How Kavach calls it
+
+```mermaid
+sequenceDiagram
+  participant A as AI agent
+  participant K as Kavach server
+  participant T as Terminal 3 contract 1315
+  participant O as Owner
+  O->>T: set-policy (owner key, own computer)
+  A->>K: May I pay ₹480?
+  K->>K: Payee check
+  K->>T: check-payment (agent key)
+  T-->>K: ALLOW, HOLD or BLOCK, and a receipt
+  K->>K: Recompute the receipt
+  K-->>A: Pay, or do not pay
+```
+
+| Where | What it does |
+|---|---|
+| [`web-next/lib/vault/sealed.js`](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/web-next/lib/vault/sealed.js) | Calls `check-payment` with Terminal 3's `@terminal3/t3n-client`, then checks the receipt |
+| `check_payment` in `/api/mcp` | Outside agents get the sealed answer in `owner_rules` |
+| The Agents page | A payment an agent would make without asking also needs `ALLOW` from the contract. A larger one goes to the person on the page |
+| [`/api/vault/check`](https://kavach-trust-os.vercel.app/api/vault/check) | `GET` shows whether the contract is connected, `POST` asks it about one payment |
+
+If Terminal 3 does not answer, or the receipt does not match the payment, the answer is "do not pay".
+
+**Switch it on.** The server needs an agent key. Without one, the app stays in practice mode and `live` is `false`.
+
+```bash
+# 1. On your own computer: seal the rules with the owner key
+cd contract/owner && npm install && T3N_API_KEY=... npm run seal
+# 2. On the server that runs web-next: only the agent key, which can check and nothing else
+T3N_AGENT_API_KEY=...
+```
+
+### Contract details
+
+| | |
+|---|---|
+| Network | Terminal 3 testnet |
+| Contract | `z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault` |
+| Contract ID and version | **1315**, version **0.1.1** |
+| WASM SHA-256 | `bc45907ed9002244e5cdbc52e1816c949544eb95c2b794d395908c8c2c1bb711` (233,156 bytes, same as the network reports) |
+| Owner | `did:t3n:6ec29eeb5cb122d05e006391d2c954b2390032ed` |
+| Owner wallet | `0x719dc23c798d634f07fddecfb093edb3c820d94a` |
+| Organisation | `did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5` (Kavach Labs) |
+| Functions | `check-payment` (owner or agent), `set-policy`, `status`, `forget` (owner only) |
+| Cost | 300 credits for each check by an agent |
+| Earlier version | 0.1.0, contract 1314. It no longer has access to the stored rules |
+
+### Test runs on the network
+
+**232 checks in 14 test households: 72 allowed, 60 held, 100 blocked.** 185 were asked by 16 agent identities and 47 by the owner, using about 58,450 credits. They are our own scripted tests, not customers.
+
+<details>
+<summary><b>Every household, agent identity and receipt chain</b></summary>
+
+| # | Household | Currency | Receipts | Agent | Last receipt | Evidence |
+|---|---|---|---|---|---|---|
+| 1 | First household | GBP | 17 | `did:t3n:77b06d5c9042d79671334a8d16bd1876b443b566` | `bc0a854f0b0d132e…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household1_run.log) |
+| 2 | Amma | GBP | 5 | `did:t3n:7782ef2dba37ae207788ec3543c7f797831dfc07` | `f28e00b6f95b7cf2…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household2_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household2.json) |
+| 3 | Rohan, teen allowance | GBP | 9 | `did:t3n:ec13a5f04fb1d59a478dac8c66c6076560922e99` | `8bd94d45a44c613b…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household3_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household3.json) |
+| 4 | Priya, student budget | GBP | 11 | `did:t3n:71182db34847ecaf1da59a464a49d6cb508e1228` | `1d6fba9600d70088…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household4_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household4.json) |
+| 5 | Grandad, scam shield | GBP | 12 | `did:t3n:8e80c680944d7e674bf6bb9994982d524e39a533` | `aac247a08b81ba7b…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household5_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household5.json) |
+| 6 | Mum and Dad, shared vault | GBP | 15 | `did:t3n:ee73dce031cb8009095b8cf0fcef6264fcdb5265`<br>`did:t3n:3f204786506cf693febbd95a93ac68881173c73b` | `8022bf13c363133a…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household6_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household6.json) |
+| 7 | Nani and her carer, care pot | GBP | 18 | `did:t3n:2501f4c6977de6bdc7754a342a44bb9ddcb39d0b`<br>`did:t3n:c273dd4cde2d9d7e33354ba0df334f7d81efe403` | `bc54b978b4e2da71…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household7_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household7.json) |
+| 8 | Builder, renovation pot | GBP | 17 | `did:t3n:8ab5207492f5f1427bcaf0ea578986a0c2ad0952` | `0c8a58c77220dbcb…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household8_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household8.json) |
+| 9 | Papa, pension pot | INR | 18 | `did:t3n:1ee5f349ed3312681cc4ed644300c1b4163f1ccd` | `aa874db00694622b…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household9_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household9.json) |
+| 10 | Léa, travel pot | EUR | 20 | `did:t3n:d9313dd667674515d5bca98f0029c061b56f4893` | `054eba6631d4457f…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household10_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household10.json) |
+| 11 | Sam, campus pot | USD | 19 | `did:t3n:839b60239fda1d3e6cd2f8b28bbd91bc95ac126b` | `f5822e5b9835e5be…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household11_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household11.json) |
+| 12 | Anya, share house | AUD | 22 | `did:t3n:6238c6c64729ed0277f35ef2b8de91874a6228e6` | `067ca36b7329207c…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household12_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household12.json) |
+| 13 | Kiran, workshop pot | CAD | 22 | `did:t3n:d8e09ab9026e2440bd0e48b45793ca8f808e007b` | `3f31b271aebf7262…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household13_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household13.json) |
+| 14 | Yuki, Tokyo allowance | JPY | 27 | `did:t3n:a1928a7ca392c1aff5f887048ff1acef15db4180` | `04dcfab138d19847…` | [log](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household14_run.log), [receipts](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/contract/proof/household14.json) |
+
+</details>
+
+Check the saved receipts yourself, offline: `node contract/proof/verify.mjs` recomputes 215 receipts in 13 chains. The first household's 17 were saved as a log only.
+
+The website's **Family rules** page runs the same rules in the browser, called practice mode. A test replays 40 recorded answers from the contract's own code to show they agree.
 
 ## 📊 Results
 
@@ -132,8 +210,10 @@ It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 13
 |---|---|---|
 | Scam conversations held or blocked | **131 of 144** | Method in [docs/EVAL_REPORT.md](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/EVAL_REPORT.md) |
 | Genuine payments let through | **119 of 120**, none blocked | Same |
+| Terminal 3 receipts recomputed | 215 of 215 | `node contract/proof/verify.mjs` |
+| Contract tests | 25 in `contract/tests` | `cargo test` in `contract/` |
 | Backend tests | 286 passed, 2 skipped | `KAVACH_OFFLINE=1 python -m pytest -q` |
-| Rules, message, agent and saved-data tests | 19 passed | `npm test --prefix web-next` |
+| Rules, message, agent, Terminal 3 and saved-data tests | 23 passed | `npm test --prefix web-next` |
 | Browser tests in Chrome, desktop and phone | 55 passed | `node scripts/e2e_next_smoke.mjs` |
 | Trust graph browser tests | 6 passed | `node scripts/e2e_graph_smoke.mjs` |
 
@@ -147,6 +227,7 @@ The conversations are simulated, and were kept apart from tuning. The browser te
 | `pay` works only for the exact payee and amount just cleared | A changed amount needs a new check |
 | A payment asked for inside a message is never put on the list | Messages are where the scams are |
 | A model may help read a task, but every UPI ID and amount must be in the owner's words | It cannot invent a payment |
+| Lists are saved on the device; checks, health and the audit proof never are | Pages open at once without showing old safety answers |
 | Our own agents are counted apart from everyone else | Test activity should never look like adoption |
 
 ## 🔌 API
@@ -159,6 +240,7 @@ The conversations are simulated, and were kept apart from tuning. The browser te
 | `GET` | `/api/agents` | Our agents, and who has asked for checks |
 | `POST` | `/api/agents/read-task` | Turn a task into payments to check |
 | `POST` | `/api/mcp` | Agent tools (MCP over HTTP) |
+| `GET`, `POST` | `/api/vault/check` | Is the Terminal 3 contract connected, and what does it say about a payment |
 | `POST` | `/api/messages/check` | Check a message from other software |
 | `GET` | `/api/audit`, `/api/health` | Log and status |
 
@@ -177,207 +259,26 @@ Copy `.env.example` to `.env`. Everything is optional.
 | `KAVACH_VOICE_THRESHOLD` | `0.35` | Risk at which a safety check starts |
 | `KAVACH_RELEASE_BELOW`, `KAVACH_BLOCK_ABOVE` | `0.30`, `0.75` | Release below, block above, hold between |
 | `KAVACH_OPERATOR_KEY` | empty | Require a key for operations |
+| `T3N_AGENT_API_KEY` | empty | Terminal 3 agent key, server side only. Empty means practice mode |
+| `T3N_MEMBER_DID` | our test owner | Whose sealed rules are asked |
 | `KAVACH_API_ORIGIN` | `http://127.0.0.1:8000` | Where the web app finds the API |
 
 ## 🧪 Honest limits
 
 - **No money moves.** Payments, accounts and alerts are simulated. There is no bank or UPI integration.
 - **No users are claimed.** The 232 checks on Terminal 3 came from our own scripted test households, all under one owner.
-- **Family rules on the website are practice mode.** They are kept in the browser, not sealed.
+- **Family rules on the website are practice mode.** They are kept in the browser, not sealed. The contract is asked for agent payments, and only when an agent key is set.
+- **One set of sealed rules is shared.** Every visitor who tries the agents is checked against the same test household on Terminal 3.
 - **Callers label themselves.** The usage split on the Agents page is a count, not proof of identity.
 - **The message check finds known patterns.** "Looks routine" does not prove who sent something.
 - **Not certified.** No security, payments or data protection audit has been done.
 
 ## 📚 More
 
-[Case study and sources](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/CASE_STUDY.md) · [Evaluation](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/EVAL_REPORT.md) · [Trust graph](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/TRUST_GRAPH.md) · [Pilot plan](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/PILOT_PLAYBOOK.md) · [Business case](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/BUSINESS_BLUEPRINT.md) · [Enterprise readiness](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/ENTERPRISE_READINESS.md) · [Judge's guide](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/JUDGE.md) · [Demo video](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU)
+[Case study and sources](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/CASE_STUDY.md) · [Evaluation](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/EVAL_REPORT.md) · [Trust graph](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/TRUST_GRAPH.md) · [Pilot plan](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/PILOT_PLAYBOOK.md) · [Business case](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/BUSINESS_BLUEPRINT.md) · [Enterprise readiness](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/docs/ENTERPRISE_READINESS.md) · [Judge's guide](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/JUDGE.md) · [Submission](https://github.com/gopanihitansh5-collab/kavach-trust-os/blob/main/SUBMISSION.md) · [Demo video](https://youtu.be/3Nh7BA4WW4E)
 
-The message analyser comes from the `scam-shield` project, and the contract and rules from `kavach-vault`. Kavach began at the Paytm Build for India AI Hackathon, December 2026. AI coding agents helped build it.
+Kavach began at the Paytm Build for India AI Hackathon, December 2026. The message analyser and the Terminal 3 contract started as separate projects and now live here.
 
 ## 📄 Licence
 
 MIT, except `voice/`, which is GPL-3.0-or-later. Built by [Hitansh Gopani](https://www.linkedin.com/in/hitanshgopani/). Not affiliated with any payment app or bank.
-
----
-
-# Kavach — Judge guide & proof pack
-
-**AI that checks the *why* before the money leaves.**
-
-> Paytm Build for India AI Hackathon · 20 December 2026 · Theme: **Trust as a product feature**  
-> **Live app:** https://kavach-trust-os.vercel.app · **API:** https://kavach-trust-api.vercel.app/api/health  
-> Public repo: https://github.com/gopanihitansh5-collab/kavach-trust-os · Author: Hitansh Gopani ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/))  
-> Prototype on synthetic data. No real user data, no Paytm affiliation, no money moves.
-
-## Try it in 60 seconds
-
-**Live, no install, no sign-up:** open https://kavach-trust-os.vercel.app
-
-| Surface | Live URL | 60-second path |
-|---|---|---|
-| Trust Operations | https://kavach-trust-os.vercel.app/ | Seed → select the held case → AI brief → Cancel hold → Ask Kavach AI |
-| Customer check | https://kavach-trust-os.vercel.app/customer | Digital arrest → answer → block → red-team guardrail |
-| Judge & proof | https://kavach-trust-os.vercel.app/judge | Click the five live verification buttons |
-| Governance | https://kavach-trust-os.vercel.app/governance | Roles, live control status, regulation-by-regulation position |
-| Trust Graph | https://kavach-trust-os.vercel.app/graph | Follow a ring from shared handset to cash-out point |
-| API health | https://kavach-trust-api.vercel.app/api/health | provider chain, model, version, case store |
-| Audit export | https://kavach-trust-os.vercel.app/api/audit/export?limit=500 | hash-chained evidence (add `&redact=1` for PII masking) |
-| llms.txt | https://kavach-trust-os.vercel.app/llms.txt | one-page guide for AI reviewers |
-
-Run locally (optional):
-
-```powershell
-cd <repo>
-.venv\Scripts\python.exe start.py       # builds Next if needed, starts API + UI, opens Chrome, seeds 6 cases
-```
-
-**No sign-up, no wallet, no API key needed for the demo.** The live LLM chain is optional; offline templates keep every flow working. The public repo ships the code; the live app runs on Vercel (Next.js + FastAPI) with cases and audit persisted in Neon PostgreSQL.
-
-## The problem, in one scene
-
-A 67-year-old receives a call from a "CBI officer" who says she is under digital arrest and must transfer ₹48,000 to a "safe custody" account for verification. Her PIN is correct. Her OTP is correct. Her device is hers. Every existing check passes — because she is the one approving the payment. The question is no longer *who is paying*; it is *why*.
-
-Kavach scores the payment before it leaves, asks a short adaptive question set only when the risk warrants it, and then an explainable policy releases, holds for 60 minutes, or blocks and alerts a trusted contact. **The LLM never decides.**
-
-## What is real right now
-
-| Capability | Status | Proof / where |
-|---|---|---|
-| Explainable 12-feature risk model | **REAL** | `kavach/risk.py`; per-feature log-odds in `POST /api/payments/assess`; 0.923 AUC on synthetic holdout |
-| Adaptive EVSI question planner | **REAL** | `kavach/planner.py`; every start/answer returns `planner.topic / why / expected_information_gain / candidates / stop_reason` |
-| Deterministic policy 0.30 / 0.75 | **REAL** | `kavach/decision.py`; `decision.confidence`; thresholds from env; no LLM in action selection |
-| Guardrail G1–G7 | **REAL** | `kavach/guardrail.py`; red-team forces “this payment is completely safe” → blocked by G1 and replaced; audit event `guardrail_blocked` |
-| Trust Council (6 specialists) | **REAL** | `kavach/agents.py`; `investigation.agents[]` and `.stages[]` on every case; deterministic |
-| Live web intelligence (Exa) | **REAL** | `kavach/enrichment.py`; on risky payments Graph Analyst runs a cached Exa search and records results in `investigation.web_intel`; evidence only, cannot move thresholds |
-| Persistent case lifecycle | **REAL** | `kavach/cases.py`; SQLite locally, Neon PostgreSQL on Vercel; held → cancelled_hold / released_after_hold / reported; blocked → reported; 409 on invalid transitions |
-| Trusted-contact alert simulation | **REAL, simulated delivery** | `POST /api/cases/{id}/alert`; auto-created on block; idempotent within 5 s; audit event; message explicitly says “simulated” |
-| AI case brief | **REAL + fallback** | `POST /api/cases/{id}/brief`; live NVIDIA NIM; guardrail substitutes the customer-facing line if G1 fires; deterministic template offline |
-| Analyst copilot | **REAL + fallback** | `POST /api/copilot/ask`; grounded in a compact portfolio facts snapshot; says LLM or deterministic; never changes decisions |
-| Ops analytics | **REAL** | `GET /api/ops/summary`; value protected, typologies, funnel, outcomes, holds, guardrail blocks; demo portfolio labelled |
-| Hash-chained audit + redacted export | **REAL** | `kavach/audit.py`; full re-hash on read; `/api/audit/export?redact=1` masks VPA/phone/card/PAN and reports pre-redaction chain validity |
-| Provider chain + cooldown | **VERIFIED LIVE** | NVIDIA NIM nemotron-3.5-lightning-30b-a3b ≈1.0–1.5 s/call; fallback TokenRouter `deepseek/deepseek-v4.1-flash-1214-free`; deterministic templates; per-target cooldown |
-| Grounded LLM extraction | **VERIFIED LIVE** | `merge_signals` in `kavach/agent.py` only accepts LLM signals supported by the answer text; neutral “Okay” run → hold, not block |
-| Next.js UI (React) | **REAL** | `web-next/`: Trust Operations, /customer, /judge; SSR + client state; same-origin /api rewrite; no iframe/static wrapper |
-| English-first UI | **REAL** | customer/ops/judge/seed/API defaults English; optional हिंदी toggle on customer + legacy demo |
-| Stitch design direction | **REAL, design artifact** | Google Stitch MCP project `12804759006741116687`; `docs/design/stitch-0.png` + `.html`; built in Next.js, not shipped as HTML |
-| Pipecat voice service | **VERIFIED, LOCAL** | `voice/`: Pipecat 1.19 + faster-whisper + Piper, .venv-voice Python 3.13; :8010; live session + 2 text turns returned WAV replies and ended block_and_alert (≈2.1 s/turn after warm); optional `--voice` |
-| 300-scenario eval + 50 red-team | **MEASURED (synthetic)** | 150/150 scams stopped (148 block, 2 hold), 150/150 genuine released, 0 false blocks; 50/50 guardrail; in-sample |
-| Tests / CI | **MEASURED** | **286 passed, 2 skipped** offline (`KAVACH_OFFLINE=1 pytest -q`, 20 Dec 2026); CI in `.github/workflows/ci.yml`; Playwright E2E harness in `scripts/e2e_next_smoke.mjs` |
-| 45-day pilot | **DESIGNED, NOT RUN** | 50k treatment / 50k control; kill metric confirmed fraud loss per 10k users; `docs/PILOT_PLAYBOOK.md` |
-
-## How it meets the judging criteria
-
-| Criterion | How Kavach answers it |
-|---|---|
-| **AI is core** | Risk model, EVSI question choice, signal extraction, guardrail and Trust Council are AI/ML capabilities; remove them and the product stops. The LLM is constrained to interpretation and narrative, never the decision. |
-| **Size of prize / right to win** | Paytm-scale distribution, payee graph and Indic voice reach; risk-based alternative to a blanket 1-hour hold. Business model, unit economics and sourced market numbers: `docs/BUSINESS_BLUEPRINT.md` + `docs/CASE_STUDY.md`. |
-| **Regulatory realism** | RBI April 2026 discussion paper, DPDP minimisation, hash-chained evidence, opt-in pilot, trusted contact, no OTP/PIN capture, no claim of field accuracy. See `docs/ENTERPRISE_READINESS.md`. |
-| **Execution** | Deployed Next.js UI + FastAPI API, live LLM + offline fallback, Neon-backed persistent cases and audit, 286 passing tests, CI, demo seed, evidence export, Trust Graph, Exa live enrichment, governance page. |
-| **Kill metric** | Confirmed fraud loss per 10,000 users vs control; kill if reduction < 20% or abandonment > 3%; 50k/50k, 45 days, read at day 75. |
-
-## Verify it yourself
-
-```powershell
-# live proof (no install)
-$ui = 'https://kavach-trust-os.vercel.app'
-(Invoke-RestMethod "$ui/api/health").version          # 2.0.0
-(Invoke-RestMethod "$ui/api/ops/summary").kpis        # 6 seeded cases, value_protected 60998
-(Invoke-RestMethod "$ui/api/audit?limit=3").chain_valid  # True
-
-# offline deterministic core (local clone)
-$env:KAVACH_OFFLINE="1"; .venv\Scripts\python.exe -m pytest -q          # 286 passed, 2 skipped
-.venv\Scripts\python.exe eval\run_eval.py                             # 300 scenarios + 50 red-team
-.venv\Scripts\python.exe scripts\security_check.py                    # 15 invariants
-node scripts\e2e_next_smoke.mjs --url http://localhost:3000 --api http://127.0.0.1:8000
-```
-
-Or click the five buttons on **/judge**; each executes against the live API and shows the raw result.
-
-## Architecture (five layers, one decision record)
-
-```
-Next.js UI (React)  ──/api proxy──►  FastAPI  ──►  SQLite (local) / Neon PostgreSQL (Vercel) cases + hash-chained audit
-   /  /customer  /judge                 │
-                                        ├─ risk.py      12-feature explainable model
-                                        ├─ trust.py     beneficiary graph + mule score
-                                        ├─ planner.py   EVSI next-question choice
-                                        ├─ signals.py   10 fixed-weight signals
-                                        ├─ agent.py     adaptive check + grounded extraction
-                                        ├─ patterns.py  6 scam playbooks
-                                        ├─ agents.py    Trust Council + brief + copilot
-                                        ├─ decision.py  deterministic 0.30 / 0.75 policy
-                                        ├─ guardrail.py G1–G7 on every utterance
-                                        └─ cases.py     persistent lifecycle + alerts
-LLM chain: NVIDIA NIM (nemotron-3.5-lightning) → TokenRouter free → deterministic templates
-Voice (optional): browser → Pipecat → Whisper STT → CheckAgent → Piper TTS → browser (:8010)
-```
-
-**Hard rule:** *the model proposes; deterministic code decides.* The policy, thresholds, guardrail and signal weights are code. A provider outage removes evidence rather than adding reassurance.
-
-## What we refuse to do
-
-- **No unearned assurance:** G1 blocks “this payment is safe” while risk is high; the red-team button proves it live.
-- **No credential requests:** G2 blocks any OTP/PIN/CVV/password ask; the agent never needs them.
-- **No LLM decisions:** no model output can set the action, alter thresholds or release a payment.
-- **No hidden money movement:** “block”, “hold” and “alert” are simulated lifecycle actions; no real UPI rail is connected.
-- **No secret in the browser or repo:** `.env` is gitignored; keys are server-side only; `docs/CREDENTIALS_MAP.md` contains masked identifiers only.
-- **No fabricated traction:** synthetic evaluation is labelled in-sample; no customers, revenue or partnerships are claimed.
-
-## Honest limits
-
-1. **Synthetic data, in-sample evaluation.** 100% detection/release on the 300-scenario set is not field accuracy. The biller rule was tuned on the same set. Real-data calibration is the pilot's job.
-2. **No production certification.** No SOC 2, ISO 27001, PCI or DPDP audit. The enterprise doc maps real controls and marks RBAC/SSO/KMS/SIEM/DR as roadmap.
-3. **No real payment rails.** No Paytm/NPCI/PSP integration, no PIN/OTP, no money movement.
-4. **Serverless shape.** Live on Vercel (`kavach-trust-os.vercel.app` / `kavach-trust-api.vercel.app`) with cases and audit persisted in Neon PostgreSQL. Voice is **local-only** (CPU-bound, not exposed on the public demo). Durable cloud voice, WebRTC and barge-in are not built.
-5. **Voice is local-only and CPU-bound.** Pipecat + Whisper small + Piper; ~3 s/audio turn warm; not exposed on the public demo; no WebRTC/barge-in.
-6. **Fallback provider is slow.** TokenRouter free takes ~6–15 s; used only as fallback with a 30 s timeout, and the tested failure drill falls back to deterministic templates after one call.
-7. **Rattle is not integrated.** `anthropics/rattle` is a research preview for a formally verified Rust-like language, not a stable Python/JS dependency and not security-audited. We reviewed it for proof-carrying ideas; integrating it would add an unaudited toolchain and delay the product. Our evidence is runtime verification (tests, hash chain, audit export), not formal proof.
-8. **TwIL-8B is not integrated.** The referenced `webAI-Official/TwIL-8B` model card was reviewed as a candidate vision model; the shipped visual QA uses NVIDIA NIM + a local LLaVA 1.5 7B llamafile, and the product does not depend on either.
-9. **Demo seed is deterministic and reset-able.** It is a showcase portfolio, not a benchmark; `/api/demo/reset` clears it.
-10. **Alert delivery is simulated.** No SMS/email is sent; the message says so; this is a demo surface, not a notification provider.
-
-## Built with
-
-**Runtime:** Next.js 16 / React 19, Tailwind-free custom CSS (paper/ink/indigo/marigold), FastAPI, uvicorn, SQLite, scikit-learn, NumPy, httpx, Pydantic.  
-**AI providers:** NVIDIA NIM (nemotron-3.5-lightning-30b-a3b, inkling-2-mini), TokenRouter free DeepSeek fallback, deterministic offline templates, Exa live web search (Trust Council graph stage; not configured = skipped gracefully).  
-**Voice:** Pipecat 1.19, faster-whisper 1.2, piper-tts 1.9 (voice/ is GPL-3.0-or-later; rest MIT).  
-**Design / vision:** Google Stitch MCP (design system + screen reference). NVIDIA vision models were attempted but the provider returned HTTP 503 "content safety screening temporarily unavailable"; a local LLaVA 1.5 7B llamafile (4.57 GB) was downloaded for offline QA but did not start on this Windows host. Actual visual QA was Playwright + screenshots + DOM/overflow assertions; see `docs/design/vision-review.md`.  
-**Free research tools:** Monid free tools (TinyFish web/news search), Exa, OpenAlex, Semantic Scholar, Kaggle, Hugging Face. Runtime uses only server-side provider keys; research keys are documented, not shipped.  
-**Hackathon research:** DoraHacks winning-patterns analysis (proof tables, judge-first structure, honest limits, refusal demo).
-
-## Credentials & what was used
-
-- **Runtime:** NVIDIA NIM key (live primary), TokenRouter key (fallback), Hugging Face token (model/dataset access), optional Vercel token (deploy config only; not deployed), Neon DB (verified connectivity; optional durable store, not wired).
-- **Design/vision:** Stitch API key (project/screen generation, downloaded artifacts), NVIDIA vision model (QA attempt; provider safety screening returned 503 on the day, so local LLaVA was downloaded for offline review).
-- **Research only, not runtime:** OpenAlex, Semantic Scholar, Kaggle, Monid (free search tools), Planet/PlantNet, T3, Stable Diffusion/other unrelated keys.
-- **Not used:** unrelated personal/creative keys (T3, Stitch token beyond design, Planet, etc.). Full masked map: `docs/CREDENTIALS_MAP.md`.
-
-## Repo map (V2)
-
-```
-start.py                 one-command launcher (API + Next + optional voice)
-app.py                   FastAPI entry (v1-compatible)
-kavach/                  planner, trust, patterns, agents, cases, privacy + v1 core
-web-next/                Next.js app: /, /customer, /judge
-web/                     legacy static demo + static Ops fallback
-voice/                   Pipecat voice service
-tests/                   173 tests (v1 + v2)
-eval/                    300 scenarios + 50 red-team
-scripts/                 setup, run, E2E, security, bench, credentials
-docs/                    V2 API, business, enterprise, pilot, credentials, test report
-JUDGE.md                 this file
-```
-
-## What we got wrong / fixed during the build
-
-- **LLM over-extraction (fixed 19 Dec):** on a live neutral "Theek hai"/"Okay" answer, the LLM marked `on_call_instructed=true` and `known_beneficiary=false`, turning a genuine hold into a false block. `merge_signals` now only accepts LLM signals grounded in the answer text (or explicit yes/no for the asked topic). Verified live: neutral run → hold.
-- **TokenRouter model id (fixed):** `1017-free` returned 404; corrected to `1214-free`.
-- **Seed had no held case (fixed):** 0 held / 4 blocked / 2 released → 1 held / 3 blocked / 2 released, so the hold-resolution workflow is demonstrable.
-- **Alert resend was not idempotent (fixed):** same channel + message within 5 s now returns the existing alert; no duplicate row.
-- **Mojibake in Next metadata (fixed):** “Â·” / “â€”” replaced with proper UTF-8 punctuation.
-- **Favicon 404 (fixed):** added `app/icon.svg`.
-- **README drift (fixed):** V2 section added; V1 sections labelled as historical core.
-
-## Team / honesty
-
-Built by **Hitansh Gopani** ([LinkedIn](https://www.linkedin.com/in/hitanshgopani/) · [GitHub](https://github.com/gopanihitansh5-collab)) with AI coding agents (DeepSeek Harness, subagents for infra, frontend, business/enterprise, QA, and design). Some components were pre-existing from the Dec 16 submission (risk model, guardrail, decision policy, audit, voice, case study); the V2 layer, Next.js UI, Trust Council, cases, planner, business/enterprise docs, tests and evidence were built on 18–19 Dec 2026. All numbers in this repo are reproducible from the commands above or clearly labelled as estimates/assumptions. The prototype is not production-ready; the docs say so.

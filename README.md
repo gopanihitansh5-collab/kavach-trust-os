@@ -7,11 +7,15 @@
 Every payment app checks *who* is paying. Kavach checks *why*, before the money leaves. It protects a person being talked into a scam and an AI agent being talked into one, with the same check.
 
 ![Tests](https://img.shields.io/badge/python_tests-286_passed-00726a)
-![Web tests](https://img.shields.io/badge/web_tests-19_passed-00726a)
+![Web tests](https://img.shields.io/badge/web_tests-23_passed-00726a)
 ![Browser tests](https://img.shields.io/badge/browser_tests-55_passed-00726a)
 ![Licence](https://img.shields.io/badge/licence-MIT-101b2b)
 
-[Live app](https://kavach-trust-os.vercel.app) · [Quickstart](#-quickstart) · [Connect an agent](#-connect-your-agent) · [Terminal 3](#-what-terminal-3-adds) · [Results](#-results) · [Honest limits](#-honest-limits)
+[Live app](https://kavach-trust-os.vercel.app) · [Video](https://youtu.be/3Nh7BA4WW4E) · [Quickstart](#-quickstart) · [Connect an agent](#-connect-your-agent) · [Terminal 3](#-what-terminal-3-adds) · [Results](#-results) · [Honest limits](#-honest-limits)
+
+[![Watch the Kavach demo on YouTube](docs/screenshots/readme/00-video.jpg)](https://youtu.be/3Nh7BA4WW4E)
+
+**▶ [Watch the demo, 6 minutes](https://youtu.be/3Nh7BA4WW4E)**: a scam call, an agent that pays, and a real run on Terminal 3
 
 </div>
 
@@ -102,8 +106,11 @@ flowchart LR
   M -->|yes| X[Do not pay]
   M -->|no| P{Payee check<br/>12 signals, trust graph}
   P -->|risky| S[Safety check<br/>with the person] --> D[Fixed policy<br/>release, hold, block]
+  P -->|clear, outside agents| T
   P -->|clear, our agents| V{Owner's rules}
-  V -->|allow| Y[Pay, simulated]
+  V -->|allow| T{Sealed rules<br/>Terminal 3}
+  T -->|allow| Y[Pay, simulated]
+  T -->|hold, block,<br/>no answer| X
   V -->|hold| O[Owner decides] --> Y
   V -->|block| X
   P --> L[(Hash-chained log)]
@@ -130,7 +137,85 @@ If an agent holds its owner's limits in its prompt, anyone who can talk to it ca
 | **A bad agent** | Change every password it had | Withdraw that agent's permission |
 | **Proof** | The app's own log | A linked receipt for each evaluated check |
 
-It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 1315). A check by an agent costs 300 credits. The web app runs the same rules in the browser, called practice mode, and a test replays 40 recorded contract answers to show they agree.
+### How Kavach calls it
+
+```mermaid
+sequenceDiagram
+  participant A as AI agent
+  participant K as Kavach server
+  participant T as Terminal 3 contract 1315
+  participant O as Owner
+  O->>T: set-policy (owner key, own computer)
+  A->>K: May I pay ₹480?
+  K->>K: Payee check
+  K->>T: check-payment (agent key)
+  T-->>K: ALLOW, HOLD or BLOCK, and a receipt
+  K->>K: Recompute the receipt
+  K-->>A: Pay, or do not pay
+```
+
+| Where | What it does |
+|---|---|
+| [`web-next/lib/vault/sealed.js`](web-next/lib/vault/sealed.js) | Calls `check-payment` with Terminal 3's `@terminal3/t3n-client`, then checks the receipt |
+| `check_payment` in `/api/mcp` | Outside agents get the sealed answer in `owner_rules` |
+| The Agents page | A payment an agent would make without asking also needs `ALLOW` from the contract. A larger one goes to the person on the page |
+| [`/api/vault/check`](https://kavach-trust-os.vercel.app/api/vault/check) | `GET` shows whether the contract is connected, `POST` asks it about one payment |
+
+If Terminal 3 does not answer, or the receipt does not match the payment, the answer is "do not pay".
+
+**Switch it on.** The server needs an agent key. Without one, the app stays in practice mode and `live` is `false`.
+
+```bash
+# 1. On your own computer: seal the rules with the owner key
+cd contract/owner && npm install && T3N_API_KEY=... npm run seal
+# 2. On the server that runs web-next: only the agent key, which can check and nothing else
+T3N_AGENT_API_KEY=...
+```
+
+### Contract details
+
+| | |
+|---|---|
+| Network | Terminal 3 testnet |
+| Contract | `z:6ec29eeb5cb122d05e006391d2c954b2390032ed:pausevault` |
+| Contract ID and version | **1315**, version **0.1.1** |
+| WASM SHA-256 | `bc45907ed9002244e5cdbc52e1816c949544eb95c2b794d395908c8c2c1bb711` (233,156 bytes, same as the network reports) |
+| Owner | `did:t3n:6ec29eeb5cb122d05e006391d2c954b2390032ed` |
+| Owner wallet | `0x719dc23c798d634f07fddecfb093edb3c820d94a` |
+| Organisation | `did:t3n:ae0f49e27d2c05bbf02c7685d160db02087eadc5` (Kavach Labs) |
+| Functions | `check-payment` (owner or agent), `set-policy`, `status`, `forget` (owner only) |
+| Cost | 300 credits for each check by an agent |
+| Earlier version | 0.1.0, contract 1314. It no longer has access to the stored rules |
+
+### Test runs on the network
+
+**232 checks in 14 test households: 72 allowed, 60 held, 100 blocked.** 185 were asked by 16 agent identities and 47 by the owner, using about 58,450 credits. They are our own scripted tests, not customers.
+
+<details>
+<summary><b>Every household, agent identity and receipt chain</b></summary>
+
+| # | Household | Currency | Receipts | Agent | Last receipt | Evidence |
+|---|---|---|---|---|---|---|
+| 1 | First household | GBP | 17 | `did:t3n:77b06d5c9042d79671334a8d16bd1876b443b566` | `bc0a854f0b0d132e…` | [log](contract/proof/household1_run.log) |
+| 2 | Amma | GBP | 5 | `did:t3n:7782ef2dba37ae207788ec3543c7f797831dfc07` | `f28e00b6f95b7cf2…` | [log](contract/proof/household2_run.log), [receipts](contract/proof/household2.json) |
+| 3 | Rohan, teen allowance | GBP | 9 | `did:t3n:ec13a5f04fb1d59a478dac8c66c6076560922e99` | `8bd94d45a44c613b…` | [log](contract/proof/household3_run.log), [receipts](contract/proof/household3.json) |
+| 4 | Priya, student budget | GBP | 11 | `did:t3n:71182db34847ecaf1da59a464a49d6cb508e1228` | `1d6fba9600d70088…` | [log](contract/proof/household4_run.log), [receipts](contract/proof/household4.json) |
+| 5 | Grandad, scam shield | GBP | 12 | `did:t3n:8e80c680944d7e674bf6bb9994982d524e39a533` | `aac247a08b81ba7b…` | [log](contract/proof/household5_run.log), [receipts](contract/proof/household5.json) |
+| 6 | Mum and Dad, shared vault | GBP | 15 | `did:t3n:ee73dce031cb8009095b8cf0fcef6264fcdb5265`<br>`did:t3n:3f204786506cf693febbd95a93ac68881173c73b` | `8022bf13c363133a…` | [log](contract/proof/household6_run.log), [receipts](contract/proof/household6.json) |
+| 7 | Nani and her carer, care pot | GBP | 18 | `did:t3n:2501f4c6977de6bdc7754a342a44bb9ddcb39d0b`<br>`did:t3n:c273dd4cde2d9d7e33354ba0df334f7d81efe403` | `bc54b978b4e2da71…` | [log](contract/proof/household7_run.log), [receipts](contract/proof/household7.json) |
+| 8 | Builder, renovation pot | GBP | 17 | `did:t3n:8ab5207492f5f1427bcaf0ea578986a0c2ad0952` | `0c8a58c77220dbcb…` | [log](contract/proof/household8_run.log), [receipts](contract/proof/household8.json) |
+| 9 | Papa, pension pot | INR | 18 | `did:t3n:1ee5f349ed3312681cc4ed644300c1b4163f1ccd` | `aa874db00694622b…` | [log](contract/proof/household9_run.log), [receipts](contract/proof/household9.json) |
+| 10 | Léa, travel pot | EUR | 20 | `did:t3n:d9313dd667674515d5bca98f0029c061b56f4893` | `054eba6631d4457f…` | [log](contract/proof/household10_run.log), [receipts](contract/proof/household10.json) |
+| 11 | Sam, campus pot | USD | 19 | `did:t3n:839b60239fda1d3e6cd2f8b28bbd91bc95ac126b` | `f5822e5b9835e5be…` | [log](contract/proof/household11_run.log), [receipts](contract/proof/household11.json) |
+| 12 | Anya, share house | AUD | 22 | `did:t3n:6238c6c64729ed0277f35ef2b8de91874a6228e6` | `067ca36b7329207c…` | [log](contract/proof/household12_run.log), [receipts](contract/proof/household12.json) |
+| 13 | Kiran, workshop pot | CAD | 22 | `did:t3n:d8e09ab9026e2440bd0e48b45793ca8f808e007b` | `3f31b271aebf7262…` | [log](contract/proof/household13_run.log), [receipts](contract/proof/household13.json) |
+| 14 | Yuki, Tokyo allowance | JPY | 27 | `did:t3n:a1928a7ca392c1aff5f887048ff1acef15db4180` | `04dcfab138d19847…` | [log](contract/proof/household14_run.log), [receipts](contract/proof/household14.json) |
+
+</details>
+
+Check the saved receipts yourself, offline: `node contract/proof/verify.mjs` recomputes 215 receipts in 13 chains. The first household's 17 were saved as a log only.
+
+The website's **Family rules** page runs the same rules in the browser, called practice mode. A test replays 40 recorded answers from the contract's own code to show they agree.
 
 ## 📊 Results
 
@@ -138,8 +223,10 @@ It is deployed on the Terminal 3 test network as `pausevault` 0.1.1 (contract 13
 |---|---|---|
 | Scam conversations held or blocked | **131 of 144** | Method in [docs/EVAL_REPORT.md](docs/EVAL_REPORT.md) |
 | Genuine payments let through | **119 of 120**, none blocked | Same |
+| Terminal 3 receipts recomputed | 215 of 215 | `node contract/proof/verify.mjs` |
+| Contract tests | 25 in `contract/tests` | `cargo test` in `contract/` |
 | Backend tests | 286 passed, 2 skipped | `KAVACH_OFFLINE=1 python -m pytest -q` |
-| Rules, message, agent and saved-data tests | 19 passed | `npm test --prefix web-next` |
+| Rules, message, agent, Terminal 3 and saved-data tests | 23 passed | `npm test --prefix web-next` |
 | Browser tests in Chrome, desktop and phone | 55 passed | `node scripts/e2e_next_smoke.mjs` |
 | Trust graph browser tests | 6 passed | `node scripts/e2e_graph_smoke.mjs` |
 
@@ -166,6 +253,7 @@ The conversations are simulated, and were kept apart from tuning. The browser te
 | `GET` | `/api/agents` | Our agents, and who has asked for checks |
 | `POST` | `/api/agents/read-task` | Turn a task into payments to check |
 | `POST` | `/api/mcp` | Agent tools (MCP over HTTP) |
+| `GET`, `POST` | `/api/vault/check` | Is the Terminal 3 contract connected, and what does it say about a payment |
 | `POST` | `/api/messages/check` | Check a message from other software |
 | `GET` | `/api/audit`, `/api/health` | Log and status |
 
@@ -184,22 +272,25 @@ Copy `.env.example` to `.env`. Everything is optional.
 | `KAVACH_VOICE_THRESHOLD` | `0.35` | Risk at which a safety check starts |
 | `KAVACH_RELEASE_BELOW`, `KAVACH_BLOCK_ABOVE` | `0.30`, `0.75` | Release below, block above, hold between |
 | `KAVACH_OPERATOR_KEY` | empty | Require a key for operations |
+| `T3N_AGENT_API_KEY` | empty | Terminal 3 agent key, server side only. Empty means practice mode |
+| `T3N_MEMBER_DID` | our test owner | Whose sealed rules are asked |
 | `KAVACH_API_ORIGIN` | `http://127.0.0.1:8000` | Where the web app finds the API |
 
 ## 🧪 Honest limits
 
 - **No money moves.** Payments, accounts and alerts are simulated. There is no bank or UPI integration.
 - **No users are claimed.** The 232 checks on Terminal 3 came from our own scripted test households, all under one owner.
-- **Family rules on the website are practice mode.** They are kept in the browser, not sealed.
+- **Family rules on the website are practice mode.** They are kept in the browser, not sealed. The contract is asked for agent payments, and only when an agent key is set.
+- **One set of sealed rules is shared.** Every visitor who tries the agents is checked against the same test household on Terminal 3.
 - **Callers label themselves.** The usage split on the Agents page is a count, not proof of identity.
 - **The message check finds known patterns.** "Looks routine" does not prove who sent something.
 - **Not certified.** No security, payments or data protection audit has been done.
 
 ## 📚 More
 
-[Case study and sources](docs/CASE_STUDY.md) · [Evaluation](docs/EVAL_REPORT.md) · [Trust graph](docs/TRUST_GRAPH.md) · [Pilot plan](docs/PILOT_PLAYBOOK.md) · [Business case](docs/BUSINESS_BLUEPRINT.md) · [Enterprise readiness](docs/ENTERPRISE_READINESS.md) · [Judge's guide](JUDGE.md) · [Demo video](https://drive.google.com/drive/folders/1Ri6G5TPPVVfXvvUAVRLf8Er2ZqMC9HcU)
+[Case study and sources](docs/CASE_STUDY.md) · [Evaluation](docs/EVAL_REPORT.md) · [Trust graph](docs/TRUST_GRAPH.md) · [Pilot plan](docs/PILOT_PLAYBOOK.md) · [Business case](docs/BUSINESS_BLUEPRINT.md) · [Enterprise readiness](docs/ENTERPRISE_READINESS.md) · [Judge's guide](JUDGE.md) · [Submission](SUBMISSION.md) · [Demo video](https://youtu.be/3Nh7BA4WW4E)
 
-The message analyser comes from the `scam-shield` project, and the contract and rules from `kavach-vault`. Kavach began at the Paytm Build for India AI Hackathon, December 2026. AI coding agents helped build it.
+Kavach began at the Paytm Build for India AI Hackathon, December 2026. The message analyser and the Terminal 3 contract started as separate projects and now live here.
 
 ## 📄 Licence
 
