@@ -15,7 +15,8 @@ const SCAMS = ['Digital arrest', 'Fake KYC', 'Screen sharing', 'Task and reward'
 
 const FAQ = [
   ['Does Kavach move or block real money today?', 'No. This is a working prototype. Payments, accounts and alerts are all simulated.'],
-  ['Can an AI agent override a decision?', 'No. Agents gather evidence and recommend. Fixed policy decides, and only a person with the right key can act on a held payment.'],
+  ['Can an AI agent override a decision?', 'No. An agent can ask for a check and read the answer. It has no way to approve, release or skip one. If your rules need you, it waits for you.'],
+  ['Which agents can use it?', 'Any that support the Model Context Protocol, such as Claude Code, Cursor, VS Code and Codex. Anything else can send a plain web request.'],
   ['Does Kavach ask for a PIN or OTP?', 'Never. If a customer types or says one by mistake, it is hidden before anything is stored.'],
   ['What happens if the language model is down?', 'Scoring and policy do not depend on it. Customers see approved, pre-written questions instead.'],
   ['What would a pilot involve?', 'Fifty thousand customers with Kavach and fifty thousand without, for 45 days, with limits agreed in advance that would end it early.'],
@@ -77,8 +78,27 @@ function LanguagePreview() {
   );
 }
 
+function AgentPreview() {
+  const rows = [['Check the payee', 'Nothing suspicious', 'Passed', 'green'], ['Check your rules', 'Above the automatic limit', 'Ask owner', 'amber'], ['Pay ₹1,450', 'Sharma Kirana Store', 'Waiting', 'amber']];
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-list">{rows.map(([n, p, s, t]) => <div key={n}><span><b>{n}</b><em>{p}</em></span><strong /><i className={'is-' + t}>{s}</i></div>)}</div>
+    </div>
+  );
+}
+
+function MessagePreview() {
+  return (
+    <div className="lp-mock" aria-hidden="true">
+      <div className="lp-mini-langs"><p>“Your KYC expires today. Share your OTP.”</p><p><b>This looks like a scam</b></p><p>It asks for a private code.</p></div>
+    </div>
+  );
+}
+
 const PRODUCTS = [
   [PhonePreview, 'For customers', 'A calm question at the right moment', 'In a coached scam the customer approves the payment, so the PIN passes. Kavach asks what is really going on.', '/customer', 'Try the safety check'],
+  [AgentPreview, 'For AI agents', 'An agent that asks before it pays', 'Give an agent a task and a limit. It checks the payee and your rules first, and comes to you when it should.', '/agents', 'Watch an agent work'],
+  [MessagePreview, 'For families', 'Is this message a scam?', 'Paste an SMS or WhatsApp message and get a plain answer in English or Hindi. It never leaves the phone.', '/check', 'Check a message'],
   [QueuePreview, 'For fraud teams', 'One desk for every risky payment', 'See what needs a decision, why it was flagged, and which accounts are linked to it.', '/ops', 'Open the command centre'],
   [GraphPreview, 'For investigators', 'See who is behind the account', 'Follow shared phones and money trails to accounts nobody has reported yet.', '/graph', 'Explore the trust graph'],
   [LanguagePreview, 'For every customer', 'Ask in the language they think in', 'English, Hindi or Marathi, by speaking, tapping or typing.', '/voice', 'Try the voice check'],
@@ -90,7 +110,7 @@ export default function Landing() {
     <main className="lp">
       <nav className="lp-nav" aria-label="Main">
         <Brand />
-        <div><a href="#product">Product</a><a href="#how">How it works</a><a href="#value">Business case</a><a href="#results">Results</a><a href="#faq">FAQ</a></div>
+        <div><a href="#product">Product</a><a href="#how">How it works</a><a href="#terminal-3">For agents</a><a href="#value">Business case</a><a href="#results">Results</a><a href="#faq">FAQ</a></div>
         <Link className="lp-btn is-ghost" href="/ops">Open Kavach</Link>
         <i className="lp-progress" aria-hidden="true" />
       </nav>
@@ -100,8 +120,8 @@ export default function Landing() {
           <div className="lp-intro">
             <h1><span>Stop scam payments</span> <span>before the money leaves.</span></h1>
             <div>
-              <p>Kavach is the pre-payment trust layer for payments the customer authorised themselves. It reads the context behind a payment, asks only the question that could change the decision, and lets fixed policy decide — with a receipt for every outcome.</p>
-              <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Try it as a customer<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/ops">See the operations desk</Link></div>
+              <p>Kavach checks a payment before it goes, whether a person or their AI agent is making it. It looks at the context, asks a question only when the answer matters, and lets fixed policy decide. Every decision leaves a receipt.</p>
+              <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Try it as a customer<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/agents">Give an agent a task</Link></div>
             </div>
           </div>
           <AgentRun />
@@ -120,7 +140,7 @@ export default function Landing() {
       </div>
 
       <section className="lp-sec lp-wrap" id="product">
-        <div data-rise=""><Slider title={<h2>One check for customers, fraud teams and auditors</h2>} label="Products" glide={46} className="lp-products">
+        <div data-rise=""><Slider title={<h2>One check for people, AI agents and fraud teams</h2>} label="Products" glide={46} className="lp-products">
           {PRODUCTS.map(([Preview, who, title, text, href, cta]) => (
             <li key={who}><Preview /><div><em>{who}</em><h3>{title}</h3><p>{text}</p><Link href={href}>{cta}<Icon name="arrow-right" /></Link></div></li>
           ))}
@@ -168,7 +188,7 @@ export default function Landing() {
       <div className="lp-bottom">
         <section className="lp-end lp-wrap">
           <div data-rise=""><h2>See it stop a scam</h2><p>It takes about a minute. Nothing to install and no sign-up.</p></div>
-          <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Start a safety check<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/judge">Read the pilot plan</Link></div>
+          <div className="lp-cta"><Link className="lp-btn is-main" href="/customer">Start a safety check<Icon name="arrow-right" /></Link><Link className="lp-btn is-ghost" href="/agents">Give an agent a task</Link></div>
         </section>
         <footer className="lp-foot lp-wrap"><span>Kavach</span><Motion /><span>A prototype by <a href="https://www.linkedin.com/in/hitanshgopani/" target="_blank" rel="noopener">Hitansh Gopani</a>. Not affiliated with any payment app or bank. <a href="/llms.txt">llms.txt</a> · <a href="https://github.com/gopanihitansh5-collab/kavach-trust-os" target="_blank" rel="noopener">GitHub</a></span></footer>
       </div>

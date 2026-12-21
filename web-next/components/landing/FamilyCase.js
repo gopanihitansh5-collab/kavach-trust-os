@@ -32,7 +32,7 @@ export default function FamilyCase() {
           <thead><tr><td /><th scope="col">Rules in the agent’s prompt</th><th scope="col">Rules sealed on Terminal 3</th></tr></thead>
           <tbody>{WITH.map(([q, before, after]) => <tr key={q}><th scope="row">{q}</th><td data-label="In the prompt">{before}</td><td data-label="On Terminal 3">{after}</td></tr>)}</tbody>
         </table>
-        <p>The contract runs on Terminal 3’s test network, where a check by an agent costs 300 credits. We have run it with 232 scripted test checks of our own. No families use it yet, and this website runs the same rules in practice mode.</p>
+        <p>The contract runs on Terminal 3’s test network, where a check by an agent costs 300 credits. We have run it with 232 scripted test checks of our own.</p>
       </div>
     </section>
   );

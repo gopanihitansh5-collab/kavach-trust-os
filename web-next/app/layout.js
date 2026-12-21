@@ -8,7 +8,7 @@ import Shell from '@/components/Shell';
 
 export const metadata = {
   title: { default: 'Kavach: stop scam payments before the money leaves', template: '%s · Kavach' },
-  description: 'A safety check for UPI payments. AI agents investigate, fixed policy decides, and every decision leaves a receipt.',
+  description: 'A safety check before a payment goes, for people and for the AI agents that pay for them. Fixed policy decides, and every decision leaves a receipt.',
   icons: { icon: '/icon.svg' },
 };
 export const viewport = { themeColor: '#101b2b' };
